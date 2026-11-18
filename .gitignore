@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Điểm từng thí sinh – KHÔNG commit
+data/raw/
