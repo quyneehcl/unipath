@@ -1,0 +1,371 @@
+year,university,program_name,program_code,combo,cutoff,field,scale,flag_cert,source_url,note,formula,combo_offset
+2021,ĐH Bách khoa Hà Nội,Kỹ thuật điện,EE1,A00; A01,26.50,Kỹ thuật,30,1,Link,,"A00: (2*T+L+H)*3/4; 
+A01: (2*T+L+A)*3/4",
+2022,ĐH Bách khoa Hà Nội,Kỹ thuật điện,EE1,A00; A01,23.05,Kỹ thuật,30,1,Link,,"A00: (2*T+L+H)*3/4; 
+A01: (2*T+L+A)*3/4",
+2023,ĐH Bách khoa Hà Nội,Kỹ thuật điện,EE1,A00; A01,25.55,Kỹ thuật,30,1,Link,,"A00: (2*T+L+H)*3/4; 
+A01: (2*T+L+A)*3/4",
+2024,ĐH Bách khoa Hà Nội,Kỹ thuật điện,EE1,A00; A01,26.81,Kỹ thuật,30,1,Link,,"A00: (2*T+L+H)*3/4; 
+A01: (2*T+L+A)*3/4",
+2025,ĐH Bách khoa Hà Nội,Kỹ thuật điện,EE1,A00; A01,27.55,Kỹ thuật,30,1,Link,,"A00: (2*T+L+H)*3/4; 
+A01: (2*T+L+A)*3/4",
+2025,ĐH Bách khoa Hà Nội,Kỹ thuật điện,EE1,B03; C01; C02; X02,27.55,Kỹ thuật,30,1,Link,HUST gọi chung 4 tổ hợp là K01. Thí sinh chọn 1 tổ hợp khi đăng ký,"C01: (3*T+V+2*L)/2; 
+C02: (3*T+V+2*H)/2; 
+B03: (3*T+V+2*S)/2; 
+X02: (3*T+V+2*Ti)/2",
+2026,ĐH Bách khoa Hà Nội,Kỹ thuật điện,EE1,A00; A01,28.24,Kỹ thuật,30,1,Link,,"A00: (2*T+L+H)*3/4; 
+A01: (2*T+L+A)*3/4",
+2026,ĐH Bách khoa Hà Nội,Kỹ thuật điện,EE1,B03; C01; C02; X02,28.24,Kỹ thuật,30,1,Link,HUST gọi chung 4 tổ hợp là K01. Thí sinh chọn 1 tổ hợp khi đăng ký,"C01: (3*T+V+2*L)/2; 
+C02: (3*T+V+2*H)/2; 
+B03: (3*T+V+2*S)/2; 
+X02: (3*T+V+2*Ti)/2",
+2021,ĐH Bách khoa Hà Nội,Kỹ thuật cơ khí,ME2,A00; A01,25.78,Kỹ thuật,30,1,Link,,"A00: (2*T+L+H)*3/4; 
+A01: (2*T+L+A)*3/4",
+2022,ĐH Bách khoa Hà Nội,Kỹ thuật cơ khí,ME2,A00; A01,23.50,Kỹ thuật,30,1,Link,,"A00: (2*T+L+H)*3/4; 
+A01: (2*T+L+A)*3/4",
+2023,ĐH Bách khoa Hà Nội,Kỹ thuật cơ khí,ME2,A00; A01,24.96,Kỹ thuật,30,1,Link,,"A00: (2*T+L+H)*3/4; 
+A01: (2*T+L+A)*3/4",
+2024,ĐH Bách khoa Hà Nội,Kỹ thuật cơ khí,ME2,A00; A01,25.80,Kỹ thuật,30,1,Link,,"A00: (2*T+L+H)*3/4; 
+A01: (2*T+L+A)*3/4",
+2025,ĐH Bách khoa Hà Nội,Kỹ thuật cơ khí,ME2,A00; A01,26.62,Kỹ thuật,30,1,Link,,"A00: (2*T+L+H)*3/4; 
+A01: (2*T+L+A)*3/4",
+2025,ĐH Bách khoa Hà Nội,Kỹ thuật cơ khí,ME2,B03; C01; C02; X02,26.62,Kỹ thuật,30,1,Link,HUST gọi chung 4 tổ hợp là K01. Thí sinh chọn 1 tổ hợp khi đăng ký,"C01: (3*T+V+2*L)/2; 
+C02: (3*T+V+2*H)/2; 
+B03: (3*T+V+2*S)/2; 
+X02: (3*T+V+2*Ti)/2",
+2026,ĐH Bách khoa Hà Nội,Kỹ thuật cơ khí,ME2,A00; A01,27.57,Kỹ thuật,30,1,Link,,"A00: (2*T+L+H)*3/4; 
+A01: (2*T+L+A)*3/4",
+2026,ĐH Bách khoa Hà Nội,Kỹ thuật cơ khí,ME2,B03; C01; C02; X02,27.57,Kỹ thuật,30,1,Link,HUST gọi chung 4 tổ hợp là K01. Thí sinh chọn 1 tổ hợp khi đăng ký,"C01: (3*T+V+2*L)/2; 
+C02: (3*T+V+2*H)/2; 
+B03: (3*T+V+2*S)/2; 
+X02: (3*T+V+2*Ti)/2",
+2021,ĐH Bách khoa Hà Nội,Điện tử – Viễn thông,ET1,A00; A01,26.80,Kỹ thuật,30,1,Link,,"A00: (2*T+L+H)*3/4; 
+A01: (2*T+L+A)*3/4",
+2022,ĐH Bách khoa Hà Nội,Điện tử – Viễn thông,ET1,A00; A01,24.50,Kỹ thuật,30,1,Link,,"A00: (2*T+L+H)*3/4; 
+A01: (2*T+L+A)*3/4",
+2023,ĐH Bách khoa Hà Nội,Điện tử – Viễn thông,ET1,A00; A01,26.46,Kỹ thuật,30,1,Link,,"A00: (2*T+L+H)*3/4; 
+A01: (2*T+L+A)*3/4",
+2024,ĐH Bách khoa Hà Nội,Điện tử – Viễn thông,ET1,A00; A01,27.41,Kỹ thuật,30,1,Link,,"A00: (2*T+L+H)*3/4; 
+A01: (2*T+L+A)*3/4",
+2025,ĐH Bách khoa Hà Nội,Điện tử – Viễn thông,ET1,A00; A01,28.07,Kỹ thuật,30,1,Link,,"A00: (2*T+L+H)*3/4; 
+A01: (2*T+L+A)*3/4",
+2025,ĐH Bách khoa Hà Nội,Điện tử – Viễn thông,ET1,B03; C01; C02; X02,28.07,Kỹ thuật,30,1,Link,HUST gọi chung 4 tổ hợp là K01. Thí sinh chọn 1 tổ hợp khi đăng ký,"C01: (3*T+V+2*L)/2; 
+C02: (3*T+V+2*H)/2; 
+B03: (3*T+V+2*S)/2; 
+X02: (3*T+V+2*Ti)/2",
+2026,ĐH Bách khoa Hà Nội,Điện tử – Viễn thông,ET1,A00; A01,28.57,Kỹ thuật,30,1,Link,,"A00: (2*T+L+H)*3/4; 
+A01: (2*T+L+A)*3/4",
+2026,ĐH Bách khoa Hà Nội,Điện tử – Viễn thông,ET1,B03; C01; C02; X02,28.57,Kỹ thuật,30,1,Link,HUST gọi chung 4 tổ hợp là K01. Thí sinh chọn 1 tổ hợp khi đăng ký,"C01: (3*T+V+2*L)/2; 
+C02: (3*T+V+2*H)/2; 
+B03: (3*T+V+2*S)/2; 
+X02: (3*T+V+2*Ti)/2",
+2021,ĐH SP Kỹ thuật TP.HCM,CNKT điện – điện tử (đại trà),7510301D,A00,26.00,Kỹ thuật,30,0,Link,,,
+2021,ĐH SP Kỹ thuật TP.HCM,CNKT điện – điện tử (đại trà),7510301D,A01; D01; D90,26.50,Kỹ thuật,30,0,Link,,,
+2022,ĐH SP Kỹ thuật TP.HCM,CNKT điện – điện tử (đại trà),7510301D,A00; A01; D01; D90,23.25,Kỹ thuật,30,0,Link,,,
+2023,ĐH SP Kỹ thuật TP.HCM,CNKT điện – điện tử (đại trà),7510301D,A00; A01; D01; D90,25.38,Kỹ thuật,30,0,Link,,,
+2024,ĐH SP Kỹ thuật TP.HCM,CNKT điện – điện tử (đại trà),7510301V,A00; A01; D01; D90,25.12,Kỹ thuật,30,1,Link,,,
+2025,ĐH SP Kỹ thuật TP.HCM,CNKT điện – điện tử (đại trà),7510301V,A00,26.75,Kỹ thuật,30,1,Link,,,
+2025,ĐH SP Kỹ thuật TP.HCM,CNKT điện – điện tử (đại trà),7510301V,A01,27.73,Kỹ thuật,30,1,Link,,,+0.98 so với A00
+2025,ĐH SP Kỹ thuật TP.HCM,CNKT điện – điện tử (đại trà),7510301V,D01,28.13,Kỹ thuật,30,1,Link,,,+1.38 so với A00        
+2025,ĐH SP Kỹ thuật TP.HCM,CNKT điện – điện tử (đại trà),7510301V,C01,25.97,Kỹ thuật,30,1,Link,,,-0.78 so với A00        
+2026,ĐH SP Kỹ thuật TP.HCM,CNKT điện – điện tử (đại trà),7510301V,A00; A01; D01; C01,25.93,Kỹ thuật,30,1,Link,"2026 điểm học lực = max của 3 công thức: THPT độc lập; THPT + học bạ; THPT + ĐGNL (hệ số a, b công bố sau kỳ thi); quy đổi chứng chỉ tiếng Anh cho môn Anh; điểm cộng tối đa 3",,
+2021,ĐH SP Kỹ thuật TP.HCM,CNKT cơ khí (đại trà),7510201D,A00,26.00,Kỹ thuật,30,0,Link,,,
+2021,ĐH SP Kỹ thuật TP.HCM,CNKT cơ khí (đại trà),7510201D,A01; D01; D90,26.50,Kỹ thuật,30,0,Link,,,
+2022,ĐH SP Kỹ thuật TP.HCM,CNKT cơ khí (đại trà),7510201D,A00; A01; D01; D90,26.15,Kỹ thuật,30,0,Link,,,
+2023,ĐH SP Kỹ thuật TP.HCM,CNKT cơ khí (đại trà),7510201D,A00; A01; D01; D90,25.10,Kỹ thuật,30,0,Link,,,
+2024,ĐH SP Kỹ thuật TP.HCM,CNKT cơ khí (đại trà),7510201V,A00; A01; D01; D90,25.10,Kỹ thuật,30,1,Link,,,
+2025,ĐH SP Kỹ thuật TP.HCM,CNKT cơ khí (đại trà),7510201V,A00,26.45,Kỹ thuật,30,1,Link,,,
+2025,ĐH SP Kỹ thuật TP.HCM,CNKT cơ khí (đại trà),7510201V,A01,27.43,Kỹ thuật,30,1,Link,,,+0.98 so với A00
+2025,ĐH SP Kỹ thuật TP.HCM,CNKT cơ khí (đại trà),7510201V,C01,25.67,Kỹ thuật,30,1,Link,,,-0.78 so với A00        
+2025,ĐH SP Kỹ thuật TP.HCM,CNKT cơ khí (đại trà),7510201V,D01,27.83,Kỹ thuật,30,1,Link,,,+1.38 so với A00        
+2026,ĐH SP Kỹ thuật TP.HCM,CNKT cơ khí (đại trà),7510201V,A00; A01; C01; D01,25.78,Kỹ thuật,30,1,Link,"2026 điểm học lực = max của 3 công thức: THPT độc lập; THPT + học bạ; THPT + ĐGNL (hệ số a, b công bố sau kỳ thi); quy đổi chứng chỉ tiếng Anh cho môn Anh; điểm cộng tối đa 3",,
+2021,ĐH SP Kỹ thuật TP.HCM,CNKT điện tử – viễn thông (đại trà),7510302D,A00,25.50,Kỹ thuật,30,0,Link,,,
+2021,ĐH SP Kỹ thuật TP.HCM,CNKT điện tử – viễn thông (đại trà),7510302D,A01; D01; D90,26.00,Kỹ thuật,30,0,Link,,,
+2022,ĐH SP Kỹ thuật TP.HCM,CNKT điện tử – viễn thông (đại trà),7510302D,A00; A01; D01; D90,23.75,Kỹ thuật,30,0,Link,,,
+2023,ĐH SP Kỹ thuật TP.HCM,CNKT điện tử – viễn thông (đại trà),7510302D,A00; A01; D01; D90,26.10,Kỹ thuật,30,0,Link,,,
+2024,ĐH SP Kỹ thuật TP.HCM,CNKT điện tử – viễn thông (đại trà),7510302V,A00; A01; D01; D90,25.15,Kỹ thuật,30,1,Link,,,
+2025,ĐH SP Kỹ thuật TP.HCM,CNKT điện tử – viễn thông (đại trà),7510302V,A00,26.45,Kỹ thuật,30,1,Link,,,
+2025,ĐH SP Kỹ thuật TP.HCM,CNKT điện tử – viễn thông (đại trà),7510302V,A01,27.43,Kỹ thuật,30,1,Link,,,+0.98 so với A00
+2025,ĐH SP Kỹ thuật TP.HCM,CNKT điện tử – viễn thông (đại trà),7510302V,C01,25.67,Kỹ thuật,30,1,Link,,,-0.78 so với A00        
+2025,ĐH SP Kỹ thuật TP.HCM,CNKT điện tử – viễn thông (đại trà),7510302V,D01,27.83,Kỹ thuật,30,1,Link,,,+1.38 so với A00        
+2026,ĐH SP Kỹ thuật TP.HCM,CNKT điện tử – viễn thông (đại trà),7510302V,A00; A01; C01; D01,25.53,Kỹ thuật,30,1,Link,"2026 điểm học lực = max của 3 công thức: THPT độc lập; THPT + học bạ; THPT + ĐGNL (hệ số a, b công bố sau kỳ thi); quy đổi chứng chỉ tiếng Anh cho môn Anh; điểm cộng tối đa 3",,
+2021,ĐH Công nghệ – ĐHQGHN (UET),Công nghệ thông tin,CN1,A00; A01,28.75,CNTT,30,1,link,,,
+2022,ĐH Công nghệ – ĐHQGHN (UET),Công nghệ thông tin,CN1,A00;A01;D01,29.15,CNTT,30,1,link,,"A00: T+L+H; 
+A01: T+L+A; 
+D01: (2*T+2*A+V)*3/5",
+2023,ĐH Công nghệ – ĐHQGHN (UET),Công nghệ thông tin,CN1,A00;A01;D01,27.85,CNTT,30,1,link,Các chương trình đào tạo chuẩn xét theo tổ hợp D01,"A00: T+L+H; 
+A01: T+L+A; 
+D01: (2*T+2*A+V)*3/5",
+2024,ĐH Công nghệ – ĐHQGHN (UET),Công nghệ thông tin,CN1,A00;A01;D01,27.80,CNTT,30,1,link,,"A00: T+L+H; 
+A01: T+L+A; 
+D01: (2*T+2*A+V)*3/5",
+2025,ĐH Công nghệ – ĐHQGHN (UET),Công nghệ thông tin,CN1,A00; A01; X06; X26; D01,28.19,CNTT,30,2,link,,"A00: T+L+H; 
+A01: T+L+A; 
+X06: T+L+Ti; 
+X26: T+A+Ti; 
+D01: (2*T+A+V)*3/4",
+2026,ĐH Công nghệ – ĐHQGHN (UET),Công nghệ thông tin,CN1,A00; A01; X06,25.00,CNTT,30,2,link,Bỏ D01; mọi tổ hợp hệ số 1; quy đổi tương đương giữa các phương thức về thang 30,,
+2021,ĐH Công nghệ – ĐHQGHN (UET),Kỹ thuật máy tính,CN2,A00; A01,27.65,CNTT,30,1,link,,,
+2022,ĐH Công nghệ – ĐHQGHN (UET),Kỹ thuật máy tính,CN2,A00;A01;D01,27.50,CNTT,30,1,link,,"A00: T+L+H; 
+A01: T+L+A; 
+D01: (2*T+2*A+V)*3/5",
+2023,ĐH Công nghệ – ĐHQGHN (UET),Kỹ thuật máy tính,CN2,A00;A01;D01,27.25,CNTT,30,1,link,,"A00: T+L+H; 
+A01: T+L+A; 
+D01: (2*T+2*A+V)*3/5",
+2024,ĐH Công nghệ – ĐHQGHN (UET),Kỹ thuật máy tính,CN2,A00;A01;D01,26.97,CNTT,30,1,link,,"A00: T+L+H; 
+A01: T+L+A; 
+D01: (2*T+2*A+V)*3/5",
+2025,ĐH Công nghệ – ĐHQGHN (UET),Kỹ thuật máy tính,CN2,A00; A01; X06; X26; D01,27.00,CNTT,30,2,link,,"A00: T+L+H; 
+A01: T+L+A; 
+X06: T+L+Ti; 
+X26: T+A+Ti; 
+D01: (2*T+A+V)*3/4",
+2026,ĐH Công nghệ – ĐHQGHN (UET),Kỹ thuật máy tính,CN2,A00; A01; X06,26.63,CNTT,30,2,link,Bỏ D01; mọi tổ hợp hệ số 1; quy đổi tương đương giữa các phương thức về thang 30,,
+2021,ĐH Công nghệ – ĐHQGHN (UET),Khoa học máy tính,CN8,A00; A01,27.90,CNTT,30,1,link,Điểm tiếng Anh >=4,"A00: (2*T+2*L+H)*3/5; 
+A01: (2*T+2*A+L)*3/5",
+2022,ĐH Công nghệ – ĐHQGHN (UET),Khoa học máy tính,CN8,A00;A01;D01,27.25,CNTT,30,1,link,Điểm tiếng Anh >=6,"A00: T+L+H; 
+A01: T+L+A; 
+D01: (2*T+2*A+V)*3/5",
+2023,ĐH Công nghệ – ĐHQGHN (UET),Khoa học máy tính,CN8,A00;A01;D01,27.25,CNTT,30,1,link,,"A00: T+L+H; 
+A01: T+L+A; 
+D01: (2*T+2*A+V)*3/5",
+2024,ĐH Công nghệ – ĐHQGHN (UET),Khoa học máy tính,CN8,A00;A01;D01,27.58,CNTT,30,1,link,,"A00: T+L+H; 
+A01: T+L+A; 
+D01: (2*T+2*A+V)*3/5",
+2025,ĐH Công nghệ – ĐHQGHN (UET),Khoa học máy tính,CN8,A00; A01; X06; D01,27.86,CNTT,30,2,link,"Thêm X06; D01 đổi thành chỉ Toán ×2, quy về thang 30 (×3/4)","A00: T+L+H; 
+A01: T+L+A; 
+X06: T+L+Ti; 
+D01: (2*T+V+A)*3/4",
+2026,ĐH Công nghệ – ĐHQGHN (UET),Khoa học máy tính,CN8,A00; A01; X06,26.86,CNTT,30,2,link,Bỏ D01; mọi tổ hợp hệ số 1; quy đổi tương đương giữa các phương thức về thang 30,,
+2021,ĐH KHTN – ĐHQG-HCM (HCMUS),Nhóm ngành Máy tính và CNTT,7480201_NN,A00; A01; B08; D07,27.40,CNTT,30,0,link,,,
+2022,ĐH KHTN – ĐHQG-HCM (HCMUS),Nhóm ngành Máy tính và CNTT,7480201_NN,A00; A01; B08; D07,27.20,CNTT,30,0,link,,,
+2023,ĐH KHTN – ĐHQG-HCM (HCMUS),Nhóm ngành Máy tính và CNTT,7480201_NN,A00; A01; B08; D07,26.50,CNTT,30,0,link,,,
+2024,ĐH KHTN – ĐHQG-HCM (HCMUS),Nhóm ngành Máy tính và CNTT,7480201_NN,A00; A01; B08; D07,26.75,CNTT,30,0,link,,,
+2025,ĐH KHTN – ĐHQG-HCM (HCMUS),Nhóm ngành Máy tính và CNTT,7480201_NN,A00,27.27,CNTT,30,1,link,,,
+2025,ĐH KHTN – ĐHQG-HCM (HCMUS),Nhóm ngành Máy tính và CNTT,7480201_NN,A01,26.27,CNTT,30,1,link,,,-1.00 so với A00
+2025,ĐH KHTN – ĐHQG-HCM (HCMUS),Nhóm ngành Máy tính và CNTT,7480201_NN,B08,26.66,CNTT,30,1,link,"Trường không quy đổi riêng cho B08; dùng mức tương đương của B00 (bảng bách phân vị chỉ có A00, A01, B00, C01, D01, D07)",,-0.61 so với A00
+2025,ĐH KHTN – ĐHQG-HCM (HCMUS),Nhóm ngành Máy tính và CNTT,7480201_NN,D07,26.16,CNTT,30,1,link,,,-1.11 so với A00
+2026,ĐH KHTN – ĐHQG-HCM (HCMUS),Nhóm ngành Máy tính và CNTT,7480201_NN,A00; A01; B08; D07; X06; X26,26.30,CNTT,30,1,link,2026 xét theo điểm xét tuyển tổng hợp (có học bạ); trường không xét riêng điểm thi THPT,,
+2021,ĐH KHTN – ĐHQG-HCM (HCMUS),Khoa học máy tính (Tiên tiến),7480101_TT,A00; A01; B08; D07,28.00,CNTT,30,0,link,,,
+2022,ĐH KHTN – ĐHQG-HCM (HCMUS),Khoa học máy tính (Tiên tiến),7480101_TT,A00; A01; B08; D07,28.20,CNTT,30,0,link,,,
+2023,ĐH KHTN – ĐHQG-HCM (HCMUS),Khoa học máy tính (Tiên tiến),7480101_TT,A00; A01; B08; D07,28.05,CNTT,30,0,link,,,
+2024,ĐH KHTN – ĐHQG-HCM (HCMUS),Khoa học máy tính (Tiên tiến),7480101_TT,A00; A01; B08; D07,28.50,CNTT,30,0,link,,,
+2025,ĐH KHTN – ĐHQG-HCM (HCMUS),Khoa học máy tính (Tiên tiến),7480101_TT,A00,29.92,CNTT,30,1,link,,,
+2025,ĐH KHTN – ĐHQG-HCM (HCMUS),Khoa học máy tính (Tiên tiến),7480101_TT,A01,29.81,CNTT,30,1,link,,,-0.11 so với A00
+2025,ĐH KHTN – ĐHQG-HCM (HCMUS),Khoa học máy tính (Tiên tiến),7480101_TT,B08,29.81,CNTT,30,1,link,"Trường không quy đổi riêng cho B08; dùng mức tương đương của B00 (theo bảng bách phân vị 6 tổ hợp chính A00, A01, B00, C01, D01, D07)",,-0.11 so với A00
+2025,ĐH KHTN – ĐHQG-HCM (HCMUS),Khoa học máy tính (Tiên tiến),7480101_TT,D07,29.56,CNTT,30,1,link,,,-0.36 so với A00
+2026,ĐH KHTN – ĐHQG-HCM (HCMUS),Khoa học máy tính (Tiên tiến),7480101_TT,A00; A01; B08; D07; X06; X26,29.32,CNTT,30,1,link,2026 xét theo điểm xét tuyển tổng hợp (có học bạ); trường không xét riêng điểm thi THPT,,
+2021,ĐH KHTN – ĐHQG-HCM (HCMUS),Công nghệ thông tin (CLC/TCTA),7480201_CLC,A00; A01; B08; D07,26.90,CNTT,30,0,link,,,
+2022,ĐH KHTN – ĐHQG-HCM (HCMUS),Công nghệ thông tin (CLC/TCTA),7480201_CLC,A00; A01; B08; D07,27.20,CNTT,30,0,link,,,
+2023,ĐH KHTN – ĐHQG-HCM (HCMUS),Công nghệ thông tin (CLC/TCTA),7480201_DKD,A00; A01; B08; D07,26.00,CNTT,30,0,link,,,
+2024,ĐH KHTN – ĐHQG-HCM (HCMUS),Công nghệ thông tin (CLC/TCTA),7480201_DKD,A00; A01; B08; D07,26.00,CNTT,30,0,link,,,
+2025,ĐH KHTN – ĐHQG-HCM (HCMUS),Công nghệ thông tin (CLC/TCTA),7480201_DKD,A00,25.87,CNTT,30,1,link,,,
+2025,ĐH KHTN – ĐHQG-HCM (HCMUS),Công nghệ thông tin (CLC/TCTA),7480201_DKD,A01,24.62,CNTT,30,1,link,,,-1.25 so với A00
+2025,ĐH KHTN – ĐHQG-HCM (HCMUS),Công nghệ thông tin (CLC/TCTA),7480201_DKD,B08,24.99,CNTT,30,1,link,"Trường không quy đổi riêng cho B08; dùng mức tương đương của B00 (bảng bách phân vị chỉ có A00, A01, B00, C01, D01, D07)",,-0.88 so với A00
+2025,ĐH KHTN – ĐHQG-HCM (HCMUS),Công nghệ thông tin (CLC/TCTA),7480201_DKD,D07,24.37,CNTT,30,1,link,,,-1.50 so với A00
+2026,ĐH KHTN – ĐHQG-HCM (HCMUS),Công nghệ thông tin (CLC/TCTA),7480201_DKD,A00; A01; B08; D07; X06; X26,24.70,CNTT,30,1,link,2026 xét theo điểm xét tuyển tổng hợp (có học bạ); trường không xét riêng điểm thi THPT,,
+2021,ĐH Kinh tế Quốc dân,Quản trị kinh doanh,7340101,A00; A01; D01; D07,27.75,Kinh doanh,30,1,Điểm chuẩn 2021,Có các phương án kết hợp điểm thi vs các điều kiện tuyển sinh khác,,
+2022,ĐH Kinh tế Quốc dân,Quản trị kinh doanh,7340101,A00; A01; D01; D07,27.45,Kinh doanh,30,1,Điểm chuẩn 2022,,,
+2023,ĐH Kinh tế Quốc dân,Quản trị kinh doanh,7340101,A00; A01; D01; D07,27.25,Kinh doanh,30,1,Điểm chuẩn 2023,,,
+2024,ĐH Kinh tế Quốc dân,Quản trị kinh doanh,7340101,A00; A01; D01; D07,27.15,Kinh doanh,30,1,Điểm chuẩn 2024,,,
+2025,ĐH Kinh tế Quốc dân,Quản trị kinh doanh,7340101,A00; A01; D01; D07,27.10,Kinh doanh,30,2,Điểm chuẩn 2025,,,
+2026,ĐH Kinh tế Quốc dân,Quản trị kinh doanh,7340101,A00; A01; D01; D07,26.85,Kinh doanh,30,1,Điểm chuẩn 2026,,,
+2021,ĐH Kinh tế Quốc dân,Marketing,7340115,A00; A01; D01; D07,28.10,Kinh doanh,30,1,Điểm chuẩn 2021,,,
+2022,ĐH Kinh tế Quốc dân,Marketing,7340115,A00; A01; D01; D07,28.00,Kinh doanh,30,1,Điểm chuẩn 2022,,,
+2023,ĐH Kinh tế Quốc dân,Marketing,7340115,A00; A01; D01; D07,27.55,Kinh doanh,30,1,Điểm chuẩn 2023,,,
+2024,ĐH Kinh tế Quốc dân,Marketing,7340115,A00; A01; D01; D07,27.78,Kinh doanh,30,1,Điểm chuẩn 2024,,,
+2025,ĐH Kinh tế Quốc dân,Marketing,7340115,A00; A01; D01; D07,28.12,Kinh doanh,30,2,Điểm chuẩn 2025,,,
+2026,ĐH Kinh tế Quốc dân,Marketing,7340115,A00; A01; D01; D07,27.99,Kinh doanh,30,1,Điểm chuẩn 2026,,,
+2021,ĐH Kinh tế Quốc dân,Kế toán,7340301,A00; A01; D01; D07,27.65,Kinh doanh,30,1,Điểm chuẩn 2021,,,
+2022,ĐH Kinh tế Quốc dân,Kế toán,7340301,A00; A01; D01; D07,27.40,Kinh doanh,30,1,Điểm chuẩn 2022,,,
+2023,ĐH Kinh tế Quốc dân,Kế toán,7340301,A00; A01; D01; D07,27.05,Kinh doanh,30,1,Điểm chuẩn 2023,,,
+2024,ĐH Kinh tế Quốc dân,Kế toán,7340301,A00; A01; D01; D07,27.29,Kinh doanh,30,1,Điểm chuẩn 2024,,,
+2025,ĐH Kinh tế Quốc dân,Kế toán,7340301,A00; A01; D01; D07,27.10,Kinh doanh,30,2,Điểm chuẩn 2025,,,
+2026,ĐH Kinh tế Quốc dân,Kế toán,7340301,A00; A01; D01; D07,27.30,Kinh doanh,30,1,Điểm chuẩn 2026,,,
+2021,ĐH Tài chính – Marketing (UFM),Quản trị kinh doanh CLC,7340101C,A00; A01; D01; D96,25.30,Kinh doanh,30,0,Điểm chuẩn 2021,Ngoại lệ: lấy chuỗi CLC→Tích hợp do 2025 ngừng hệ chuẩn,,
+2022,ĐH Tài chính – Marketing (UFM),Quản trị kinh doanh CLC,7340101C,A00; A01; D01; D96,23.50,Kinh doanh,30,0,Điểm chuẩn 2022,,,
+2023,ĐH Tài chính – Marketing (UFM),Quản trị kinh doanh CLC,7340101TH,A00; A01; D01; D96,23.40,Kinh doanh,30,0,Điểm chuẩn 2023,,,
+2024,ĐH Tài chính – Marketing (UFM),Quản trị kinh doanh CLC,7340101TH,A00; A01; D01; D96,22.00,Kinh doanh,30,0,Điểm chuẩn 2024,,,
+2025,ĐH Tài chính – Marketing (UFM),Quản trị kinh doanh CLC,7340101TH,A00; A01; D01; D96,22.80,Kinh doanh,30,1,Điểm chuẩn 2025,,,
+2026,ĐH Tài chính – Marketing (UFM),Quản trị kinh doanh CLC,7340101TH,A00; A01; D01; D96,21.60,Kinh doanh,30,2,Điểm chuẩn 2026,,,
+2021,ĐH Tài chính – Marketing (UFM),Marketing CLC,7340115C,A00; A01; D01; D96,26.20,Kinh doanh,30,0,Điểm chuẩn 2021,Ngoại lệ: lấy chuỗi CLC→Tích hợp do 2025 ngừng hệ chuẩn,,
+2022,ĐH Tài chính – Marketing (UFM),Marketing CLC,7340115C,A00; A01; D01; D96,25.30,Kinh doanh,30,0,Điểm chuẩn 2022,,,
+2023,ĐH Tài chính – Marketing (UFM),Marketing CLC,7340115TH,A00; A01; D01; D96,24.90,Kinh doanh,30,0,Điểm chuẩn 2023,,,
+2024,ĐH Tài chính – Marketing (UFM),Marketing CLC,7340115TH,A00; A01; D01; D96,23.80,Kinh doanh,30,0,Điểm chuẩn 2024,,,
+2025,ĐH Tài chính – Marketing (UFM),Marketing CLC,7340115TH,A00; A01; D01; D96,25.01,Kinh doanh,30,1,Điểm chuẩn 2025,,,
+2026,ĐH Tài chính – Marketing (UFM),Marketing CLC,7340115TH,A00; A01; D01; D96,23.33,Kinh doanh,30,2,Điểm chuẩn 2026,,,
+2021,ĐH Tài chính – Marketing (UFM),Kế toán CLC,7340301C,A00; A01; D01; D96,24.20,Kinh doanh,30,0,Điểm chuẩn 2021,Ngoại lệ: lấy chuỗi CLC→Tích hợp do 2025 ngừng hệ chuẩn,,
+2022,ĐH Tài chính – Marketing (UFM),Kế toán CLC,7340301C,A00; A01; D01; D96,23.80,Kinh doanh,30,0,Điểm chuẩn 2022,,,
+2023,ĐH Tài chính – Marketing (UFM),Kế toán CLC,7340301TH,A00; A01; D01; D96,23.00,Kinh doanh,30,0,Điểm chuẩn 2023,,,
+2024,ĐH Tài chính – Marketing (UFM),Kế toán CLC,7340301TH,A00; A01; D01; D96,22.50,Kinh doanh,30,0,Điểm chuẩn 2024,,,
+2025,ĐH Tài chính – Marketing (UFM),Kế toán CLC,7340301TH,A00; A01; D01; D96,23.09,Kinh doanh,30,1,Điểm chuẩn 2025,,,
+2026,ĐH Tài chính – Marketing (UFM),Kế toán CLC,7340301TH,A00; A01; D01; D96,22.75,Kinh doanh,30,2,Điểm chuẩn 2026,,,
+2021,ĐH Mở TP.HCM,Ngôn ngữ Anh,7220201,D01; A01; D14; D78,26.80,Ngôn ngữ,30,0,Điểm chuẩn 2021,,"D01: (T+V+2*A)*3/4; 
+A01: (T+L+2*A)*3/4; 
+D14: (V+Su+2*A)*3/4; 
+D78: (V+KHXH+2*A)*3/4",
+2022,ĐH Mở TP.HCM,Ngôn ngữ Anh,7220201,D01; A01; D14; D78,24.90,Ngôn ngữ,30,1,Điểm chuẩn 2022,,"D01: (T+V+2*A)*3/4; 
+A01: (T+L+2*A)*3/4; 
+D14: (V+Su+2*A)*3/4; 
+D78: (V+KHXH+2*A)*3/4",
+2023,ĐH Mở TP.HCM,Ngôn ngữ Anh,7220201,D01; A01; D14; D78,25.00,Ngôn ngữ,30,1,Điểm chuẩn 2023,,"D01: (T+V+2*A)*3/4; 
+A01: (T+L+2*A)*3/4; 
+D14: (V+Su+2*A)*3/4; 
+D78: (V+KHXH+2*A)*3/4",
+2024,ĐH Mở TP.HCM,Ngôn ngữ Anh,7220201,D01; A01; D14; D78,24.20,Ngôn ngữ,30,1,Điểm chuẩn 2024,,"D01: (T+V+2*A)*3/4; 
+A01: (T+L+2*A)*3/4; 
+D14: (V+Su+2*A)*3/4; 
+D78: (V+KHXH+2*A)*3/4",
+2025,ĐH Mở TP.HCM,Ngôn ngữ Anh,7220201,D01; A01; D14; D15,22.25,Ngôn ngữ,30,2,Điểm chuẩn 2025,,"D01: (T+V+2*A)*3/4; 
+A01: (T+L+2*A)*3/4; 
+D14: (V+Su+2*A)*3/4; 
+D15: (V+D+2*A)*3/4",
+2026,ĐH Mở TP.HCM,Ngôn ngữ Anh,7220201,D01; A01; D14; D15,25.50,Ngôn ngữ,30,2,Điểm chuẩn 2026,,"D01: (T+V+2*A)*3/4; 
+A01: (T+L+2*A)*3/4; 
+D14: (V+Su+2*A)*3/4; 
+D15: (V+D+2*A)*3/4",
+2021,ĐH Mở TP.HCM,Ngôn ngữ Trung Quốc,7220204,D01; D04; D78; D83,26.10,Ngôn ngữ,30,0,Điểm chuẩn 2021,,"D01: (T+V+2*A)*3/4; 
+D04: (T+V+2*Tr)*3/4; 
+D78: (V+KHXH+2*A)*3/4; 
+D83: (V+KHXH+2*Tr)*3/4",
+2022,ĐH Mở TP.HCM,Ngôn ngữ Trung Quốc,7220204,D01; D04; D78; D83,24.10,Ngôn ngữ,30,1,Điểm chuẩn 2022,,"D01: (T+V+2*A)*3/4; 
+D04: (T+V+2*Tr)*3/4; 
+D78: (V+KHXH+2*A)*3/4; 
+D83: (V+KHXH+2*Tr)*3/4",
+2023,ĐH Mở TP.HCM,Ngôn ngữ Trung Quốc,7220204,D01; D04; D78; D83,25.00,Ngôn ngữ,30,1,Điểm chuẩn 2023,,"D01: (T+V+2*A)*3/4; 
+D04: (T+V+2*Tr)*3/4; 
+D78: (V+KHXH+2*A)*3/4; 
+D83: (V+KHXH+2*Tr)*3/4",
+2024,ĐH Mở TP.HCM,Ngôn ngữ Trung Quốc,7220204,D01; D04; D78; D83,24.00,Ngôn ngữ,30,1,Điểm chuẩn 2024,,"D01: (T+V+2*A)*3/4; 
+D04: (T+V+2*Tr)*3/4; 
+D78: (V+KHXH+2*A)*3/4; 
+D83: (V+KHXH+2*Tr)*3/4",
+2025,ĐH Mở TP.HCM,Ngôn ngữ Trung Quốc,7220204,D01; D04; D14; D15,21.50,Ngôn ngữ,30,2,Điểm chuẩn 2025,,"D01: (T+V+2*A)*3/4; 
+D04: (T+V+2*Tr)*3/4; 
+D14: (V+Su+2*A)*3/4; 
+D15: (V+D+2*A)*3/4",
+2026,ĐH Mở TP.HCM,Ngôn ngữ Trung Quốc,7220204,D01; D04; D14; D15,24.30,Ngôn ngữ,30,2,Điểm chuẩn 2026,,"D01: (T+V+2*A)*3/4; 
+D04: (T+V+2*Tr)*3/4; 
+D14: (V+Su+2*A)*3/4; 
+D15: (V+D+2*A)*3/4",
+2021,ĐH Mở TP.HCM,Ngôn ngữ Nhật,7220209,D01; D06; D78; D81,25.90,Ngôn ngữ,30,0,Điểm chuẩn 2021,,"D01: (T+V+2*A)*3/4; 
+D06: (T+V+2*N)*3/4; 
+D78: (V+KHXH+2*A)*3/4; 
+D81: (V+KHXH+2*N)*3/4",
+2022,ĐH Mở TP.HCM,Ngôn ngữ Nhật,7220209,D01; D06; D78; D81,23.20,Ngôn ngữ,30,1,Điểm chuẩn 2022,,"D01: (T+V+2*A)*3/4; 
+D06: (T+V+2*N)*3/4; 
+D78: (V+KHXH+2*A)*3/4; 
+D81: (V+KHXH+2*N)*3/4",
+2023,ĐH Mở TP.HCM,Ngôn ngữ Nhật,7220209,D01; D06; D78; D81,23.30,Ngôn ngữ,30,1,Điểm chuẩn 2023,,"D01: (T+V+2*A)*3/4; 
+D06: (T+V+2*N)*3/4; 
+D78: (V+KHXH+2*A)*3/4; 
+D81: (V+KHXH+2*N)*3/4",
+2024,ĐH Mở TP.HCM,Ngôn ngữ Nhật,7220209,D01; D06; D78; D81,20.00,Ngôn ngữ,30,1,Điểm chuẩn 2024,,"D01: (T+V+2*A)*3/4; 
+D06: (T+V+2*N)*3/4; 
+D78: (V+KHXH+2*A)*3/4; 
+D81: (V+KHXH+2*N)*3/4",
+2025,ĐH Mở TP.HCM,Ngôn ngữ Nhật,7220209,D01; D06; D14; D15,17.80,Ngôn ngữ,30,2,Điểm chuẩn 2025,,"D01: (T+V+2*A)*3/4; 
+D06: (T+V+2*N)*3/4; 
+D14: (V+Su+2*A)*3/4; 
+D15: (V+D+2*A)*3/4",
+2026,ĐH Mở TP.HCM,Ngôn ngữ Nhật,7220209,D01; D06; D14; D15,20.90,Ngôn ngữ,30,2,Điểm chuẩn 2026,,"D01: (T+V+2*A)*3/4; 
+D06: (T+V+2*N)*3/4; 
+D14: (V+Su+2*A)*3/4; 
+D15: (V+D+2*A)*3/4",
+2021,ĐH Y Hà Nội,Y khoa,7720101,B00,28.85,Sức khỏe,30,0,https://www.facebook.com/share/p/1FHza6nTsb/,PT kết hợp chứng chỉ xét riêng: 27.5,,
+2022,ĐH Y Hà Nội,Y khoa,7720101,B00,28.15,Sức khỏe,30,0,https://cdn.thuvienphapluat.vn/uploads/Hoidapphapluat/2024/TTTT/240610/de-an-ts-dh-y-HN.pdf,Có PT kết hợp chứng chỉ ngoại ngữ xét riêng (không tính ở đây),,
+2023,ĐH Y Hà Nội,Y khoa,7720101,B00,27.73,Sức khỏe,30,0,https://cdn.thuvienphapluat.vn/uploads/Hoidapphapluat/2024/TTTT/240610/de-an-ts-dh-y-HN.pdf,PT kết hợp chứng chỉ xét riêng: 26.0,,
+2024,ĐH Y Hà Nội,Y khoa,7720101,B00,28.27,Sức khỏe,30,0,https://apiwebhmu.hmu.edu.vn/Upload/Images/ac580a9e-c161-4a82-9a84-ee179af29a1d.pdf,PT 409 kết hợp chứng chỉ xét riêng: 26.55,,
+2025,ĐH Y Hà Nội,Y khoa,7720101,B00,28.13,Sức khỏe,30,2,https://xaydungchinhsach.chinhphu.vn/diem-chuan-truong-dai-hoc-y-ha-noi-2025-119250823191612709.htm,Cộng điểm chứng chỉ Anh/Pháp: IELTS 5.5–6 +1.0; 6.5 +1.5; 7 +1.75; từ 7.5 +2.0; tổng điểm cộng tối đa 3,,
+2026,ĐH Y Hà Nội,Y khoa,7720101,B00,28.50,Sức khỏe,30,2,http://hmu.edu.vn/vn/tID7444_thong-bao-diem-trung-tuyen-dot-1-tuyen-sinh-dai-hoc-he-chinh-qui-cua-truong-dai-hoc-y-ha-noi-nam-2026.html,Điểm khuyến khích chứng chỉ 0–1.5 (IELTS từ 5.5; SAT từ 1100); tổng điểm cộng tối đa 3,,
+2021,ĐH Y Hà Nội,Răng hàm mặt,7720501,B00,28.45,Sức khỏe,30,0,https://www.facebook.com/share/p/1FHza6nTsb/,,,
+2022,ĐH Y Hà Nội,Răng hàm mặt,7720501,B00,27.70,Sức khỏe,30,0,https://cdn.thuvienphapluat.vn/uploads/Hoidapphapluat/2024/TTTT/240610/de-an-ts-dh-y-HN.pdf,,,
+2023,ĐH Y Hà Nội,Răng hàm mặt,7720501,B00,27.50,Sức khỏe,30,0,https://cdn.thuvienphapluat.vn/uploads/Hoidapphapluat/2024/TTTT/240610/de-an-ts-dh-y-HN.pdf,PT kết hợp chứng chỉ xét riêng: 25.5,,
+2024,ĐH Y Hà Nội,Răng hàm mặt,7720501,B00,27.67,Sức khỏe,30,0,https://apiwebhmu.hmu.edu.vn/Upload/Images/ac580a9e-c161-4a82-9a84-ee179af29a1d.pdf,PT 409 kết hợp chứng chỉ xét riêng: 26.10; phụ lục đề án 2025 ghi nhầm 26.67,,
+2025,ĐH Y Hà Nội,Răng hàm mặt,7720501,B00,27.34,Sức khỏe,30,2,https://xaydungchinhsach.chinhphu.vn/diem-chuan-truong-dai-hoc-y-ha-noi-2025-119250823191612709.htm,Cộng điểm chứng chỉ Anh/Pháp như Y khoa 2025,,
+2026,ĐH Y Hà Nội,Răng hàm mặt,7720501,B00,27.57,Sức khỏe,30,2,http://hmu.edu.vn/vn/tID7444_thong-bao-diem-trung-tuyen-dot-1-tuyen-sinh-dai-hoc-he-chinh-qui-cua-truong-dai-hoc-y-ha-noi-nam-2026.html,Điểm khuyến khích chứng chỉ 0–1.5; tổng điểm cộng tối đa 3,,
+2021,ĐH Y Hà Nội,Điều dưỡng,7720301,B00,25.60,Sức khỏe,30,0,https://www.facebook.com/share/p/1FHza6nTsb/,,,
+2022,ĐH Y Hà Nội,Điều dưỡng,7720301,B00,24.70,Sức khỏe,30,0,https://cdn.thuvienphapluat.vn/uploads/Hoidapphapluat/2024/TTTT/240610/de-an-ts-dh-y-HN.pdf,Tên chính thức: Điều dưỡng chương trình tiên tiến,,
+2023,ĐH Y Hà Nội,Điều dưỡng,7720301,B00,24.00,Sức khỏe,30,0,https://cdn.thuvienphapluat.vn/uploads/Hoidapphapluat/2024/TTTT/240610/de-an-ts-dh-y-HN.pdf,Chương trình tiên tiến; PT kết hợp chứng chỉ xét riêng: 21.0,,
+2024,ĐH Y Hà Nội,Điều dưỡng,7720301,B00,24.59,Sức khỏe,30,0,https://apiwebhmu.hmu.edu.vn/Upload/Images/ac580a9e-c161-4a82-9a84-ee179af29a1d.pdf,Chương trình tiên tiến; PT 409 kết hợp chứng chỉ xét riêng: 21.75,,
+2025,ĐH Y Hà Nội,Điều dưỡng,7720301,B00;A00,22.25,Sức khỏe,30,2,https://xaydungchinhsach.chinhphu.vn/diem-chuan-truong-dai-hoc-y-ha-noi-2025-119250823191612709.htm,"Chương trình tiên tiến; thêm A00 từ 2025; chỉ cộng điểm chứng chỉ tiếng Anh; B00 là tổ hợp gốc, A00 không có độ lệch so với B00",,
+2026,ĐH Y Hà Nội,Điều dưỡng,7720301,B00;A00;D07,22.99,Sức khỏe,30,2,http://hmu.edu.vn/vn/tID7444_thong-bao-diem-trung-tuyen-dot-1-tuyen-sinh-dai-hoc-he-chinh-qui-cua-truong-dai-hoc-y-ha-noi-nam-2026.html,Chương trình tiên tiến; thêm D07 từ 2026; trường không quy định chênh lệch điểm giữa các tổ hợp,,
+2021,ĐH Y Dược TP.HCM,Y khoa,7720101,B00,28.20,Sức khỏe,30,0,https://admin.ump.edu.vn/uploads/ckeditor/files/Truong/DaoTaoDaiHoc/TuyenSinh/2023/705_05052023_Deantuyensinh_web.pdf,PT kết hợp chứng chỉ tiếng Anh xét riêng: 27.65,,
+2022,ĐH Y Dược TP.HCM,Y khoa,7720101,B00,27.55,Sức khỏe,30,0,https://admin.ump.edu.vn/uploads/ckeditor/files/Truong/DaoTaoDaiHoc/TuyenSinh/2023/705_05052023_Deantuyensinh_web.pdf,PT kết hợp chứng chỉ tiếng Anh xét riêng: 26.60,,
+2023,ĐH Y Dược TP.HCM,Y khoa,7720101,B00,27.34,Sức khỏe,30,0,https://admin.ump.edu.vn/uploads/ckeditor/files/Truong/DaoTaoDaiHoc/TuyenSinh/2025/2462_10062025_Thongtintuyensinh2025.pdf,PT 409 kết hợp chứng chỉ xét riêng: 27.1,,
+2024,ĐH Y Dược TP.HCM,Y khoa,7720101,B00,27.80,Sức khỏe,30,0,https://admin.ump.edu.vn/uploads/ckeditor/files/Truong/DaoTaoDaiHoc/TuyenSinh/2025/2462_10062025_Thongtintuyensinh2025.pdf,PT 409 kết hợp chứng chỉ xét riêng: 26.95; PT 402 (SAT) xét riêng: 1500,,
+2025,ĐH Y Dược TP.HCM,Y khoa,7720101,B00,27.34,Sức khỏe,30,2,https://vnexpress.net/diem-chuan-dai-hoc-y-duoc-tp-hcm-cao-nhat-27-3-4930323.html,Điểm chuẩn chung cho PT1 và PT2; điểm cộng = 0.9 × điểm/thang (IELTS từ 6.0; TOEFL iBT từ 80; SAT từ 1340),,
+2026,ĐH Y Dược TP.HCM,Y khoa,7720101,B00,27.95,Sức khỏe,30,2,https://tuoitre.vn/diem-chuan-truong-dh-y-duoc-tphcm-y-khoa-2795-chenh-97-diem-giua-cac-nganh-100260810112354085.htm,Chỉ 1 phương thức; điểm khuyến khích = 0.9 × điểm/thang; tối đa 1.5,,
+2021,ĐH Y Dược TP.HCM,Răng hàm mặt,7720501,B00,27.65,Sức khỏe,30,0,https://admin.ump.edu.vn/uploads/ckeditor/files/Truong/DaoTaoDaiHoc/TuyenSinh/2023/705_05052023_Deantuyensinh_web.pdf,PT kết hợp chứng chỉ tiếng Anh xét riêng: 27.40,,
+2022,ĐH Y Dược TP.HCM,Răng hàm mặt,7720501,B00,27.00,Sức khỏe,30,0,https://admin.ump.edu.vn/uploads/ckeditor/files/Truong/DaoTaoDaiHoc/TuyenSinh/2023/705_05052023_Deantuyensinh_web.pdf,PT kết hợp chứng chỉ tiếng Anh xét riêng: 26.25,,
+2023,ĐH Y Dược TP.HCM,Răng hàm mặt,7720501,B00,26.96,Sức khỏe,30,0,https://admin.ump.edu.vn/uploads/ckeditor/files/Truong/DaoTaoDaiHoc/TuyenSinh/2025/2462_10062025_Thongtintuyensinh2025.pdf,PT 409 kết hợp chứng chỉ xét riêng: 26.75,,
+2024,ĐH Y Dược TP.HCM,Răng hàm mặt,7720501,B00,27.35,Sức khỏe,30,0,https://admin.ump.edu.vn/uploads/ckeditor/files/Truong/DaoTaoDaiHoc/TuyenSinh/2025/2462_10062025_Thongtintuyensinh2025.pdf,PT 409 kết hợp chứng chỉ xét riêng: 26.5; PT 402 (SAT) xét riêng: 1440,,
+2025,ĐH Y Dược TP.HCM,Răng hàm mặt,7720501,B00,26.45,Sức khỏe,30,2,https://vnexpress.net/diem-chuan-dai-hoc-y-duoc-tp-hcm-cao-nhat-27-3-4930323.html,Điểm chuẩn chung cho PT1 và PT2; điểm cộng = 0.9 × điểm/thang (IELTS từ 6.0; TOEFL iBT từ 80; SAT từ 1340),,
+2026,ĐH Y Dược TP.HCM,Răng hàm mặt,7720501,B00,27.11,Sức khỏe,30,2,https://tuoitre.vn/diem-chuan-truong-dh-y-duoc-tphcm-y-khoa-2795-chenh-97-diem-giua-cac-nganh-100260810112354085.htm,Chỉ 1 phương thức; điểm khuyến khích = 0.9 × điểm/thang; tối đa 1.5,,
+2021,ĐH Y Dược TP.HCM,Điều dưỡng,7720301,B00,24.10,Sức khỏe,30,0,https://admin.ump.edu.vn/uploads/ckeditor/files/Truong/DaoTaoDaiHoc/TuyenSinh/2023/705_05052023_Deantuyensinh_web.pdf,PT kết hợp chứng chỉ tiếng Anh xét riêng: 22.80,,
+2022,ĐH Y Dược TP.HCM,Điều dưỡng,7720301,B00,20.30,Sức khỏe,30,0,https://admin.ump.edu.vn/uploads/ckeditor/files/Truong/DaoTaoDaiHoc/TuyenSinh/2023/705_05052023_Deantuyensinh_web.pdf,"PT kết hợp chứng chỉ tiếng Anh xét riêng: 20.30; đã đối chiếu đề án, hai mức trùng nhau",,
+2023,ĐH Y Dược TP.HCM,Điều dưỡng,7720301,B00,23.15,Sức khỏe,30,0,https://admin.ump.edu.vn/uploads/ckeditor/files/Truong/DaoTaoDaiHoc/TuyenSinh/2025/2462_10062025_Thongtintuyensinh2025.pdf,PT 409 kết hợp chứng chỉ xét riêng: 21.6,,
+2024,ĐH Y Dược TP.HCM,Điều dưỡng,7720301,B00,24.03,Sức khỏe,30,0,https://admin.ump.edu.vn/uploads/ckeditor/files/Truong/DaoTaoDaiHoc/TuyenSinh/2025/2462_10062025_Thongtintuyensinh2025.pdf,PT 409 kết hợp chứng chỉ xét riêng: 22.15,,
+2025,ĐH Y Dược TP.HCM,Điều dưỡng,7720301,B00;A00,20.15,Sức khỏe,30,2,https://vnexpress.net/diem-chuan-dai-hoc-y-duoc-tp-hcm-cao-nhat-27-3-4930323.html,"Thêm A00 từ 2025; điểm chuẩn chung cho PT1 và PT2; điểm cộng = 0.9 × điểm/thang; B00 là tổ hợp gốc, A00 không có độ lệch so với B00 (TB 3119/TB-ĐHYD)",,
+2026,ĐH Y Dược TP.HCM,Điều dưỡng,7720301,B00;A00,22.25,Sức khỏe,30,2,https://tuoitre.vn/diem-chuan-truong-dh-y-duoc-tphcm-y-khoa-2795-chenh-97-diem-giua-cac-nganh-100260810112354085.htm,B00 là tổ hợp gốc; A00 không có độ lệch so với B00; điểm khuyến khích tối đa 1.5,,
+2026,ĐH Y Dược TP.HCM,Điều dưỡng,7720301,D07,20.75,Sức khỏe,30,2,https://tuoitre.vn/diem-chuan-truong-dh-y-duoc-tphcm-y-khoa-2795-chenh-97-diem-giua-cac-nganh-100260810112354085.htm,D07 thấp hơn B00 1.5 điểm theo thông báo độ lệch tổ hợp 2026 của trường; cutoff = 22.25 − 1.5,,-1.50 so với B00
+2021,ĐH Sư phạm Hà Nội,Sư phạm Toán,7140209A,A00,26.30,Sư phạm,30,0,https://tuyensinh.hnue.edu.vn/tin-tuc/376,TTNV ≤ 7,A00: (2*T+L+H)*3/4,
+2022,ĐH Sư phạm Hà Nội,Sư phạm Toán,7140209A,A00,26.25,Sư phạm,30,0,https://tuyensinh.hnue.edu.vn/tuyensinh2022/418,TTNV ≤ 10,A00: (2*T+L+H)*3/4,
+2023,ĐH Sư phạm Hà Nội,Sư phạm Toán,7140209A,A00,26.23,Sư phạm,30,0,https://tuyensinh.hnue.edu.vn/tuyensinh2023/446,TTNV ≤ 2,A00: (2*T+L+H)*3/4,
+2024,ĐH Sư phạm Hà Nội,Sư phạm Toán,7140209PT1,A00,27.48,Sư phạm,30,0,https://tuyensinh.hnue.edu.vn/tuyensinh2024/492,TTNV ≤ 1,A00: (2*T+L+H)*3/4,
+2025,ĐH Sư phạm Hà Nội,Sư phạm Toán,7140209,A00,28.27,Sư phạm,30,0,https://tuyensinh.hnue.edu.vn/cacnganhdaotao/545,,A00: (2*T+L+H)*3/4,
+2026,ĐH Sư phạm Hà Nội,Sư phạm Toán,7140209,A00;A01,28.95,Sư phạm,30,0,https://xaydungchinhsach.chinhphu.vn/diem-chuan-truong-dai-hoc-su-pham-ha-noi-2026-119260812090654879.htm,"PT1 chỉ tính điểm thi TN THPT, không dùng chứng chỉ (TB 283/TB-ĐHSPHN); tổ hợp khác quy đổi theo bách phân vị toàn quốc, không có độ lệch cố định; tổ hợp gốc chưa xác nhận",A00: (2*T+L+H)*3/4; A01: (2*T+L+A)*3/4,
+2021,ĐH Sư phạm Hà Nội,Sư phạm Ngữ văn,7140217C,C00,27.75,Sư phạm,30,0,https://tuyensinh.hnue.edu.vn/tin-tuc/376,TTNV ≤ 2,C00: (2*V+Su+D)*3/4,
+2021,ĐH Sư phạm Hà Nội,Sư phạm Ngữ văn,7140217D,D01;D02;D03,26.90,Sư phạm,30,0,https://tuyensinh.hnue.edu.vn/tin-tuc/376,TTNV ≤ 8,D01: (2*V+T+A)*3/4; D02: (2*V+T+NN)*3/4; D03: (2*V+T+NN)*3/4,
+2022,ĐH Sư phạm Hà Nội,Sư phạm Ngữ văn,7140217C,C00,28.50,Sư phạm,30,0,https://tuyensinh.hnue.edu.vn/tuyensinh2022/418,TTNV ≤ 1,C00: (2*V+Su+D)*3/4,
+2022,ĐH Sư phạm Hà Nội,Sư phạm Ngữ văn,7140217D,D01;D02;D03,25.95,Sư phạm,30,0,https://tuyensinh.hnue.edu.vn/tuyensinh2022/418,TTNV ≤ 1,D01: (2*V+T+A)*3/4; D02: (2*V+T+NN)*3/4; D03: (2*V+T+NN)*3/4,
+2023,ĐH Sư phạm Hà Nội,Sư phạm Ngữ văn,7140217C,C00,27.83,Sư phạm,30,0,https://tuyensinh.hnue.edu.vn/tuyensinh2023/446,TTNV ≤ 1,C00: (2*V+Su+D)*3/4,
+2023,ĐH Sư phạm Hà Nội,Sư phạm Ngữ văn,7140217D,D01;D02;D03,26.40,Sư phạm,30,0,https://tuyensinh.hnue.edu.vn/tuyensinh2023/446,TTNV ≤ 1,D01: (2*V+T+A)*3/4; D02: (2*V+T+NN)*3/4; D03: (2*V+T+NN)*3/4,
+2024,ĐH Sư phạm Hà Nội,Sư phạm Ngữ văn,7140217PT1,C00;D01,29.30,Sư phạm,30,0,https://tuyensinh.hnue.edu.vn/tuyensinh2024/492,TTNV ≤ 10,C00: (2*V+Su+D)*3/4; D01: (2*V+T+A)*3/4,
+2025,ĐH Sư phạm Hà Nội,Sư phạm Ngữ văn,7140217,C00;D01,28.48,Sư phạm,30,0,https://tuyensinh.hnue.edu.vn/cacnganhdaotao/545,,C00: (2*V+Su+D)*3/4; D01: (2*V+T+A)*3/4,
+2026,ĐH Sư phạm Hà Nội,Sư phạm Ngữ văn,7140217,C00;D01,28.71,Sư phạm,30,0,https://xaydungchinhsach.chinhphu.vn/diem-chuan-truong-dai-hoc-su-pham-ha-noi-2026-119260812090654879.htm,"PT1 chỉ tính điểm thi TN THPT, không dùng chứng chỉ (TB 283/TB-ĐHSPHN); tổ hợp khác quy đổi theo bách phân vị toàn quốc, không có độ lệch cố định; tổ hợp gốc chưa xác nhận",C00: (2*V+Su+D)*3/4; D01: (2*V+T+A)*3/4,
+2021,ĐH Sư phạm Hà Nội,Sư phạm Tiếng Anh,7140231,D01,28.53,Sư phạm,30,0,https://tuyensinh.hnue.edu.vn/tin-tuc/376,,,
+2022,ĐH Sư phạm Hà Nội,Sư phạm Tiếng Anh,7140231A,D01,27.39,Sư phạm,30,0,https://tuyensinh.hnue.edu.vn/tuyensinh2022/418,,,
+2023,ĐH Sư phạm Hà Nội,Sư phạm Tiếng Anh,7140231A,D01,27.54,Sư phạm,30,0,https://tuyensinh.hnue.edu.vn/tuyensinh2023/446,TTNV ≤ 1,,
+2024,ĐH Sư phạm Hà Nội,Sư phạm Tiếng Anh,7140231PT1,D01,27.75,Sư phạm,30,0,https://tuyensinh.hnue.edu.vn/tuyensinh2024/492,,,
+2025,ĐH Sư phạm Hà Nội,Sư phạm Tiếng Anh,7140231,D01,26.29,Sư phạm,30,0,https://tuyensinh.hnue.edu.vn/cacnganhdaotao/545,,,
+2026,ĐH Sư phạm Hà Nội,Sư phạm Tiếng Anh,7140231,D01,27.69,Sư phạm,30,0,https://xaydungchinhsach.chinhphu.vn/diem-chuan-truong-dai-hoc-su-pham-ha-noi-2026-119260812090654879.htm,,,
+2021,ĐH Sư phạm TP.HCM,Sư phạm Toán,7140209,A00;A01,26.70,Sư phạm,30,0,https://khoatienghan.hcmue.edu.vn/vi/tin-tuc-su-kien/su-kien/1628-tru-ng-d-i-h-c-su-ph-m-thanh-ph-h-chi-minh-cong-b-di-m-chu-n-d-i-h-c-chinh-quy-nam-2021-d-i-v-i-phuong-th-c-xet-tuy-n-s-d-ng-k-t-qu-ky-thi-t-t-nghi-p-trung-h-c-ph-thong-nam-2021,"PT1 chỉ tính điểm thi TN THPT, không dùng chứng chỉ (TB 283/TB-ĐHSPHN)",,
+2022,ĐH Sư phạm TP.HCM,Sư phạm Toán,7140209,A00;A01,27.00,Sư phạm,30,0,https://www.facebook.com/share/p/1CEBuVysuW/,,,
+2023,ĐH Sư phạm TP.HCM,Sư phạm Toán,7140209,A00;A01,26.50,Sư phạm,30,0,https://xaydungchinhsach.chinhphu.vn/diem-chuan-truong-dai-hoc-su-pham-tphcm-nam-2023-119230823102807088.htm,,,
+2024,ĐH Sư phạm TP.HCM,Sư phạm Toán,7140209,A00;A01,27.60,Sư phạm,30,0,https://daotao.hcmue.edu.vn/vi/tuyen-sinh/dai-hoc/tin-tuc-thong-bao/2512-thong-bao-k-t-qu-xet-tuy-n-theo-phuong-th-c-s-d-ng-k-t-qu-thi-t-t-nghi-p-trung-h-c-ph-thong-2024-va-hu-ng-d-n-nh-p-h-c,,,
+2025,ĐH Sư phạm TP.HCM,Sư phạm Toán,7140209,A00,28.25,Sư phạm,30,0,https://tuyensinh.hcmue.edu.vn/index.php?id=27810&lang=vi&option=com_content&site=183&view=article,,,
+2026,ĐH Sư phạm TP.HCM,Sư phạm Toán,7140209,A00,29.49,Sư phạm,30,0,https://www.facebook.com/share/p/1CDkAxDdAo/,Tổ hợp gốc A00 theo thông báo điểm trúng tuyển 2026 của trường,,
+2026,ĐH Sư phạm TP.HCM,Sư phạm Toán,7140209,A01,28.99,Sư phạm,30,0,https://drive.google.com/file/d/1WjsscY70_sKxQyk8IXmFCipa5hKrlGuU/view,Điểm = A00 − 0.5 theo bảng độ lệch tổ hợp 2026 của trường,,-0.50 so với A00
+2026,ĐH Sư phạm TP.HCM,Sư phạm Toán,7140209,X06,29.74,Sư phạm,30,0,https://drive.google.com/file/d/1WjsscY70_sKxQyk8IXmFCipa5hKrlGuU/view,Điểm = A00 + 0.25 theo bảng độ lệch tổ hợp 2026 của trường,,+0.25 so với A00
+2021,ĐH Sư phạm TP.HCM,Sư phạm Ngữ văn,7140217,C00;D01;D78,27.00,Sư phạm,30,0,https://khoatienghan.hcmue.edu.vn/vi/tin-tuc-su-kien/su-kien/1628-tru-ng-d-i-h-c-su-ph-m-thanh-ph-h-chi-minh-cong-b-di-m-chu-n-d-i-h-c-chinh-quy-nam-2021-d-i-v-i-phuong-th-c-xet-tuy-n-s-d-ng-k-t-qu-ky-thi-t-t-nghi-p-trung-h-c-ph-thong-nam-2021,,,
+2022,ĐH Sư phạm TP.HCM,Sư phạm Ngữ văn,7140217,C00;D01;D78,28.25,Sư phạm,30,0,https://www.facebook.com/share/p/1CEBuVysuW/,,,
+2023,ĐH Sư phạm TP.HCM,Sư phạm Ngữ văn,7140217,C00;D01;D78,27.00,Sư phạm,30,0,https://xaydungchinhsach.chinhphu.vn/diem-chuan-truong-dai-hoc-su-pham-tphcm-nam-2023-119230823102807088.htm,,,
+2024,ĐH Sư phạm TP.HCM,Sư phạm Ngữ văn,7140217,C00;D01;D78,28.60,Sư phạm,30,0,https://daotao.hcmue.edu.vn/vi/tuyen-sinh/dai-hoc/tin-tuc-thong-bao/2512-thong-bao-k-t-qu-xet-tuy-n-theo-phuong-th-c-s-d-ng-k-t-qu-thi-t-t-nghi-p-trung-h-c-ph-thong-2024-va-hu-ng-d-n-nh-p-h-c,,,
+2025,ĐH Sư phạm TP.HCM,Sư phạm Ngữ văn,7140217,C00,29.07,Sư phạm,30,0,https://tuyensinh.hcmue.edu.vn/index.php?id=27810&lang=vi&option=com_content&site=183&view=article,,,
+2026,ĐH Sư phạm TP.HCM,Sư phạm Ngữ văn,7140217,C00;D14,29.80,Sư phạm,30,0,https://www.facebook.com/share/p/1CDkAxDdAo/,"Tổ hợp gốc C00 theo thông báo điểm trúng tuyển 2026; D14 không lệch so với C00 theo bảng độ lệch tổ hợp của trường. Trường có xét D01 với độ lệch +0.5 so với C00 (= 30.30, vượt thang 30) nên không đưa vào dữ liệu",,
+2021,ĐH Sư phạm TP.HCM,Sư phạm Tiếng Anh,7140231,D01,27.15,Sư phạm,30,0,https://khoatienghan.hcmue.edu.vn/vi/tin-tuc-su-kien/su-kien/1628-tru-ng-d-i-h-c-su-ph-m-thanh-ph-h-chi-minh-cong-b-di-m-chu-n-d-i-h-c-chinh-quy-nam-2021-d-i-v-i-phuong-th-c-xet-tuy-n-s-d-ng-k-t-qu-ky-thi-t-t-nghi-p-trung-h-c-ph-thong-nam-2021,,,
+2022,ĐH Sư phạm TP.HCM,Sư phạm Tiếng Anh,7140231,D01,26.50,Sư phạm,30,0,https://www.facebook.com/share/p/1CEBuVysuW/,,,
+2023,ĐH Sư phạm TP.HCM,Sư phạm Tiếng Anh,7140231,D01,26.62,Sư phạm,30,0,https://xaydungchinhsach.chinhphu.vn/diem-chuan-truong-dai-hoc-su-pham-tphcm-nam-2023-119230823102807088.htm,,,
+2024,ĐH Sư phạm TP.HCM,Sư phạm Tiếng Anh,7140231,D01,27.01,Sư phạm,30,0,https://daotao.hcmue.edu.vn/vi/tuyen-sinh/dai-hoc/tin-tuc-thong-bao/2512-thong-bao-k-t-qu-xet-tuy-n-theo-phuong-th-c-s-d-ng-k-t-qu-thi-t-t-nghi-p-trung-h-c-ph-thong-2024-va-hu-ng-d-n-nh-p-h-c,,,
+2025,ĐH Sư phạm TP.HCM,Sư phạm Tiếng Anh,7140231,D01,26.80,Sư phạm,30,0,https://tuyensinh.hcmue.edu.vn/index.php?id=27810&lang=vi&option=com_content&site=183&view=article,,,
+2026,ĐH Sư phạm TP.HCM,Sư phạm Tiếng Anh,7140231,D01,27.79,Sư phạm,30,0,https://www.facebook.com/share/p/1CDkAxDdAo/,Tổ hợp gốc D01 theo thông báo điểm trúng tuyển 2026 của trường,,
+2026,ĐH Sư phạm TP.HCM,Sư phạm Tiếng Anh,7140231,X79,27.29,Sư phạm,30,0,https://drive.google.com/file/d/1WjsscY70_sKxQyk8IXmFCipa5hKrlGuU/view,Điểm = D01 − 0.5 theo bảng độ lệch tổ hợp 2026 của trường,,-0.50 so với D01
+2021,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Anh,7220201,D01;D78;D90,36.90,Ngôn ngữ,40,0,https://ulis.vnu.edu.vn/tra-cuu-ket-qua-va-diem-chuan-tuyen-sinh-dai-hoc-chinh-quy-vao-truong-dai-hoc-ngoai-ngu-dhqghn-nam-2021/,Nguồn tổ hợp: https://ulis.vnu.edu.vn/files/uploads/2021/01/ULIS2021-TS-Flyer-A4-09032021.pdf,D01: T+V+2*A; D78: V+KHXH+2*A; D90: T+KHTN+2*A,
+2022,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Anh,7220201,D01;D78;D90,35.57,Ngôn ngữ,40,0,https://ulis.vnu.edu.vn/tham-khao-diem-chuan-tuyen-sinh-dai-hoc-vao-truong-dai-hoc-ngoai-ngu-qua-cac-nam/,Nguồn tổ hợp: https://ulis.vnu.edu.vn/thong-bao-tuyen-sinh-dai-hoc-vao-truong-dai-hoc-ngoai-ngu-nam-2022/,D01: T+V+2*A; D78: V+KHXH+2*A; D90: T+KHTN+2*A,
+2023,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Anh,7220201,D01;D78;D90,35.55,Ngôn ngữ,40,0,https://ulis.vnu.edu.vn/tham-khao-diem-chuan-tuyen-sinh-dai-hoc-vao-truong-dai-hoc-ngoai-ngu-qua-cac-nam/,Nguồn tổ hợp: https://findu.vn/tuyen-sinh/11264/diem-chuan-truong-dai-hoc-ngoai-ngu-dai-hoc-quoc-gia-ha-noi-qhf-nam-26,D01: T+V+2*A; D78: V+KHXH+2*A; D90: T+KHTN+2*A,
+2024,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Anh,7220201,D01;D78;D90;D14,36.99,Ngôn ngữ,40,0,https://ulis.vnu.edu.vn/tham-khao-diem-chuan-tuyen-sinh-dai-hoc-vao-truong-dai-hoc-ngoai-ngu-qua-cac-nam/,Nguồn tổ hợp: https://tuyensinhquocgia.com/diem-chuan-truong-ulis-dai-hoc-ngoai-ngu-dai-hoc-quoc-gia-ha-noi-nam-2024/,D01: T+V+2*A; D78: V+KHXH+2*A; D90: T+KHTN+2*A; D14: V+Su+2*A,
+2025,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Anh,7220201,D01;D15;D14;D07;D08;A01,26.85,Ngôn ngữ,30,2,https://ulis.vnu.edu.vn/tham-khao-diem-chuan-tuyen-sinh-dai-hoc-vao-truong-dai-hoc-ngoai-ngu-qua-cac-nam/,"Điểm trúng tuyển gồm điểm thưởng và điểm ưu tiên (nếu có); điểm giữa các phương thức được quy đổi tương đương. Các phương thức: điểm thi THPT, kết hợp điểm thi THPT với chứng chỉ ngoại ngữ quốc tế (CCQT), HSA và học bạ kết hợp CCNN/phỏng vấn. Nguồn tổ hợp: https://ulis.vnu.edu.vn/tbtsdh2025/",D01: (T+V+2*A)*3/4; D15: (V+D+2*A)*3/4; D14: (V+Su+2*A)*3/4; D07: (T+H+2*A)*3/4; D08: (T+S+2*A)*3/4; A01: (T+L+2*A)*3/4,
+2026,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Anh,7220201,D01;A01;D07;D08;D14;D15,25.92,Ngôn ngữ,30,2,https://ulis.vnu.edu.vn/tham-khao-diem-chuan-tuyen-sinh-dai-hoc-vao-truong-dai-hoc-ngoai-ngu-qua-cac-nam/,"Mỗi ngành một điểm trúng tuyển, không phân biệt giữa các tổ hợp và phương thức; điểm trúng tuyển gồm điểm cộng và điểm ưu tiên (nếu có). Các phương thức: điểm thi THPT, kết hợp điểm thi THPT với chứng chỉ ngoại ngữ quốc tế, HSA. Nguồn tổ hợp: https://ulis.vnu.edu.vn/files/uploads/2026/02/ULIS2026-TS-Flyer-A4_14012026.pdf",D01: (T+V+2*A)*3/4; A01: (T+L+2*A)*3/4; D07: (T+H+2*A)*3/4; D08: (T+S+2*A)*3/4; D14: (V+Su+2*A)*3/4; D15: (V+D+2*A)*3/4,
+2021,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Trung Quốc,7220204,D01;D78;D90;D04,37.13,Ngôn ngữ,40,0,https://ulis.vnu.edu.vn/tra-cuu-ket-qua-va-diem-chuan-tuyen-sinh-dai-hoc-chinh-quy-vao-truong-dai-hoc-ngoai-ngu-dhqghn-nam-2021/,Nguồn tổ hợp: https://ulis.vnu.edu.vn/files/uploads/2021/01/ULIS2021-TS-Flyer-A4-09032021.pdf,D01: T+V+2*A; D78: V+KHXH+2*A; D90: T+KHTN+2*A; D04: T+V+2*Tr,
+2022,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Trung Quốc,7220204,D01;D04;D78;D90,35.32,Ngôn ngữ,40,0,https://ulis.vnu.edu.vn/tham-khao-diem-chuan-tuyen-sinh-dai-hoc-vao-truong-dai-hoc-ngoai-ngu-qua-cac-nam/,Nguồn tổ hợp: https://ulis.vnu.edu.vn/thong-bao-tuyen-sinh-dai-hoc-vao-truong-dai-hoc-ngoai-ngu-nam-2022/,D01: T+V+2*A; D04: T+V+2*Tr; D78: V+KHXH+2*A; D90: T+KHTN+2*A,
+2023,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Trung Quốc,7220204,D01;D04;D78;D90,35.55,Ngôn ngữ,40,0,https://ulis.vnu.edu.vn/tham-khao-diem-chuan-tuyen-sinh-dai-hoc-vao-truong-dai-hoc-ngoai-ngu-qua-cac-nam/,Nguồn tổ hợp: https://findu.vn/tuyen-sinh/11264/diem-chuan-truong-dai-hoc-ngoai-ngu-dai-hoc-quoc-gia-ha-noi-qhf-nam-26,D01: T+V+2*A; D04: T+V+2*Tr; D78: V+KHXH+2*A; D90: T+KHTN+2*A,
+2024,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Trung Quốc,7220204,D01;D78;D90;D04,37.00,Ngôn ngữ,40,0,https://ulis.vnu.edu.vn/tham-khao-diem-chuan-tuyen-sinh-dai-hoc-vao-truong-dai-hoc-ngoai-ngu-qua-cac-nam/,Nguồn tổ hợp: https://tuyensinhquocgia.com/diem-chuan-truong-ulis-dai-hoc-ngoai-ngu-dai-hoc-quoc-gia-ha-noi-nam-2024/,D01: T+V+2*A; D78: V+KHXH+2*A; D90: T+KHTN+2*A; D04: T+V+2*Tr,
+2025,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Trung Quốc,7220204,D01;D15;D14;D07;D08;A01;D45;D65;D25;D04;D35;D30,27.03,Ngôn ngữ,30,2,https://ulis.vnu.edu.vn/tham-khao-diem-chuan-tuyen-sinh-dai-hoc-vao-truong-dai-hoc-ngoai-ngu-qua-cac-nam/,"Điểm trúng tuyển gồm điểm thưởng và điểm ưu tiên (nếu có); điểm giữa các phương thức được quy đổi tương đương. Các phương thức: điểm thi THPT, kết hợp điểm thi THPT với chứng chỉ ngoại ngữ quốc tế (CCQT), HSA và học bạ kết hợp CCNN/phỏng vấn. Nguồn tổ hợp: https://ulis.vnu.edu.vn/tbtsdh2025/",D01: (T+V+2*A)*3/4; D15: (V+D+2*A)*3/4; D14: (V+Su+2*A)*3/4; D07: (T+H+2*A)*3/4; D08: (T+S+2*A)*3/4; A01: (T+L+2*A)*3/4; D45: (V+D+2*Tr)*3/4; D65: (V+Su+2*Tr)*3/4; D25: (T+H+2*Tr)*3/4; D04: (T+V+2*Tr)*3/4; D35: (T+S+2*Tr)*3/4; D30: (T+L+2*Tr)*3/4,
+2026,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Trung Quốc,7220204,D01;A01;D07;D08;D14;D15;D04;D45;D65,25.65,Ngôn ngữ,30,2,https://ulis.vnu.edu.vn/tham-khao-diem-chuan-tuyen-sinh-dai-hoc-vao-truong-dai-hoc-ngoai-ngu-qua-cac-nam/,"Mỗi ngành một điểm trúng tuyển, không phân biệt giữa các tổ hợp và phương thức; điểm trúng tuyển gồm điểm cộng và điểm ưu tiên (nếu có). Các phương thức: điểm thi THPT, kết hợp điểm thi THPT với chứng chỉ ngoại ngữ quốc tế, HSA. Nguồn tổ hợp: https://ulis.vnu.edu.vn/files/uploads/2026/02/ULIS2026-TS-Flyer-A4_14012026.pdf",D01: (T+V+2*A)*3/4; A01: (T+L+2*A)*3/4; D07: (T+H+2*A)*3/4; D08: (T+S+2*A)*3/4; D14: (V+Su+2*A)*3/4; D15: (V+D+2*A)*3/4; D04: (T+V+2*Tr)*3/4; D45: (V+D+2*Tr)*3/4; D65: (V+Su+2*Tr)*3/4,
+2021,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Nhật,7220209,D01;D78;D90;D06,36.53,Ngôn ngữ,40,0,https://ulis.vnu.edu.vn/tra-cuu-ket-qua-va-diem-chuan-tuyen-sinh-dai-hoc-chinh-quy-vao-truong-dai-hoc-ngoai-ngu-dhqghn-nam-2021/,Nguồn tổ hợp: https://ulis.vnu.edu.vn/files/uploads/2021/01/ULIS2021-TS-Flyer-A4-09032021.pdf,D01: T+V+2*A; D78: V+KHXH+2*A; D90: T+KHTN+2*A; D06: T+V+2*N,
+2022,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Nhật,7220209,D01;D06;D78;D90,34.23,Ngôn ngữ,40,0,https://ulis.vnu.edu.vn/tham-khao-diem-chuan-tuyen-sinh-dai-hoc-vao-truong-dai-hoc-ngoai-ngu-qua-cac-nam/,Nguồn tổ hợp: https://ulis.vnu.edu.vn/thong-bao-tuyen-sinh-dai-hoc-vao-truong-dai-hoc-ngoai-ngu-nam-2022/,D01: T+V+2*A; D06: T+V+2*N; D78: V+KHXH+2*A; D90: T+KHTN+2*A,
+2023,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Nhật,7220209,D01;D06;D78;D90,34.65,Ngôn ngữ,40,0,https://ulis.vnu.edu.vn/tham-khao-diem-chuan-tuyen-sinh-dai-hoc-vao-truong-dai-hoc-ngoai-ngu-qua-cac-nam/,Nguồn tổ hợp: https://findu.vn/tuyen-sinh/11264/diem-chuan-truong-dai-hoc-ngoai-ngu-dai-hoc-quoc-gia-ha-noi-qhf-nam-26,D01: T+V+2*A; D06: T+V+2*N; D78: V+KHXH+2*A; D90: T+KHTN+2*A,
+2024,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Nhật,7220209,D01;D78;D90;D06,35.40,Ngôn ngữ,40,0,https://ulis.vnu.edu.vn/tham-khao-diem-chuan-tuyen-sinh-dai-hoc-vao-truong-dai-hoc-ngoai-ngu-qua-cac-nam/,Nguồn tổ hợp: https://tuyensinhquocgia.com/diem-chuan-truong-ulis-dai-hoc-ngoai-ngu-dai-hoc-quoc-gia-ha-noi-nam-2024/,D01: T+V+2*A; D78: V+KHXH+2*A; D90: T+KHTN+2*A; D06: T+V+2*N,
+2025,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Nhật,7220209,D01;D15;D14;D07;D08;A01;D43;D63;D23;D06;D33;D28,23.93,Ngôn ngữ,30,2,https://ulis.vnu.edu.vn/tham-khao-diem-chuan-tuyen-sinh-dai-hoc-vao-truong-dai-hoc-ngoai-ngu-qua-cac-nam/,"Điểm trúng tuyển gồm điểm thưởng và điểm ưu tiên (nếu có); điểm giữa các phương thức được quy đổi tương đương. Các phương thức: điểm thi THPT, kết hợp điểm thi THPT với chứng chỉ ngoại ngữ quốc tế (CCQT), HSA và học bạ kết hợp CCNN/phỏng vấn. Nguồn tổ hợp: https://ulis.vnu.edu.vn/tbtsdh2025/",D01: (T+V+2*A)*3/4; D15: (V+D+2*A)*3/4; D14: (V+Su+2*A)*3/4; D07: (T+H+2*A)*3/4; D08: (T+S+2*A)*3/4; A01: (T+L+2*A)*3/4; D43: (V+D+2*N)*3/4; D63: (V+Su+2*N)*3/4; D23: (T+H+2*N)*3/4; D06: (T+V+2*N)*3/4; D33: (T+S+2*N)*3/4; D28: (T+L+2*N)*3/4,
+2026,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Nhật,7220209,D01;A01;D07;D08;D14;D15;D06;D43;D63,23.00,Ngôn ngữ,30,2,https://ulis.vnu.edu.vn/tham-khao-diem-chuan-tuyen-sinh-dai-hoc-vao-truong-dai-hoc-ngoai-ngu-qua-cac-nam/,"Mỗi ngành một điểm trúng tuyển, không phân biệt giữa các tổ hợp và phương thức; điểm trúng tuyển gồm điểm cộng và điểm ưu tiên (nếu có). Các phương thức: điểm thi THPT, kết hợp điểm thi THPT với chứng chỉ ngoại ngữ quốc tế, HSA. Nguồn tổ hợp: https://ulis.vnu.edu.vn/files/uploads/2026/02/ULIS2026-TS-Flyer-A4_14012026.pdf",D01: (T+V+2*A)*3/4; A01: (T+L+2*A)*3/4; D07: (T+H+2*A)*3/4; D08: (T+S+2*A)*3/4; D14: (V+Su+2*A)*3/4; D15: (V+D+2*A)*3/4; D06: (T+V+2*N)*3/4; D43: (V+D+2*N)*3/4; D63: (V+Su+2*N)*3/4,
