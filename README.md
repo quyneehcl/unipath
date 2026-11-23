@@ -3,7 +3,7 @@
 Forecasting Vietnamese university admission cutoffs (điểm chuẩn) from national
 THPT exam scores using **percentile mapping**. DATA2010, Group 6, VinUni.
 
-_Progress log, last updated 23 Nov 2026._
+_Progress log, last updated 23 Nov 2026 (2a and 2b re-run after the group decisions of 23 Nov)._
 
 | Step | Status | Script | Output |
 |---|---|---|---|
@@ -38,11 +38,13 @@ duplicate candidate number, score outside 0–10, …).
 
 ## Step 1: Clean cutoffs
 
-**Input:** `data/cutoffs/cutoffs_raw.csv`, exported from the "Tổng hợp" tab of
-the group sheet. The script also accepts the `.xlsx` download, which it prefers
-because the real source URLs are only kept as hyperlinks there.
+**Input:** `data/cutoffs/cutoffs_raw.xlsx` (main input) and `cutoffs_raw.csv`,
+both downloaded from the group sheet. The script reads the `.xlsx` when it is
+there, because the real source URLs are only kept as hyperlinks in it; the CSV
+is a fallback and makes changes easy to see on GitHub. Re-download both after
+every sheet edit.
 
-**Output:** `data/processed/cutoffs_clean.csv`, 250 rows covering 36 programs ×
+**Output:** `data/processed/cutoffs_clean.csv`, 244 rows covering 36 programs ×
 6 years (2021–2026) at 12 universities. Saved as UTF-8 with BOM so Excel shows
 Vietnamese correctly.
 
@@ -54,30 +56,52 @@ Vietnamese correctly.
    (university, program name). `program_code` can't be used: 6 programs change
    code over the years (HCMUS _CLC→_DKD, SPKT D→V, UFM C→TH, HNUE A/C/D/PT1).
 3. **Splits the combo list.** Separators are mixed (`A00; A01` vs `A00;A01`).
-   Saved as `combos` = `A00|A01`; `main_combo` = the first one. Program-years
+   Saved as `combos` = `A00|A01`; `combo_main` = the first one. Program-years
    with one row per combo get `row_type = per_combo`, otherwise `shared`.
 4. **Parses the score formula** into `{combo: expression}`. A blank formula means
    a plain sum of the 3 subjects (from a built-in combo → subjects table). Every
    formula is checked: with all subjects = 10 it must equal the scale (30, or 40
-   for ULIS 2021–24).
-5. **Converts to a 30-point scale:** `cutoff30 = cutoff × 30 / scale` (only the
+   for ULIS 2021–24). Output column `formula` spells out every combo in sheet
+   syntax (`A00: (2*T+L+H)*3/4; A01: ...`), defaults included.
+5. **Converts to a 30-point scale:** `cutoff_30 = cutoff × 30 / scale` (only the
    12 ULIS rows change). The original `cutoff` is kept.
 6. **Marks formula changes** year on year:
    - `formula_change`: the main combo, its formula or the scale changed (4 program-years);
    - `formula_change_any`: anything changed, including combos added/dropped (38 program-years).
    
    Formulas are compared by their subject weights, so `T+V+A` and `V + T + A` count as equal.
-   `combo_offset` text ("+0.98 so với A00") is parsed into `offset_value` and `offset_base`.
-7. **Flags special rows:**
-   - `composite_2026`: HCMUS and SPKT 2026 use a composite score, not just exam scores (6 rows).
-   - `cross_method`: one cutoff for all admission methods, bonus points included (ULIS 2025–26, UET CN1 2026; 7 rows).
-   - `flag_nn`: the formula uses "any foreign language" (HNUE Ngữ văn D02/D03, 2021–23; 3 rows).
+   `combo_offset` is kept as written ("+0.98 so với A00"); the script only checks the format.
+7. **Special rows:**
+   - No `composite_2026` / `cross_method` columns (group decisions 17/11 and 23/11).
+     The 6 composite-score rows of 2026 (HCMUS, SPKT) are found in code with
+     `year == 2026` and the two university names (Methodology 6.6b).
+   - `flag_nn`: the formula uses `NN` (HNUE Ngữ văn D02/D03, 2021–23; 3 rows).
+     `NN` here is **not** "any language": D02 = Russian (N2), D03 = French (N3).
+     Step 3 must filter on `ma_nn` (decision 23/11).
+
+**`flag_cert`** is copied from the sheet as entered (values confirmed by the
+group, 17/11). It says how language certificates (IELTS, SAT…) affect the
+exam-score cutoff:
+
+| Value | Meaning |
+|---|---|
+| 0 | Certificates not used |
+| 1 | Certificate converted into the English score of the combo (replaces the exam score), no extra points |
+| 2 | Bonus points from certificates added to the admission score; a school that both converts and adds bonus points is also 2 |
+
+Main results keep every row; the robustness check drops `flag_cert = 2` only and
+errors are also reported by group 0 / 1 / 2 (Methodology 6.6a).
+
+Main columns follow the agreed table in the project overview: `year, program_id,
+university, program_name, field, combo_main, combos, cutoff, scale, cutoff_30,
+formula, formula_change, flag_cert, combo_offset`; helper columns
+(`program_code, row_type, cutoff_jump, formula_change_any, flag_nn, source_url,
+note`) come after them.
 
 ### Known issues
-- **X79** (HCMUE Sư phạm Tiếng Anh 2026) isn't in the combo → subjects table,
-  so that row has no formula. Fill in its subjects when confirmed.
-- **`.xlsx` hyperlink recovery** is written but has only been run on the CSV in
-  this repo. Run the script on the `.xlsx` once to confirm all 250 URLs come back.
+- None open. Fixed 23/11: X79 = Văn + Anh + Tin (`X79: V+A+Ti`, filled in the
+  sheet); all 244 source URLs recovered from the `.xlsx`; BK HN 2025–26 merged to
+  one row per program-year.
 
 ---
 
@@ -107,6 +131,9 @@ Vietnamese correctly.
 2. **Column names (Chuẩn hóa tên cột).** Subjects use the same symbols as the
    cutoff formulas, so formulas can later be evaluated directly on the columns.
    The foreign-language score is split by language. See the column table below.
+   `KHXH` and `KHTN` (combined tests, 2021–2024 only) are computed as the mean, rounded to 2 decimals like the official score, of
+   Sử, Địa, GDCD and of Lý, Hóa, Sinh; a candidate missing any part gets NaN
+   (decision 17/11). From 2025 both columns are empty.
 3. **Error checks (Kiểm tra lỗi).**
    - Asserts (all pass): no duplicate SBD, every SBD has 8 characters, province
      code = first 2 digits of SBD, all scores 0–10.
@@ -161,6 +188,7 @@ Vietnamese correctly.
 | `KTPL` | Kinh tế và Pháp luật (2025–26) |
 | `Ti` | Tin học (2025–26) |
 | `CNCN`, `CNNN` | Công nghệ Công nghiệp, Công nghệ Nông nghiệp (2025–26) |
+| `KHXH`, `KHTN` | Combined tests: mean of Su, D, GDCD / of L, H, S (2021–24 only; NaN if a part is missing). Not counted in `n_mon` |
 | `A`, `Tr`, `N` | Tiếng Anh (N1), Tiếng Trung (N4), Tiếng Nhật (N6) |
 | `NN_khac`, `ma_nn` | Other foreign languages (Nga, Pháp, Đức, Hàn); the language code |
 | `n_mon` | Number of subjects with a score |
@@ -172,6 +200,18 @@ Missing score = `NaN` in Python / `NA` in R. A subject the format doesn't have
 (e.g. `GDCD` in 2026) is missing for everyone.
 
 ### Decisions worth knowing
+- **2025 old-programme candidates (`round == "ct2006"`, 22,088 rows after cleaning; none in 2026) stay in
+  the parquet but are excluded from the main distributions in step 3** (decision
+  23/11): they sat a separate old-format paper, and their KHTN/KHXH papers give
+  them all three science or social subjects, which would inflate N for A00, B00,
+  C00 … in 2025 and distort Δlog N for RQ2.
+- **Subject symbols not in the data-entry convention:** `CNCN`, `CNNN` (two
+  Công nghệ papers) and `KTPL` exist only in the score files (2025–26); the
+  convention lists just `CN`. No cutoff formula uses them yet. If one does, add
+  the symbol to the convention first.
+- **1,639 candidates (480 in 2021, 1,159 in 2022) had a foreign-language score
+  but no language code** and were set to English (`fl_code_imputed = 1`). Mention
+  this in the report's data section.
 - **Văn scores off the 0.25 step are kept.** 0.3–0.7% of Văn scores per year are
   not multiples of 0.25. Most are twelfths (6.33, 6.58, or truncated like 2.16),
   which fits averaging three markers' scores. That is likely, though no
@@ -201,21 +241,28 @@ Missing score = `NaN` in Python / `NA` in R. A subject the format doesn't have
 
 ## Next: percentile tables (step 3, not started)
 
-Planned for `src/build_percentiles.py`:
-- Score every candidate on every combo needed by the cutoff table (plain sums and
-  each program's weighted formula, on a 30-point scale). English combos use the
-  N1-only `A` column.
-- Per year × combo: each score with `n`, `n_ge` (count at or above) and
-  `pct_ge`. Lookup rule: the **highest score s such that pct_ge(s) ≥ p**
-  (the brief's wording is ambiguous; confirm with the group).
-- Exam scores only, no priority or bonus points (same as the Ministry's tables).
-- Sensitivity variants: English = 10 for likely-waived candidates (2025–26),
-  without the extra rounds, and ± 0.5 / 1 point shifts for priority/bonus points.
+Planned for `src/build_percentiles.py` (follows Methodology steps 3–4):
+- Score every candidate on every combo needed by the cutoff table, using each
+  program-year's own `formula` (weights and scale as published, no linear
+  rescaling). English combos use the N1-only `A` column.
+- `NN` in a fixed-language combo is mapped by combo code and filtered on `ma_nn`
+  (D02 → N2 Nga, D03 → N3 Pháp, D04 → N4, D06 → N6). Do not use `NN_khac`
+  directly: it pools N2, N3, N5, N7.
+- `KHXH` / `KHTN` columns are used for D78, D81, D83, D90 (2021–24).
+- Drop `round == "ct2006"` from the 2025 distributions (main results).
+- Candidates missing any subject of a combo are left out of that combo (no
+  imputation; no English = 10 for waived candidates, Methodology 2.2).
+- Output `data/processed/percentile_tables.parquet` with `year, dist_id, score,
+  n_ge, n_eq, p_upper, N`, where `n_ge` = candidates with score ≥ s,
+  `n_eq` = candidates with score = s, and the **upper-tail mid-rank percentile**
+  `p_upper = P(X > s) + ½·P(X = s) = (n_ge − n_eq/2) / N` (Methodology 4.2).
+- PM lookup (step 4): p = p_upper of last year's cutoff in last year's
+  distribution, then the score in this year's distribution with the same
+  p_upper, **linearly interpolated** between neighbouring score levels and
+  rounded to 2 decimals (Methodology 4.3).
+- Exam scores only, no priority or bonus points (Methodology 3.4).
 
 ### Open items
-- Confirm the percentile lookup rule with the group.
-- Add the subjects for combo X79 to `clean_cutoffs.py`.
-- Run `clean_cutoffs.py` on the `.xlsx` to confirm URL recovery.
 - Optional: add more Ministry figures to `data/reference/moet_stats.csv`. Some
   years only have counts or means for a few subjects, and the script picks up any
   new rows automatically.

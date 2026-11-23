@@ -134,6 +134,18 @@ def load_file(path: Path, year: int, rnd: str, prog: int, rep: Report) -> pd.Dat
                     expected=1, round_=rnd,
                     note=f"{int(both.sum())} rows compared; "
                          f"{int((calc.notna() & d[col].isna()).sum())} computable but blank in source")
+    # cross-check our KHXH/KHTN rule (mean of 3 parts, 2 dp) against the source columns
+    for col, parts in COMBINED.items():
+        raw_parts = [k for k, v in RENAME.items() if v in parts]
+        if col in d.columns and all(c in d.columns for c in raw_parts):
+            calc = d[raw_parts].mean(axis=1, skipna=False).round(2)
+            both = d[col].notna() & calc.notna()
+            ok = np.isclose(d.loc[both, col], calc[both], atol=0.005)
+            rep.add(year, "combined_match_rate", round(float(ok.mean()), 6) if both.any() else "",
+                    subject=col, expected=1, round_=rnd,
+                    note=f"{int(both.sum())} rows compared; "
+                         f"{int((d[col].notna() & calc.isna()).sum())} in source but a part missing; "
+                         f"{int((d[col].isna() & calc.notna()).sum())} computable but blank in source")
     if "TongDiem" in d.columns:
         calc = d[subj].sum(axis=1, min_count=1)
         both = d["TongDiem"].notna() & calc.notna()
@@ -222,11 +234,11 @@ def clean_year(d: pd.DataFrame, year: int, rep: Report) -> pd.DataFrame:
     # KHXH / KHTN = mean of their 3 parts (2021–2024 only; any part missing -> NaN)
     for col, parts in COMBINED.items():
         if year <= COMBINED_LAST_YEAR:
-            d[col] = d[list(parts)].mean(axis=1, skipna=False)
+            d[col] = d[list(parts)].mean(axis=1, skipna=False).round(2)
         else:
             d[col] = np.nan
         rep.add(year, "combined_n", int(d[col].notna().sum()), subject=col,
-                note=f"mean of {', '.join(parts)}; only years <= {COMBINED_LAST_YEAR}, "
+                note=f"mean of {', '.join(parts)}, 2 dp; only years <= {COMBINED_LAST_YEAR}, "
                      "missing any part -> NaN")
 
     d["n_mon"] = d[OUT_SUBJECTS].notna().sum(axis=1).astype("int8")

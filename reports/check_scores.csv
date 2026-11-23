@@ -8,6 +8,8 @@
 2021,main,khoi_match_rate,KhoiA02,1.0,1,338060 rows compared; 0 computable but blank in source
 2021,main,khoi_match_rate,KhoiC01,1.0,1,335693 rows compared; 0 computable but blank in source
 2021,main,khoi_match_rate,KhoiD07,1.0,1,331158 rows compared; 0 computable but blank in source
+2021,main,combined_match_rate,KHXH,1.0,1,531979 rows compared; 0 in source but a part missing; 33 computable but blank in source
+2021,main,combined_match_rate,KHTN,1.0,1,338023 rows compared; 0 in source but a part missing; 27 computable but blank in source
 2021,main,tongdiem_match_rate,,1.0,1,858926 rows compared
 2021,dot2,rows_raw,,12086,,du_lieu_diem_thi_2021_dot_2.txt
 2021,dot2,khoi_match_rate,KhoiA,1.0,1,4233 rows compared; 0 computable but blank in source
@@ -18,6 +20,8 @@
 2021,dot2,khoi_match_rate,KhoiA02,1.0,1,4186 rows compared; 1 computable but blank in source
 2021,dot2,khoi_match_rate,KhoiC01,1.0,1,4173 rows compared; 0 computable but blank in source
 2021,dot2,khoi_match_rate,KhoiD07,1.0,1,4172 rows compared; 0 computable but blank in source
+2021,dot2,combined_match_rate,KHXH,1.0,1,6504 rows compared; 0 in source but a part missing; 1 computable but blank in source
+2021,dot2,combined_match_rate,KHTN,1.0,1,4187 rows compared; 0 in source but a part missing; 1 computable but blank in source
 2021,dot2,tongdiem_match_rate,,1.0,1,12086 rows compared
 2021,,off_step_set_nan,T,0,0,"programme 2006, step 0.2; values []"
 2021,,off_step_set_nan,NN,0,0,"programme 2006, step 0.2; values []"
@@ -40,6 +44,8 @@
 2021,,zero_scores_kept,NN,2,,"điểm liệt, not missing"
 2021,,fl_score_no_code_set_N1,NN,480,,N1 is ~98% of foreign-language candidates
 2021,,fl_code_no_score_blanked,NN,76,,
+2021,,combined_n,KHXH,538517,,"mean of Su, D, GDCD, 2 dp; only years <= 2024, missing any part -> NaN"
+2021,,combined_n,KHTN,342238,,"mean of L, H, S, 2 dp; only years <= 2024, missing any part -> NaN"
 2021,,candidates,,999790,,after dropping empty rows
 2021,,with_english_A,A,874524,,87.47%
 2021,,without_english_A,A,125266,,12.53%
@@ -61,6 +67,8 @@
 2022,main,khoi_match_rate,KhoiA02,1.0,1,318688 rows compared; 0 computable but blank in source
 2022,main,khoi_match_rate,KhoiC01,1.0,1,315585 rows compared; 0 computable but blank in source
 2022,main,khoi_match_rate,KhoiD07,1.0,1,310920 rows compared; 0 computable but blank in source
+2022,main,combined_match_rate,KHXH,1.0,1,554067 rows compared; 0 in source but a part missing; 23 computable but blank in source
+2022,main,combined_match_rate,KHTN,1.0,1,318647 rows compared; 0 in source but a part missing; 38 computable but blank in source
 2022,main,tongdiem_match_rate,,1.0,1,858736 rows compared
 2022,main,dropped_placeholder_total_0,,0,,no subject score but TongDiem=0.0; provinces {}
 2022,main,dropped_absent_all_sessions,,6,,"registered, no score in any subject"
@@ -85,6 +93,8 @@
 2022,,zero_scores_kept,NN,8,,"điểm liệt, not missing"
 2022,,fl_score_no_code_set_N1,NN,1159,,N1 is ~98% of foreign-language candidates
 2022,,fl_code_no_score_blanked,NN,0,,
+2022,,combined_n,KHXH,554090,,"mean of Su, D, GDCD, 2 dp; only years <= 2024, missing any part -> NaN"
+2022,,combined_n,KHTN,318685,,"mean of L, H, S, 2 dp; only years <= 2024, missing any part -> NaN"
 2022,,candidates,,995435,,after dropping empty rows
 2022,,with_english_A,A,866191,,87.02%
 2022,,without_english_A,A,129244,,12.98%
@@ -106,6 +116,8 @@
 2023,main,khoi_match_rate,KhoiA02,1.0,1,322538 rows compared; 0 computable but blank in source
 2023,main,khoi_match_rate,KhoiC01,1.0,1,320523 rows compared; 0 computable but blank in source
 2023,main,khoi_match_rate,KhoiD07,1.0,1,314274 rows compared; 0 computable but blank in source
+2023,main,combined_match_rate,KHXH,1.0,1,565221 rows compared; 0 in source but a part missing; 22 computable but blank in source
+2023,main,combined_match_rate,KHTN,1.0,1,322515 rows compared; 0 in source but a part missing; 25 computable but blank in source
 2023,main,tongdiem_match_rate,,1.0,1,872976 rows compared
 2023,main,dropped_placeholder_total_0,,0,,no subject score but TongDiem=0.0; provinces {}
 2023,main,dropped_absent_all_sessions,,4476,,"registered, no score in any subject"
@@ -130,6 +142,8 @@
 2023,,zero_scores_kept,NN,6,,"điểm liệt, not missing"
 2023,,fl_score_no_code_set_N1,NN,0,,N1 is ~98% of foreign-language candidates
 2023,,fl_code_no_score_blanked,NN,0,,
+2023,,combined_n,KHXH,565243,,"mean of Su, D, GDCD, 2 dp; only years <= 2024, missing any part -> NaN"
+2023,,combined_n,KHTN,322540,,"mean of L, H, S, 2 dp; only years <= 2024, missing any part -> NaN"
 2023,,candidates,,1017584,,after dropping empty rows
 2023,,with_english_A,A,876102,,86.1%
 2023,,without_english_A,A,141482,,13.9%
@@ -151,6 +165,8 @@
 2024,main,khoi_match_rate,KhoiA02,1.0,1,339801 rows compared; 0 computable but blank in source
 2024,main,khoi_match_rate,KhoiC01,1.0,1,337425 rows compared; 0 computable but blank in source
 2024,main,khoi_match_rate,KhoiD07,1.0,1,328435 rows compared; 0 computable but blank in source
+2024,main,combined_match_rate,KHXH,1.0,1,583080 rows compared; 0 in source but a part missing; 26 computable but blank in source
+2024,main,combined_match_rate,KHTN,1.0,1,339754 rows compared; 0 in source but a part missing; 33 computable but blank in source
 2024,main,tongdiem_match_rate,,1.0,1,901776 rows compared
 2024,main,dropped_placeholder_total_0,,0,,no subject score but TongDiem=0.0; provinces {}
 2024,main,dropped_absent_all_sessions,,1,,"registered, no score in any subject"
@@ -175,6 +191,8 @@
 2024,,zero_scores_kept,NN,3,,"điểm liệt, not missing"
 2024,,fl_score_no_code_set_N1,NN,0,,N1 is ~98% of foreign-language candidates
 2024,,fl_code_no_score_blanked,NN,0,,
+2024,,combined_n,KHXH,583106,,"mean of Su, D, GDCD, 2 dp; only years <= 2024, missing any part -> NaN"
+2024,,combined_n,KHTN,339787,,"mean of L, H, S, 2 dp; only years <= 2024, missing any part -> NaN"
 2024,,candidates,,1061604,,after dropping empty rows
 2024,,with_english_A,A,906538,,85.39%
 2024,,without_english_A,A,155066,,14.61%
@@ -208,6 +226,8 @@
 2025,ct2006,khoi_match_rate,KhoiA02,1.0,1,904 rows compared; 9 computable but blank in source
 2025,ct2006,khoi_match_rate,KhoiC01,1.0,1,624 rows compared; 1 computable but blank in source
 2025,ct2006,khoi_match_rate,KhoiD07,1.0,1,684 rows compared; 2 computable but blank in source
+2025,ct2006,combined_match_rate,KHXH,1.0,1,3685 rows compared; 0 in source but a part missing; 12 computable but blank in source
+2025,ct2006,combined_match_rate,KHTN,1.0,1,889 rows compared; 0 in source but a part missing; 9 computable but blank in source
 2025,ct2006,tongdiem_match_rate,,1.0,1,22088 rows compared
 2025,ct2006,dropped_placeholder_total_0,,2,,"no subject score but TongDiem=0.0; provinces {29: 1, 40: 1}"
 2025,ct2006,dropped_absent_all_sessions,,0,,"registered, no score in any subject"
@@ -245,6 +265,8 @@
 2025,,zero_scores_kept,NN,2,,"điểm liệt, not missing"
 2025,,fl_score_no_code_set_N1,NN,0,,N1 is ~98% of foreign-language candidates
 2025,,fl_code_no_score_blanked,NN,0,,
+2025,,combined_n,KHXH,0,,"mean of Su, D, GDCD, 2 dp; only years <= 2024, missing any part -> NaN"
+2025,,combined_n,KHTN,0,,"mean of L, H, S, 2 dp; only years <= 2024, missing any part -> NaN"
 2025,,candidates,,1153072,,after dropping empty rows
 2025,,with_english_A,A,356978,,30.96%
 2025,,without_english_A,A,796094,,69.04%
@@ -287,6 +309,8 @@
 2026,,zero_scores_kept,D,2,,"điểm liệt, not missing"
 2026,,fl_score_no_code_set_N1,NN,0,,N1 is ~98% of foreign-language candidates
 2026,,fl_code_no_score_blanked,NN,2,,
+2026,,combined_n,KHXH,0,,"mean of Su, D, GDCD, 2 dp; only years <= 2024, missing any part -> NaN"
+2026,,combined_n,KHTN,0,,"mean of L, H, S, 2 dp; only years <= 2024, missing any part -> NaN"
 2026,,candidates,,1208863,,after dropping empty rows
 2026,,with_english_A,A,334545,,27.67%
 2026,,without_english_A,A,874318,,72.33%
