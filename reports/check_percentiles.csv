@@ -1,0 +1,144 @@
+﻿year,dist_id,check,value,expected,note
+,,p_upper_not_strictly_decreasing,0,0,
+,,dist_map_rows_without_table,0,0,
+,,main_rows_without_table,0,0,
+2021,A00|(2*T+2*L+H)*3/5,N,347671,,
+2021,A00|(2*T+L+H)*3/4,N,347671,,
+2021,A00|T+L+H,N,347671,,
+2022,A00|(2*T+L+H)*3/4,N,323673,,
+2022,A00|T+L+H,N,323673,,
+2023,A00|(2*T+L+H)*3/4,N,325902,,
+2023,A00|T+L+H,N,325902,,
+2024,A00|(2*T+L+H)*3/4,N,343800,,
+2024,A00|T+L+H,N,343800,,
+2025,A00|(2*T+L+H)*3/4,N,162200,,
+2025,A00|T+L+H,N,162200,,
+2026,A00|(2*T+L+H)*3/4,N,175241,,
+2026,A00|T+L+H,N,175241,,
+2021,A01|(2*T+2*A+L)*3/5,N,335876,,
+2021,A01|(2*T+L+A)*3/4,N,335876,,
+2021,A01|(T+L+2*A)*3/4,N,335876,,
+2021,A01|T+L+A,N,335876,,
+2022,A01|(2*T+L+A)*3/4,N,311528,,
+2022,A01|(T+L+2*A)*3/4,N,311528,,
+2022,A01|T+L+A,N,311528,,
+2023,A01|(2*T+L+A)*3/4,N,314412,,
+2023,A01|(T+L+2*A)*3/4,N,314412,,
+2023,A01|T+L+A,N,314412,,
+2024,A01|(2*T+L+A)*3/4,N,328850,,
+2024,A01|(T+L+2*A)*3/4,N,328850,,
+2024,A01|T+L+A,N,328850,,
+2025,A01|(2*T+L+A)*3/4,N,146960,,
+2025,A01|(T+L+2*A)*3/4,N,146960,,
+2025,A01|T+L+A,N,146960,,
+2026,A01|(2*T+L+A)*3/4,N,143177,,
+2026,A01|(T+L+2*A)*3/4,N,143177,,
+2026,A01|T+L+A,N,143177,,
+2021,B00|T+H+S,N,345466,,
+2022,B00|T+H+S,N,322124,,
+2023,B00|T+H+S,N,324554,,
+2024,B00|T+H+S,N,342291,,
+2025,B00|T+H+S,N,44964,,
+2026,B00|T+H+S,N,47200,,
+2021,C00|(2*V+Su+D)*3/4,N,636156,,
+2021,C00|V+Su+D,N,636156,,
+2022,C00|(2*V+Su+D)*3/4,N,656942,,
+2022,C00|V+Su+D,N,656942,,
+2023,C00|(2*V+Su+D)*3/4,N,681723,,
+2023,C00|V+Su+D,N,681723,,
+2024,C00|(2*V+Su+D)*3/4,N,704008,,
+2024,C00|V+Su+D,N,704008,,
+2025,C00|(2*V+Su+D)*3/4,N,297377,,
+2025,C00|V+Su+D,N,297377,,
+2026,C00|(2*V+Su+D)*3/4,N,277165,,
+2026,C00|V+Su+D,N,277165,,
+2021,D01|(2*V+T+A)*3/4,N,871179,,
+2021,D01|(T+V+2*A)*3/4,N,871179,,
+2021,D01|(V+T+2*A)*3/4,N,871179,,
+2021,D01|T+V+2*A,N,871179,,
+2021,D01|V+T+A,N,871179,,
+2022,D01|(2*T+2*A+V)*3/5,N,862328,,
+2022,D01|(2*V+T+A)*3/4,N,862328,,
+2022,D01|(T+V+2*A)*3/4,N,862328,,
+2022,D01|(V+T+2*A)*3/4,N,862328,,
+2022,D01|T+V+2*A,N,862328,,
+2022,D01|V+T+A,N,862328,,
+2023,D01|(2*T+2*A+V)*3/5,N,873126,,
+2023,D01|(2*V+T+A)*3/4,N,873126,,
+2023,D01|(T+V+2*A)*3/4,N,873126,,
+2023,D01|(V+T+2*A)*3/4,N,873126,,
+2023,D01|T+V+2*A,N,873126,,
+2023,D01|V+T+A,N,873126,,
+2024,D01|(2*T+2*A+V)*3/5,N,902723,,
+2024,D01|(2*V+T+A)*3/4,N,902723,,
+2024,D01|(T+V+2*A)*3/4,N,902723,,
+2024,D01|(V+T+2*A)*3/4,N,902723,,
+2024,D01|T+V+2*A,N,902723,,
+2024,D01|V+T+A,N,902723,,
+2025,D01|(2*T+A+V)*3/4,N,350654,,
+2025,D01|(2*T+V+A)*3/4,N,350654,,
+2025,D01|(2*V+T+A)*3/4,N,350654,,
+2025,D01|(T+V+2*A)*3/4,N,350654,,
+2025,D01|(V+T+2*A)*3/4,N,350654,,
+2025,D01|V+T+A,N,350654,,
+2026,D01|(2*V+T+A)*3/4,N,330521,,
+2026,D01|(T+2*V+A)*3/4,N,330521,,
+2026,D01|(T+V+2*A)*3/4,N,330521,,
+2026,D01|(V+T+2*A)*3/4,N,330521,,
+2026,D01|V+T+A,N,330521,,
+,,roundtrip_max_abs_err,0.0,<0.01,
+,,cutoff_outside_table_range,2,,2026 HCMUE_7140217 29.8; 2026 HNUE_7140217 28.71
+2021,D01|V+T+A,fl_waived_excluded,,,"không xác định được trước 2025 (lẫn với thí sinh GDTX, xem README 2b)"
+2021,D01|(V+T+2*A)*3/4,fl_waived_excluded,,,"không xác định được trước 2025 (lẫn với thí sinh GDTX, xem README 2b)"
+2021,D01|(T+V+2*A)*3/4,fl_waived_excluded,,,"không xác định được trước 2025 (lẫn với thí sinh GDTX, xem README 2b)"
+2021,D01|T+V+2*A,fl_waived_excluded,,,"không xác định được trước 2025 (lẫn với thí sinh GDTX, xem README 2b)"
+2022,D01|V+T+A,fl_waived_excluded,,,"không xác định được trước 2025 (lẫn với thí sinh GDTX, xem README 2b)"
+2022,D01|(V+T+2*A)*3/4,fl_waived_excluded,,,"không xác định được trước 2025 (lẫn với thí sinh GDTX, xem README 2b)"
+2022,D01|(T+V+2*A)*3/4,fl_waived_excluded,,,"không xác định được trước 2025 (lẫn với thí sinh GDTX, xem README 2b)"
+2022,D01|T+V+2*A,fl_waived_excluded,,,"không xác định được trước 2025 (lẫn với thí sinh GDTX, xem README 2b)"
+2023,D01|V+T+A,fl_waived_excluded,,,"không xác định được trước 2025 (lẫn với thí sinh GDTX, xem README 2b)"
+2023,D01|(V+T+2*A)*3/4,fl_waived_excluded,,,"không xác định được trước 2025 (lẫn với thí sinh GDTX, xem README 2b)"
+2023,D01|(T+V+2*A)*3/4,fl_waived_excluded,,,"không xác định được trước 2025 (lẫn với thí sinh GDTX, xem README 2b)"
+2023,D01|T+V+2*A,fl_waived_excluded,,,"không xác định được trước 2025 (lẫn với thí sinh GDTX, xem README 2b)"
+2024,D01|V+T+A,fl_waived_excluded,,,"không xác định được trước 2025 (lẫn với thí sinh GDTX, xem README 2b)"
+2024,D01|(V+T+2*A)*3/4,fl_waived_excluded,,,"không xác định được trước 2025 (lẫn với thí sinh GDTX, xem README 2b)"
+2024,D01|(T+V+2*A)*3/4,fl_waived_excluded,,,"không xác định được trước 2025 (lẫn với thí sinh GDTX, xem README 2b)"
+2024,D01|T+V+2*A,fl_waived_excluded,,,"không xác định được trước 2025 (lẫn với thí sinh GDTX, xem README 2b)"
+2025,D01|V+T+A,fl_waived_excluded,8660,,2.41% của N + số bị loại
+2025,D01|(V+T+2*A)*3/4,fl_waived_excluded,8660,,2.41% của N + số bị loại
+2025,D01|(T+V+2*A)*3/4,fl_waived_excluded,8660,,2.41% của N + số bị loại
+2026,D01|V+T+A,fl_waived_excluded,11912,,3.48% của N + số bị loại
+2026,D01|(V+T+2*A)*3/4,fl_waived_excluded,11912,,3.48% của N + số bị loại
+2026,D01|(T+V+2*A)*3/4,fl_waived_excluded,11912,,3.48% của N + số bị loại
+2026,D01|(T+2*V+A)*3/4,fl_waived_excluded,11912,,3.48% của N + số bị loại
+2024,D01|T+V+A,moet_combo_n_excl_ct2006,902723.0,hơn 902000,chênh +723
+2024,D01|T+V+A,moet_combo_mean_excl_ct2006,19.49,19.49,chênh +0.00
+2025,A00|T+L+H,moet_combo_n_excl_ct2006,162200.0,trên 165000,chênh -2800
+2025,A00|T+L+H,moet_combo_mean_excl_ct2006,19.37,19.37,chênh +0.00
+2025,A00|T+L+H,moet_combo_n_incl_ct2006,165467.0,trên 165000,chênh +467
+2025,A00|T+L+H,moet_combo_mean_incl_ct2006,19.38,19.37,chênh +0.01
+2025,A01|T+L+A,moet_combo_n_excl_ct2006,146960.0,gần 149000,chênh -2040
+2025,A01|T+L+A,moet_combo_mean_excl_ct2006,18.87,18.87,chênh +0.00
+2025,A01|T+L+A,moet_combo_n_incl_ct2006,148246.0,gần 149000,chênh -754
+2025,A01|T+L+A,moet_combo_mean_incl_ct2006,18.88,18.87,chênh +0.01
+2025,B00|T+H+S,moet_combo_n_excl_ct2006,44964.0,trên 46000,chênh -1036
+2025,B00|T+H+S,moet_combo_mean_excl_ct2006,18.29,18.29,chênh +0.00
+2025,B00|T+H+S,moet_combo_n_incl_ct2006,46607.0,trên 46000,chênh +607
+2025,B00|T+H+S,moet_combo_mean_incl_ct2006,18.34,18.29,chênh +0.05
+2025,C00|V+Su+D,moet_combo_n_excl_ct2006,297377.0,trên 310000,chênh -12623
+2025,C00|V+Su+D,moet_combo_mean_excl_ct2006,19.72,19.72,chênh +0.00
+2025,C00|V+Su+D,moet_combo_n_incl_ct2006,310012.0,trên 310000,chênh +12
+2025,C00|V+Su+D,moet_combo_mean_incl_ct2006,19.71,19.72,chênh -0.01
+2025,D01|T+V+A,moet_combo_n_excl_ct2006,350654.0,đúng 350654,chênh +0
+2025,D01|T+V+A,moet_combo_mean_excl_ct2006,18.58,18.58,chênh +0.00
+2025,D01|T+V+A,moet_combo_n_incl_ct2006,354273.0,đúng 350654,chênh +3619
+2025,D01|T+V+A,moet_combo_mean_incl_ct2006,18.58,18.58,chênh +0.00
+2026,A00|T+L+H,moet_combo_n_excl_ct2006,175241.0,đúng 175241,chênh +0
+2026,A00|T+L+H,moet_combo_mean_excl_ct2006,19.41,19.41,chênh +0.00
+2026,A01|T+L+A,moet_combo_n_excl_ct2006,143177.0,đúng 143177,chênh +0
+2026,A01|T+L+A,moet_combo_mean_excl_ct2006,18.41,18.41,chênh +0.00
+2026,B00|T+H+S,moet_combo_n_excl_ct2006,47200.0,đúng 47200,chênh +0
+2026,B00|T+H+S,moet_combo_mean_excl_ct2006,19.69,19.69,chênh +0.00
+2026,C00|V+Su+D,moet_combo_mean_excl_ct2006,17.23,17.23,chênh +0.00
+2026,D01|T+V+A,moet_combo_n_excl_ct2006,330521.0,đúng 330523,chênh -2
+2026,D01|T+V+A,moet_combo_mean_excl_ct2006,19.01,19.01,chênh +0.00
