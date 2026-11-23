@@ -1,0 +1,12 @@
+year,combo,n_moet,n_kind,mean_moet,source
+2024,D01,902000,hơn,19.49,https://hoatieu.vn/phap-luat/pho-diem-thi-thpt-quoc-gia-theo-khoi-209918
+2025,A00,165000,trên,19.37,https://znews.vn/to-hop-co-do-canh-tranh-khoc-liet-nhat-post1569787.html ; mean: https://tienphong.vn/bang-bach-phan-vi-cua-bo-gddt-to-hop-nao-co-loi-post1856298.tpo
+2025,A01,149000,gần,18.87,https://znews.vn/to-hop-co-do-canh-tranh-khoc-liet-nhat-post1569787.html ; mean: https://tienphong.vn/pho-diem-thi-tot-nghiep-theo-khoi-xet-tuyen-dh-khoi-c00-lao-doc-khoi-b00-but-pha-post1855893.tpo
+2025,B00,46000,trên,18.29,https://znews.vn/to-hop-co-do-canh-tranh-khoc-liet-nhat-post1569787.html ; mean: https://tienphong.vn/phan-tich-pho-diem-thi-tot-nghiep-2026-du-bao-to-hop-d01-b00-co-xu-huong-tang-c00-giam-manh-post1855877.tpo
+2025,C00,310000,trên,19.72,https://znews.vn/to-hop-co-do-canh-tranh-khoc-liet-nhat-post1569787.html ; mean: https://tienphong.vn/phan-tich-pho-diem-thi-tot-nghiep-2026-du-bao-to-hop-d01-b00-co-xu-huong-tang-c00-giam-manh-post1855877.tpo
+2025,D01,350654,đúng,18.58,https://tienphong.vn/pho-diem-thi-tot-nghiep-theo-khoi-xet-tuyen-dh-khoi-c00-lao-doc-khoi-b00-but-pha-post1855893.tpo
+2026,A00,175241,đúng,19.41,https://tienphong.vn/pho-diem-thi-tot-nghiep-theo-khoi-xet-tuyen-dh-khoi-c00-lao-doc-khoi-b00-but-pha-post1855893.tpo
+2026,A01,143177,đúng,18.41,https://tienphong.vn/pho-diem-thi-tot-nghiep-theo-khoi-xet-tuyen-dh-khoi-c00-lao-doc-khoi-b00-but-pha-post1855893.tpo
+2026,B00,47200,đúng,19.69,https://tienphong.vn/pho-diem-thi-tot-nghiep-theo-khoi-xet-tuyen-dh-khoi-c00-lao-doc-khoi-b00-but-pha-post1855893.tpo
+2026,C00,,,17.23,https://tienphong.vn/phan-tich-pho-diem-thi-tot-nghiep-2026-du-bao-to-hop-d01-b00-co-xu-huong-tang-c00-giam-manh-post1855877.tpo
+2026,D01,330523,đúng,19.01,https://tienphong.vn/pho-diem-thi-tot-nghiep-theo-khoi-xet-tuyen-dh-khoi-c00-lao-doc-khoi-b00-but-pha-post1855893.tpo
