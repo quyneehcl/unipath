@@ -75,7 +75,12 @@ STEP = {
 
 OUT_SUBJECTS = ["T", "V", "L", "H", "S", "Su", "D", "GDCD", "KTPL", "Ti",
                 "CNCN", "CNNN", "A", "Tr", "N", "NN_khac"]
+# Combined tests, computed from their parts (decision 17/11): only years <= 2024,
+# a candidate missing any part gets NaN. Not counted in n_mon.
+COMBINED = {"KHXH": ("Su", "D", "GDCD"), "KHTN": ("L", "H", "S")}
+COMBINED_LAST_YEAR = 2024
 OUT_COLUMNS = (["row_id", "year", "round", "programme", "Tinh"] + OUT_SUBJECTS
+               + list(COMBINED)
                + ["ma_nn", "n_mon", "likely_fl_waived",
                   "fl_code_imputed", "score_flag"])
 
@@ -214,6 +219,16 @@ def clean_year(d: pd.DataFrame, year: int, rep: Report) -> pd.DataFrame:
     d["NN_khac"] = d["NN"].where(d["ma_nn"].notna() & ~d["ma_nn"].isin(list(FL_SPLIT)))
     d = d.drop(columns="NN")
 
+    # KHXH / KHTN = mean of their 3 parts (2021–2024 only; any part missing -> NaN)
+    for col, parts in COMBINED.items():
+        if year <= COMBINED_LAST_YEAR:
+            d[col] = d[list(parts)].mean(axis=1, skipna=False)
+        else:
+            d[col] = np.nan
+        rep.add(year, "combined_n", int(d[col].notna().sum()), subject=col,
+                note=f"mean of {', '.join(parts)}; only years <= {COMBINED_LAST_YEAR}, "
+                     "missing any part -> NaN")
+
     d["n_mon"] = d[OUT_SUBJECTS].notna().sum(axis=1).astype("int8")
     left_empty = d["n_mon"] == 0
     if left_empty.any():
@@ -308,7 +323,7 @@ def compare_moet(stats: pd.DataFrame, moet_path: Path, rep: Report):
 def anonymise(d: pd.DataFrame) -> pd.DataFrame:
     d = d.drop(columns=["SBD"]).sample(frac=1, random_state=SEED).reset_index(drop=True)
     d.insert(0, "row_id", np.arange(len(d), dtype="int32"))
-    for c in OUT_SUBJECTS:
+    for c in OUT_SUBJECTS + list(COMBINED):
         d[c] = d[c].astype("float32")
     d["Tinh"] = d["Tinh"].astype("int16")
     d["programme"] = d["programme"].astype("int16")

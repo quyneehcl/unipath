@@ -10,7 +10,7 @@ cutoffs_raw.csv (fallback: source_url stays as the "Link" placeholder).
 from __future__ import annotations
 
 import argparse
-import json
+
 import re
 import sys
 import unicodedata
@@ -104,33 +104,16 @@ OFFSET_RE = re.compile(r"^([+-]?\d+(?:[.,]\d+)?)\s*so với\s*([A-Z]\d{2})$")
 
 # 7. Special rows
 COMPOSITE_2026_UNIS = {"ĐH KHTN – ĐHQG-HCM (HCMUS)", "ĐH SP Kỹ thuật TP.HCM"}
-# One cutoff shared across admission methods (not a pure exam-score cutoff).
-CROSS_METHOD = (
-    # ULIS 2025–26: "điểm giữa các phương thức được quy đổi tương đương" / "không phân biệt ... phương thức"
-    {(pid, y) for pid in ("ULIS_7220201", "ULIS_7220204", "ULIS_7220209") for y in (2025, 2026)}
-    # UET 2026: "quy đổi tương đương giữa các phương thức về thang 30" (same note on CN1, CN2, CN8)
-    | {(pid, 2026) for pid in ("UET_CN1", "UET_CN2", "UET_CN8")}
-    # UMP 2025: "Điểm chuẩn chung cho PT1 và PT2" (UMP 2026 has a single method -> not flagged)
-    | {(pid, 2025) for pid in ("UMP_7720101", "UMP_7720501", "UMP_7720301")}
-)
-# Notes containing these phrases should be in CROSS_METHOD; anything else is reported.
-CROSS_METHOD_PHRASES = re.compile(
-    r"giữa các phương thức|chung cho PT|không phân biệt giữa các tổ hợp và phương thức", re.I)
+JUMP_THRESHOLD = 2.5  # |cutoff_30 change| vs previous year worth verifying
 
-JUMP_THRESHOLD = 2.5  # |cutoff30 change| vs previous year worth verifying
-
+# Main columns follow the agreed table in "Tổng quan" (decision 23/11);
+# extra helper columns come after them.
 OUT_COLUMNS = [
-    # ID
-    "program_id", "year", "university", "program_name", "field", "program_code",
-    # cutoff
-    "cutoff", "scale", "cutoff30", "cutoff_jump",
-    # combo
-    "combos", "main_combo", "row_type", "offset_value", "offset_base",
-    # formula
-    "formula_main", "formula_dict_json", "formula_change", "formula_change_any",
-    # flags
-    "flag_cert", "flag_nn", "composite_2026", "cross_method",
-    # source
+    "year", "program_id", "university", "program_name", "field",
+    "combo_main", "combos", "cutoff", "scale", "cutoff_30",
+    "formula", "formula_change", "flag_cert", "combo_offset",
+    # extras
+    "program_code", "row_type", "cutoff_jump", "formula_change_any", "flag_nn",
     "source_url", "note",
 ]
 
@@ -284,7 +267,7 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
 
     # 3. combos
     combo_lists = [[c.strip() for c in str(s).split(";") if c.strip()] for s in df["combo"]]
-    df["main_combo"] = [c[0] for c in combo_lists]
+    df["combo_main"] = [c[0] for c in combo_lists]
     df["combos"] = ["|".join(c) for c in combo_lists]
     n_rows = df.groupby(["program_id", "year"])["year"].transform("size")
     df["row_type"] = (n_rows > 1).map({True: "per_combo", False: "shared"})
@@ -314,16 +297,18 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
                 f"scale check failed {where} {c}: {e} -> {total} != {scale}"
         uses_nn = any("NN" in TOKEN_RE.findall(e) for e in fd.values())
         if uses_nn:
-            issues.append(f"NN (any foreign language) used in {where}")
+            issues.append(f"NN used in {where}: step 3 must map combo -> language code (D02 N2, D03 N3) and filter on ma_nn (decision 23/11)")
         fdicts.append(fd)
         mains.append(fd.get(combos[0]))
         nn_flags.append(int(uses_nn))
-    df["formula_main"] = mains
-    df["formula_dict_json"] = [json.dumps(fd, ensure_ascii=False) for fd in fdicts]
+    df["_formula_main"] = mains
+    # one `formula` column in sheet syntax, every combo spelled out
+    # (blank formula in the sheet -> default 3-subject sum filled in)
+    df["formula"] = ["; ".join(f"{c}: {e}" for c, e in fd.items()) or pd.NA for fd in fdicts]
     df["flag_nn"] = nn_flags
 
     # 5. 30-point scale
-    df["cutoff30"] = (df["cutoff"] * 30 / df["scale"]).round(4)
+    df["cutoff_30"] = (df["cutoff"] * 30 / df["scale"]).round(4)
 
     # 6. formula_change: main combo of one reference row per program-year
     #    (first row in sheet order; head(1) keeps the whole row together,
@@ -334,7 +319,7 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
     ref = (df.sort_values("_order").groupby(["program_id", "year"]).head(1)
              .sort_values(["program_id", "year"]).copy())
     ref["_sig"] = [(mc, coefficients(e), sc) for mc, e, sc
-                   in zip(ref["main_combo"], ref["formula_main"], ref["scale"])]
+                   in zip(ref["combo_main"], ref["_formula_main"], ref["scale"])]
 
     def _all_sig(g):
         merged = {}
@@ -353,31 +338,15 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
     df = df.merge(ref[["program_id", "year", "formula_change", "formula_change_any"]],
                   on=["program_id", "year"])
 
-    #   combo_offset -> offset_value / offset_base
-    vals, bases = [], []
-    for raw in df["combo_offset"]:
-        if raw is None or pd.isna(raw):
-            vals.append(pd.NA); bases.append(pd.NA); continue
-        m = OFFSET_RE.match(str(raw))
-        if not m:
+    #   combo_offset: kept as written in the sheet ("+0.98 so với A00"); only validated here
+    for raw in df["combo_offset"].dropna():
+        if not OFFSET_RE.match(str(raw)):
             issues.append(f"unparsed combo_offset: {raw!r}")
-            vals.append(pd.NA); bases.append(pd.NA); continue
-        vals.append(float(m.group(1).replace(",", "."))); bases.append(m.group(2))
-    df["offset_value"] = pd.array(vals, dtype="Float64")
-    df["offset_base"] = bases
 
-    # 7. special rows
-    df["composite_2026"] = ((df["year"] == 2026)
-                            & df["university"].isin(COMPOSITE_2026_UNIS)).astype(int)
-    df["cross_method"] = [int((p, y) in CROSS_METHOD) for p, y in zip(df["program_id"], df["year"])]
-    unflagged = df[df["note"].fillna("").str.contains(CROSS_METHOD_PHRASES) & (df["cross_method"] == 0)]
-    for r in unflagged.drop_duplicates(["program_id", "year"]).itertuples():
-        issues.append(f"note suggests cross-method but not flagged: {r.program_id} {r.year}")
-
-    # 5. year-on-year jump of the reference row's cutoff30 (per program-year)
+    # 5. year-on-year jump of the reference row's cutoff_30 (per program-year)
     ref_cut = (df.sort_values("_order").groupby(["program_id", "year"]).head(1)
-                 .sort_values(["program_id", "year"])[["program_id", "year", "cutoff30"]])
-    ref_cut["cutoff_jump"] = ref_cut.groupby("program_id")["cutoff30"].diff().round(4)
+                 .sort_values(["program_id", "year"])[["program_id", "year", "cutoff_30"]])
+    ref_cut["cutoff_jump"] = ref_cut.groupby("program_id")["cutoff_30"].diff().round(4)
     df = df.merge(ref_cut[["program_id", "year", "cutoff_jump"]], on=["program_id", "year"])
 
     # 8. order
@@ -404,9 +373,7 @@ def main(argv=None):
     py = out.drop_duplicates(["program_id", "year"])
     print(f"formula_change=1: {int(py['formula_change'].sum())} program-years "
           f"(any combo: {int(py['formula_change_any'].sum())})")
-    print(f"composite_2026: {int(out['composite_2026'].sum())} rows, "
-          f"cross_method: {int(out['cross_method'].sum())} rows, "
-          f"flag_nn: {int(out['flag_nn'].sum())} rows")
+    print(f"flag_nn: {int(out['flag_nn'].sum())} rows")
     report = build_report(out, issues)
     args.report.parent.mkdir(parents=True, exist_ok=True)
     report.to_csv(args.report, index=False, encoding="utf-8-sig")
@@ -426,16 +393,17 @@ def build_report(out: pd.DataFrame, issues: list[str]) -> pd.DataFrame:
     `status` is left blank for the group to fill in (verified / corrected / ...).
     """
     py = out.drop_duplicates(["program_id", "year"]).sort_values(["program_id", "year"]).copy()
-    py["prev_cutoff30"] = py["cutoff30"] - py["cutoff_jump"]
+    py["prev_cutoff_30"] = py["cutoff_30"] - py["cutoff_jump"]
     big = py[py["cutoff_jump"].abs() >= JUMP_THRESHOLD]
     rows = []
     for r in big.itertuples():
+        # composite 2026 rows are filtered in code, not flagged by a column (decision 17/11)
+        composite = r.year == 2026 and r.university in COMPOSITE_2026_UNIS
         why = [name for name, hit in (("formula_change_any", r.formula_change_any),
-                                      ("cross_method", r.cross_method),
-                                      ("composite_2026", r.composite_2026)) if hit]
+                                      ("composite_2026", composite)) if hit]
         rows.append({"check": "cutoff_jump", "program_id": r.program_id, "year": r.year,
                      "value": r.cutoff_jump,
-                     "detail": f"{r.prev_cutoff30:.2f} -> {r.cutoff30:.2f}",
+                     "detail": f"{r.prev_cutoff_30:.2f} -> {r.cutoff_30:.2f}",
                      "explained_by": ", ".join(why),
                      "note": r.note if isinstance(r.note, str) else "",
                      "status": ""})
