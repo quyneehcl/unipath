@@ -56,8 +56,11 @@ Vietnamese correctly.
    (university, program name). `program_code` can't be used: 6 programs change
    code over the years (HCMUS _CLC→_DKD, SPKT D→V, UFM C→TH, HNUE A/C/D/PT1).
 3. **Splits the combo list.** Separators are mixed (`A00; A01` vs `A00;A01`).
-   Saved as `combos` = `A00|A01`; `combo_main` = the first one. Program-years
-   with one row per combo get `row_type = per_combo`, otherwise `shared`.
+   Saved as `combos` = `A00|A01`; `combo_main` = the first one. This is the
+   data-entry convention ("Quy ước nhập liệu"): the first combo typed in the
+   cell is the base combo used for the main results, so the order in the sheet
+   matters. Program-years with one row per combo get `row_type = per_combo`,
+   otherwise `shared`.
 4. **Parses the score formula** into `{combo: expression}`. A blank formula means
    a plain sum of the 3 subjects (from a built-in combo → subjects table). Every
    formula is checked: with all subjects = 10 it must equal the scale (30, or 40
@@ -248,7 +251,9 @@ Planned for `src/build_percentiles.py` (follows Methodology steps 3–4):
 - `NN` in a fixed-language combo is mapped by combo code and filtered on `ma_nn`
   (D02 → N2 Nga, D03 → N3 Pháp, D04 → N4, D06 → N6). Do not use `NN_khac`
   directly: it pools N2, N3, N5, N7.
-- `KHXH` / `KHTN` columns are used for D78, D81, D83, D90 (2021–24).
+- `KHXH` / `KHTN` columns are used for D78, D81, D83, D90 and D96 (UFM)
+  (2021–24 only). These tests no longer exist from 2025, so any combo whose
+  distribution ends up with N = 0 is skipped with a warning (no crash).
 - Drop `round == "ct2006"` from the 2025 distributions (main results).
 - Candidates missing any subject of a combo are left out of that combo (no
   imputation; no English = 10 for waived candidates, Methodology 2.2).
@@ -256,13 +261,27 @@ Planned for `src/build_percentiles.py` (follows Methodology steps 3–4):
   n_ge, n_eq, p_upper, N`, where `n_ge` = candidates with score ≥ s,
   `n_eq` = candidates with score = s, and the **upper-tail mid-rank percentile**
   `p_upper = P(X > s) + ½·P(X = s) = (n_ge − n_eq/2) / N` (Methodology 4.2).
-- PM lookup (step 4): p = p_upper of last year's cutoff in last year's
-  distribution, then the score in this year's distribution with the same
-  p_upper, **linearly interpolated** between neighbouring score levels and
-  rounded to 2 decimals (Methodology 4.3).
+- PM lookup (step 4), **linear interpolation in both directions** on the
+  (score, p_upper) points (Methodology 4.2–4.3, updated 23/11):
+  - score → percentile: at a score level that has candidates, p = p_upper
+    (mid-rank). A cutoff C between two levels a < C < b gets p interpolated
+    linearly between p_upper(a) and p_upper(b), *not* P(X > C) (that step
+    function does not invert back to C);
+  - percentile → score: the score in this year's distribution with the same
+    p, interpolated between neighbouring levels, rounded to 2 decimals;
+  - `p = np.interp(C, score, p_upper)` and
+    `C_hat = np.interp(p, p_upper[::-1], score[::-1])` (scores sorted
+    ascending; np.interp needs an increasing x-axis and p_upper decreases).
 - Exam scores only, no priority or bonus points (Methodology 3.4).
 
 ### Open items
+- To decide before step 4: (a) one row per (year, program_id): proposed = keep
+  the row with empty `combo_offset` (SPKT 2021: keep the A00 row); (b) cutoff or
+  percentile outside the table range: proposed = clip to min/max score and count
+  the cases; (c) how to store the `(year, program_id, combo) → dist_id` map.
+- UFM sheet fix pending (Thảo Linh): 2025 drop D96 (Toán + any 2 of 7 subjects,
+  21 combos); 2026 combos are A01; C01; C02; D01 (no A00), scale 30 vs 40 with
+  Toán ×2 to be confirmed. Re-run 2a afterwards.
 - Optional: add more Ministry figures to `data/reference/moet_stats.csv`. Some
   years only have counts or means for a few subjects, and the script picks up any
   new rows automatically.
