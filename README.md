@@ -44,7 +44,7 @@ there, because the real source URLs are only kept as hyperlinks in it; the CSV
 is a fallback and makes changes easy to see on GitHub. Re-download both after
 every sheet edit.
 
-**Output:** `data/processed/cutoffs_clean.csv`, 244 rows covering 36 programs ×
+**Output:** `data/processed/cutoffs_clean.csv`, 247 rows covering 36 programs ×
 6 years (2021–2026) at 12 universities. Saved as UTF-8 with BOM so Excel shows
 Vietnamese correctly.
 
@@ -103,7 +103,7 @@ note`) come after them.
 
 ### Known issues
 - None open. Fixed 23/11: X79 = Văn + Anh + Tin (`X79: V+A+Ti`, filled in the
-  sheet); all 244 source URLs recovered from the `.xlsx`; BK HN 2025–26 merged to
+  sheet); all 247 source URLs recovered from the `.xlsx`; BK HN 2025–26 merged to
   one row per program-year.
 
 ---
@@ -279,11 +279,10 @@ Planned for `src/build_percentiles.py` (follows Methodology steps 3–4):
   the row with empty `combo_offset` (SPKT 2021: keep the A00 row); (b) cutoff or
   percentile outside the table range: proposed = clip to min/max score and count
   the cases; (c) how to store the `(year, program_id, combo) → dist_id` map.
-- UFM sheet fix pending (Thảo Linh): 2025 and 2026 (confirmed by UFM's
-  official 2026 admission notice) = Toán + any 2 of 7 subjects (V, L, H, Su, D,
-  KTPL, A; 21 combos), plain 3-subject sum, scale 30 → combo `A00; A01; D01`,
-  blank formula, D96 dropped (no KHXH test from 2025). Base combo stays A00,
-  so `formula_change = 0`. Re-run 2a afterwards.
+- UFM 2025–2026 fixed in the sheet (23/11, Thảo Linh): Toán + any 2 of 7 subjects
+  (V, L, H, Su, D, KTPL, A), plain 3-subject sum, scale 30 → combo `A00; A01; D01`,
+  D96 dropped (no KHXH test from 2025). Base combo stays A00, so
+  `formula_change = 0`. 2a re-run; `cutoffs_clean.csv` updated.
 - Optional: add more Ministry figures to `data/reference/moet_stats.csv`. Some
   years only have counts or means for a few subjects, and the script picks up any
   new rows automatically.
