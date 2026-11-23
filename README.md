@@ -328,3 +328,19 @@ evaluate.py only; the forecast never reads year t's cutoff. Also for evaluation:
 `p_actual_clamped = 1` when the actual cutoff lies outside this year's table (3 rows in 2026:
 HCMUE Toán X06, HCMUE Ngữ văn C00, HNUE Ngữ văn C00, cutoff above the top exam score,
 most likely because it includes priority points).
+
+**For the next steps (5a baselines, 5b models, 6 evaluate, 7b RQ2):**
+- **Common test set:** rows of `forecasts_pm.csv` with `is_main == 1` and `status` starting with
+  `ok`. Baselines and ML must be scored on exactly these rows so all methods are compared on
+  the same set (excluded rows: composite 2026, HCMUS 2025 derived combos).
+- **Sign:** `error_30 = forecast − actual` (30-point scale). The Hybrid target in Methodology 5.4,
+  e = C − Ĉ_PM, is therefore `-error_30`, i.e. `cutoff_30 − pm_forecast_30`.
+- **Features (Methodology 5.3):** C_{t−1}^(30) = `prev_cutoff × 30 / prev_scale`;
+  p_{t−1}(C_{t−1}) = `p_prev`; field = `field`; Hybrid also uses `pm_forecast_30`.
+  Drop `formula_change == 1` rows from training only (keep them in the test set, report separately).
+- **ΔMedian / ΔTop10:** not built yet. Read them from the percentile tables with
+  `pm.p_to_score(table, 0.5)` (median) and `pm.p_to_score(table, 0.1)` (top-10% threshold),
+  table = rows of `percentile_tables.parquet` for one (year, dist_id); this year's `dist_id` and
+  last year's `prev_dist_id` are in `forecasts_pm.csv`. Rescale both years to 30 points first.
+- **Percentile metrics (6.3, 7.1):** use `p_actual` and `p_shift`, excluding `p_actual_clamped == 1`.
+- **Bootstrap clusters:** `program_id`. **RQ2 N per combo:** `N` in `percentile_tables.parquet`, joined on `dist_id`.
