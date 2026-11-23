@@ -17,7 +17,9 @@ score -> p is exactly the mid-rank P(X > s) + 0.5 P(X = s).
 
 No leakage: the forecast for year t uses only C_{t-1} and the score
 distributions of t-1 and t. The actual cutoff of year t is copied into the
-output only so evaluate.py can compute errors.
+output only for evaluation: error_30, and p_actual = p_t(C_t) with
+p_shift = p_actual - p_prev (MAE in percentile, Methodology 6.3; percentile
+stability, 7.1). These columns are computed after the forecast.
 
 Input  data/processed/cutoffs_clean.csv          (step 2a)
        data/processed/dist_map.csv               (step 3: year, program_id, combo, dist_id, is_main)
@@ -58,7 +60,7 @@ OUT_COLUMNS = [
     "status", "clamped", "flag_cert", "formula_change", "formula_change_any",
     "dist_id", "prev_dist_id",
     # for evaluate.py only, never used to forecast
-    "cutoff", "cutoff_30", "error_30",
+    "cutoff", "cutoff_30", "error_30", "p_actual", "p_shift", "p_actual_clamped",
 ]
 
 
@@ -198,9 +200,15 @@ def run(cutoffs: pd.DataFrame, dist_map: pd.DataFrame, tables: dict) -> pd.DataF
 
         p, fc, clamped = percentile_map(float(prev_row["cutoff"]), d_prev, d_curr)
         fc30 = round(fc * 30 / r.scale, 4)
+        # Evaluation only (Methodology 6.3 MAE in percentile, 7.1 percentile stability):
+        # p_actual = p_t(C_t), the actual cutoff's position in this year's distribution.
+        # Computed after the forecast and never fed back into it.
+        p_act, act_clamped = d_curr.score_to_p(float(r.cutoff))
         done("ok" if prev_combo == combo else "ok_combo_switch",
              p_prev=round(p, 6), pm_forecast=fc, pm_forecast_30=fc30, clamped=int(clamped),
-             error_30=round(fc30 - r.cutoff_30, 4))
+             error_30=round(fc30 - r.cutoff_30, 4),
+             p_actual=round(p_act, 6), p_shift=round(p_act - p, 6),
+             p_actual_clamped=int(act_clamped))
 
     out = pd.DataFrame(rows).reindex(columns=OUT_COLUMNS)
     return out.sort_values(["program_id", "year", "is_main"], ascending=[True, True, False],
@@ -224,10 +232,13 @@ def main(argv=None):
     print("status:", fc["status"].value_counts().to_dict())
     ok = fc[fc["status"].str.startswith("ok")]
     if len(ok):
-        print(f"clamped: {int(ok['clamped'].sum())} rows")
+        print(f"clamped: {int(ok['clamped'].sum())} rows; actual cutoff outside this year's table: "
+              f"{int(ok['p_actual_clamped'].sum())} rows")
         main_ok = ok[ok["is_main"] == 1]
         print("MAE (30-pt, main rows) by year:",
               main_ok.groupby("year")["error_30"].apply(lambda e: round(e.abs().mean(), 3)).to_dict())
+        print("Percentile shift |p_actual - p_prev| (main rows) by year:",
+              main_ok.groupby("year")["p_shift"].apply(lambda e: round(e.abs().mean(), 4)).to_dict())
     miss = fc[fc["status"].isin(["missing_in_dist_map", "missing_dist"])]
     if len(miss):
         print(f"\n{len(miss)} rows without a distribution, e.g.:")

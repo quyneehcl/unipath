@@ -10,7 +10,7 @@ _Progress log, last updated 23 Nov 2026 (2a and 2b re-run after the group decisi
 | 1. Clean cutoffs | Done | `src/clean_cutoffs.py` | `data/processed/cutoffs_clean.csv` |
 | 2. Clean exam scores (task sheet 2b) | Done | `src/clean_scores.py` | `data/raw/scores_<year>.parquet` (local only), `reports/check_scores.csv` |
 | 3. Percentile tables | Not started | `src/build_percentiles.py` | — |
-| 4. Percentile mapping | Code ready, waiting for step 3 | `src/pm.py` | `data/processed/forecasts_pm.csv` |
+| 4. Percentile mapping | Done | `src/pm.py` | `data/processed/forecasts_pm.csv` |
 
 ---
 
@@ -322,4 +322,9 @@ Ministry's percentile table), `no_prev_row`, `missing_in_dist_map`, `missing_dis
 **Output** `data/processed/forecasts_pm.csv`: `pm_forecast` (program's scale),
 `pm_forecast_30`, `p_prev`, the matched previous row, `flag_cert`, `formula_change`.
 `cutoff`, `cutoff_30` and `error_30 = pm_forecast_30 − cutoff_30` are copied for
-evaluate.py only; the forecast never reads year t's cutoff.
+evaluate.py only; the forecast never reads year t's cutoff. Also for evaluation:
+`p_actual` = p_t(C_t), the actual cutoff's position in this year's distribution, and
+`p_shift = p_actual − p_prev` (percentile stability, Methodology 7.1; MAE in percentile, 6.3).
+`p_actual_clamped = 1` when the actual cutoff lies outside this year's table (3 rows in 2026:
+HCMUE Toán X06, HCMUE Ngữ văn C00, HNUE Ngữ văn C00, cutoff above the top exam score,
+most likely because it includes priority points).
