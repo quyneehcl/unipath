@@ -10,6 +10,7 @@ _Progress log, last updated 23 Nov 2026 (2a and 2b re-run after the group decisi
 | 1. Clean cutoffs | Done | `src/clean_cutoffs.py` | `data/processed/cutoffs_clean.csv` |
 | 2. Clean exam scores (task sheet 2b) | Done | `src/clean_scores.py` | `data/raw/scores_<year>.parquet` (local only), `reports/check_scores.csv` |
 | 3. Percentile tables | Not started | `src/build_percentiles.py` | — |
+| 4. Percentile mapping | Code ready, waiting for step 3 | `src/pm.py` | `data/processed/forecasts_pm.csv` |
 
 ---
 
@@ -288,3 +289,37 @@ Planned for `src/build_percentiles.py` (follows Methodology steps 3–4):
   new rows automatically.
 - Verify regulations if needed for RQ2: foreign-language exemption thresholds per
   year and the 2025 bonus-point cap.
+
+---
+
+## Step 4: Percentile mapping (`src/pm.py`)
+
+```bash
+python src/pm.py      # needs step 3: dist_map.csv + percentile_tables.parquet
+```
+
+**Inputs from step 3:** `data/processed/percentile_tables.parquet` (`year, dist_id, score,
+n_ge, n_eq, p_upper, N`) and `data/processed/dist_map.csv` (`year, program_id, combo,
+dist_id, is_main`). pm.py looks each (year, program_id, combo) up in `dist_map` and never
+builds `dist_id` itself. The main row comes only from `dist_map.is_main` (decision 23/11);
+pm.py checks there is exactly one `is_main = 1` per (year, program_id).
+
+**Lookup rule.** Both directions interpolate linearly between score levels
+(`np.interp` on `p_upper`): at a score level candidates actually have, score → p is the
+mid-rank `P(X > s) + ½·P(X = s)`; between levels it is interpolated, so score → p → score
+returns the same score. Forecast rounded to 2 decimals. Values outside the table are
+clamped and flagged `clamped = 1`. `score_to_p(table, C)` and `p_to_score(table, p)` are
+module-level functions in pm.py for models.py / evaluate.py to import.
+
+**Which rows.** Every row of `cutoffs_clean.csv` for 2022–2026 (2022 is kept as Hybrid
+training data, Methodology 5.5). Last year's cutoff for combo c: the row whose `combo_main`
+is c, else a shared row listing c, else last year's main row (`status = ok_combo_switch`).
+
+**Status values:** `ok`, `ok_combo_switch`, `excluded_composite_2026` (HCMUS, SPKT 2026),
+`excluded_derived_combo` (HCMUS 2025 A01/B08/D07: derived by the school from A00 with the
+Ministry's percentile table), `no_prev_row`, `missing_in_dist_map`, `missing_dist`.
+
+**Output** `data/processed/forecasts_pm.csv`: `pm_forecast` (program's scale),
+`pm_forecast_30`, `p_prev`, the matched previous row, `flag_cert`, `formula_change`.
+`cutoff`, `cutoff_30` and `error_30 = pm_forecast_30 − cutoff_30` are copied for
+evaluate.py only; the forecast never reads year t's cutoff.
