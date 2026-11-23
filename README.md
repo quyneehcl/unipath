@@ -279,12 +279,11 @@ Planned for `src/build_percentiles.py` (follows Methodology steps 3–4):
   the row with empty `combo_offset` (SPKT 2021: keep the A00 row); (b) cutoff or
   percentile outside the table range: proposed = clip to min/max score and count
   the cases; (c) how to store the `(year, program_id, combo) → dist_id` map.
-- UFM sheet fix pending (Thảo Linh): 2025 = Toán + any 2 of 7 subjects
-  (V, L, H, Su, D, KTPL, A; 21 combos), plain 3-subject sum, scale 30 → combo
-  `A00; A01; D01`, blank formula, D96 dropped (no KHXH test from 2025). 2026:
-  scale 30, no weights; still to confirm from the official notice whether A00
-  is offered (same rule as 2025) or only A01; C01; C02; D01 (then A01 first and
-  `formula_change = 1`). Re-run 2a afterwards.
+- UFM sheet fix pending (Thảo Linh): 2025 and 2026 (confirmed by UFM's
+  official 2026 admission notice) = Toán + any 2 of 7 subjects (V, L, H, Su, D,
+  KTPL, A; 21 combos), plain 3-subject sum, scale 30 → combo `A00; A01; D01`,
+  blank formula, D96 dropped (no KHXH test from 2025). Base combo stays A00,
+  so `formula_change = 0`. Re-run 2a afterwards.
 - Optional: add more Ministry figures to `data/reference/moet_stats.csv`. Some
   years only have counts or means for a few subjects, and the script picks up any
   new rows automatically.
