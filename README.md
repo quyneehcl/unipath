@@ -1,1 +1,223 @@
-# unipath
+# UniPath Vietnam
+
+Forecasting Vietnamese university admission cutoffs (điểm chuẩn) from national
+THPT exam scores using **percentile mapping**. DATA2010, Group 6, VinUni.
+
+_Progress log, last updated 23 Nov 2026._
+
+| Step | Status | Script | Output |
+|---|---|---|---|
+| 1. Clean cutoffs | Done | `src/clean_cutoffs.py` | `data/processed/cutoffs_clean.csv` |
+| 2. Clean exam scores (task sheet 2b) | Done | `src/clean_scores.py` | `data/raw/scores_<year>.parquet` (local only), `reports/check_scores.csv` |
+| 3. Percentile tables | Not started | `src/build_percentiles.py` | — |
+
+---
+
+## How to run
+
+```bash
+pip install -r requirements.txt
+python src/clean_cutoffs.py            # ~1 s
+python src/clean_scores.py             # ~2–3 min, needs the raw score files (see below)
+```
+
+Raw score files are not in git. Download them from the `sdgedfegw/du-lieu-diem-thi`
+repo into `data/diemthi21-26raw/`. The script expects these exact file names:
+
+```
+du_lieu_diem_thi_2021.txt          du_lieu_diem_thi_2024.txt
+du_lieu_diem_thi_2021_dot_2.txt    du-lieu-diem-thi-2025-ct2018.txt
+du_lieu_diem_thi_2022.txt          du-lieu-diem-thi-2025-ct2006.txt
+du_lieu_diem_thi_2023.txt          du_lieu_diem_thi_2026 (2).txt
+```
+
+Both scripts stop with an error message if a check fails (wrong row count,
+duplicate candidate number, score outside 0–10, …).
+
+---
+
+## Step 1: Clean cutoffs
+
+**Input:** `data/cutoffs/cutoffs_raw.csv`, exported from the "Tổng hợp" tab of
+the group sheet. The script also accepts the `.xlsx` download, which it prefers
+because the real source URLs are only kept as hyperlinks there.
+
+**Output:** `data/processed/cutoffs_clean.csv`, 250 rows covering 36 programs ×
+6 years (2021–2026) at 12 universities. Saved as UTF-8 with BOM so Excel shows
+Vietnamese correctly.
+
+### What the script does
+1. **Reads and tidies the sheet.** Drops empty rows and "Unnamed" columns, strips
+   whitespace, normalises Vietnamese text (NFC). From the `.xlsx` it recovers the
+   real URL behind each "Link" cell. Asserts all 36 programs have all 6 years.
+2. **Assigns a stable `program_id`** from a hand-written map of
+   (university, program name). `program_code` can't be used: 6 programs change
+   code over the years (HCMUS _CLC→_DKD, SPKT D→V, UFM C→TH, HNUE A/C/D/PT1).
+3. **Splits the combo list.** Separators are mixed (`A00; A01` vs `A00;A01`).
+   Saved as `combos` = `A00|A01`; `main_combo` = the first one. Program-years
+   with one row per combo get `row_type = per_combo`, otherwise `shared`.
+4. **Parses the score formula** into `{combo: expression}`. A blank formula means
+   a plain sum of the 3 subjects (from a built-in combo → subjects table). Every
+   formula is checked: with all subjects = 10 it must equal the scale (30, or 40
+   for ULIS 2021–24).
+5. **Converts to a 30-point scale:** `cutoff30 = cutoff × 30 / scale` (only the
+   12 ULIS rows change). The original `cutoff` is kept.
+6. **Marks formula changes** year on year:
+   - `formula_change`: the main combo, its formula or the scale changed (4 program-years);
+   - `formula_change_any`: anything changed, including combos added/dropped (38 program-years).
+   
+   Formulas are compared by their subject weights, so `T+V+A` and `V + T + A` count as equal.
+   `combo_offset` text ("+0.98 so với A00") is parsed into `offset_value` and `offset_base`.
+7. **Flags special rows:**
+   - `composite_2026`: HCMUS and SPKT 2026 use a composite score, not just exam scores (6 rows).
+   - `cross_method`: one cutoff for all admission methods, bonus points included (ULIS 2025–26, UET CN1 2026; 7 rows).
+   - `flag_nn`: the formula uses "any foreign language" (HNUE Ngữ văn D02/D03, 2021–23; 3 rows).
+
+### Known issues
+- **X79** (HCMUE Sư phạm Tiếng Anh 2026) isn't in the combo → subjects table,
+  so that row has no formula. Fill in its subjects when confirmed.
+- **`.xlsx` hyperlink recovery** is written but has only been run on the CSV in
+  this repo. Run the script on the `.xlsx` once to confirm all 250 URLs come back.
+
+---
+
+## Step 2: Clean exam scores (task sheet 2b)
+
+**Input:** 8 raw files, one row per candidate, about 6.4 million rows in total.
+
+| Year | Files | Exam format |
+|---|---|---|
+| 2021 | main + đợt 2 (second sitting, 12 provinces, COVID) | Old (2006 programme): Toán, Văn, Ngoại ngữ + KHTN or KHXH |
+| 2022–2024 | main | Old |
+| 2025 | ct2018 (main) + ct2006 (old-programme candidates) | **New (2018 programme): Toán, Văn + 2 electives** |
+| 2026 | main | New, after the 2025 province mergers (34 provinces, new codes) |
+
+**Outputs:**
+- `data/raw/scores_<year>.parquet`: one file per year, about 11–12 MB each.
+  **Not committed** (`data/raw/` is git-ignored): it's candidate-level data and can
+  be rebuilt from the script.
+- `reports/check_scores.csv`: every check result, aggregate counts only.
+- `data/reference/moet_stats.csv`: the Ministry's published per-subject figures,
+  with source links.
+
+### Task by task
+1. **Load (Tải dữ liệu).** Reads all 8 files with the candidate number (SBD) as
+   text. Each file is tagged with `year`, `round` (main / dot2 / ct2006) and
+   `programme` (2006 / 2018) from a fixed table in the script.
+2. **Column names (Chuẩn hóa tên cột).** Subjects use the same symbols as the
+   cutoff formulas, so formulas can later be evaluated directly on the columns.
+   The foreign-language score is split by language. See the column table below.
+3. **Error checks (Kiểm tra lỗi).**
+   - Asserts (all pass): no duplicate SBD, every SBD has 8 characters, province
+     code = first 2 digits of SBD, all scores 0–10.
+   - The original totals in the raw files (`TongDiem`, `KhoiA` … `KhoiD07`) match
+     our recomputed totals 100%. They are then dropped.
+   - Rows with no score at all are dropped: 4,476 in 2023 (candidates absent from
+     every session), 154 in 2025 (placeholder total of 0, 148 of them in
+     province 48), and 7 more in 2022 and 2024.
+   - Zeros are kept: a 0 is a real failing score (điểm liệt), not missing.
+   - Language code fixes: a score without a code is set to N1/English (480 rows in
+     2021, 1,159 in 2022, flagged `fl_code_imputed`). A code without a score is
+     blanked.
+   - Two 2026 English scores (1.69, 2.63) are impossible on the 0.25 step and set
+     to missing (`score_flag = 1`).
+4. **Candidates without English (Thí sinh không có điểm Anh).** Never filled with
+   0, so they stay out of every combo that uses English. Counted per year:
+
+   | | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+   |---|---|---|---|---|---|---|
+   | Candidates | 999,790 | 995,435 | 1,017,584 | 1,061,604 | 1,153,072 | 1,208,863 |
+   | With English score | 87.5% | 87.0% | 86.1% | 85.4% | 31.0% | 27.7% |
+   | `likely_fl_waived` | n/a | n/a | n/a | n/a | 8,660 | 11,912 |
+
+   The drop from 2025 is mainly because English became optional, not because of
+   certificate waivers. `likely_fl_waived` = Toán + Văn + 1 elective and no foreign
+   language. It is an **upper bound**: a candidate who registered for English but
+   missed it looks the same. Before 2025, waived candidates can't be separated
+   from continuing-education (GDTX) candidates, so the flag is left blank.
+5. **Ministry comparison (So với số liệu của Bộ).** Our per-subject counts and
+   means are compared with the Ministry's published figures (via press reports):
+   - 2022–2026: counts match exactly or within 31 candidates; means within 0.006.
+   - 2021: every subject is about 0.36% below the Ministry's count (about 3,500
+     candidates). The source file appears to be missing a block of candidates;
+     the cause is unknown. Treat it as a known limitation.
+   - Our data gives the 2026 Toán mean as 5.65, which settles the press
+     disagreement (5.56 vs 5.65).
+6. **Privacy (Bảo mật).** SBD, SBD_New and Nam are dropped. Rows are shuffled
+   (fixed seed, so the output is reproducible) and given a new `row_id`.
+7. **Export (Xuất file).** One Parquet file per year plus the check table.
+
+### Column reference (`scores_<year>.parquet`)
+
+| Column | Meaning |
+|---|---|
+| `row_id` | Anonymous row number within the year |
+| `year`, `round`, `programme` | 2021–2026; main / dot2 / ct2006; 2006 or 2018 programme |
+| `Tinh` | Province code. **2021–2025 use the 63 Ministry codes, 2026 uses the 34 post-merger codes** (e.g. 02 = TP.HCM before, 79 = TP.HCM in 2026) |
+| `T`, `V` | Toán, Ngữ văn |
+| `L`, `H`, `S` | Vật lý, Hóa học, Sinh học |
+| `Su`, `D` | Lịch sử, Địa lý |
+| `GDCD` | Giáo dục công dân (old format only) |
+| `KTPL` | Kinh tế và Pháp luật (2025–26) |
+| `Ti` | Tin học (2025–26) |
+| `CNCN`, `CNNN` | Công nghệ Công nghiệp, Công nghệ Nông nghiệp (2025–26) |
+| `A`, `Tr`, `N` | Tiếng Anh (N1), Tiếng Trung (N4), Tiếng Nhật (N6) |
+| `NN_khac`, `ma_nn` | Other foreign languages (Nga, Pháp, Đức, Hàn); the language code |
+| `n_mon` | Number of subjects with a score |
+| `likely_fl_waived` | 1 = probably certificate-waived from the foreign language exam (2025–26 only, upper bound) |
+| `fl_code_imputed` | 1 = language code was missing and set to N1 |
+| `score_flag` | 1 = an unusual score (see below) |
+
+Missing score = `NaN` in Python / `NA` in R. A subject the format doesn't have
+(e.g. `GDCD` in 2026) is missing for everyone.
+
+### Decisions worth knowing
+- **Văn scores off the 0.25 step are kept.** 0.3–0.7% of Văn scores per year are
+  not multiples of 0.25. Most are twelfths (6.33, 6.58, or truncated like 2.16),
+  which fits averaging three markers' scores. That is likely, though no
+  regulation confirming it was found. These values sit in a minority of
+  provinces and are below average, so dropping them would bias the data. The
+  ones that aren't rounded twelfths (300–900 per year) have `score_flag = 1`.
+- **Score steps differ by format.** Old format: Toán and English in steps of 0.2,
+  other multiple-choice subjects 0.25. New format: most subjects 0.05, English
+  0.25. Percentile tables will be coarser for 2021–24.
+- **3-subject candidates in 2025–26 are not all waivers.** About half are missing
+  Toán or Văn instead (most likely absent from that session).
+
+### Reading the outputs
+- **`reports/check_scores.csv`** has one row per check result, with columns `year`,
+  `round`, `check`, `subject`, `value`, `expected`, `note`. Filter on `check`, e.g.
+  `moet_n_diff` for the Ministry comparison or `dropped_*` for removed rows.
+- **Parquet in Python:** `pd.read_parquet("data/raw/scores_2025.parquet")`
+- **Parquet in R:**
+  ```r
+  library(arrow)   # install.packages("arrow") once
+  d <- read_parquet("D:/path/to/unipath/data/raw/scores_2025.parquet")
+  View(head(d, 1000))
+  ```
+- **VS Code:** the Data Wrangler extension opens both CSV and Parquet as a table.
+
+---
+
+## Next: percentile tables (step 3, not started)
+
+Planned for `src/build_percentiles.py`:
+- Score every candidate on every combo needed by the cutoff table (plain sums and
+  each program's weighted formula, on a 30-point scale). English combos use the
+  N1-only `A` column.
+- Per year × combo: each score with `n`, `n_ge` (count at or above) and
+  `pct_ge`. Lookup rule: the **highest score s such that pct_ge(s) ≥ p**
+  (the brief's wording is ambiguous; confirm with the group).
+- Exam scores only, no priority or bonus points (same as the Ministry's tables).
+- Sensitivity variants: English = 10 for likely-waived candidates (2025–26),
+  without the extra rounds, and ± 0.5 / 1 point shifts for priority/bonus points.
+
+### Open items
+- Confirm the percentile lookup rule with the group.
+- Add the subjects for combo X79 to `clean_cutoffs.py`.
+- Run `clean_cutoffs.py` on the `.xlsx` to confirm URL recovery.
+- Optional: add more Ministry figures to `data/reference/moet_stats.csv`. Some
+  years only have counts or means for a few subjects, and the script picks up any
+  new rows automatically.
+- Verify regulations if needed for RQ2: foreign-language exemption thresholds per
+  year and the 2025 bonus-point cap.

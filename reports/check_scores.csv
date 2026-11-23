@@ -1,0 +1,540 @@
+﻿year,round,check,subject,value,expected,note
+2021,main,rows_raw,,987704,,du_lieu_diem_thi_2021.txt
+2021,main,khoi_match_rate,KhoiA,1.0,1,343438 rows compared; 0 computable but blank in source
+2021,main,khoi_match_rate,KhoiA1,1.0,1,332474 rows compared; 0 computable but blank in source
+2021,main,khoi_match_rate,KhoiB,1.0,1,341241 rows compared; 0 computable but blank in source
+2021,main,khoi_match_rate,KhoiC,1.0,1,628485 rows compared; 0 computable but blank in source
+2021,main,khoi_match_rate,KhoiD,1.0,1,864975 rows compared; 0 computable but blank in source
+2021,main,khoi_match_rate,KhoiA02,1.0,1,338060 rows compared; 0 computable but blank in source
+2021,main,khoi_match_rate,KhoiC01,1.0,1,335693 rows compared; 0 computable but blank in source
+2021,main,khoi_match_rate,KhoiD07,1.0,1,331158 rows compared; 0 computable but blank in source
+2021,main,tongdiem_match_rate,,1.0,1,858926 rows compared
+2021,dot2,rows_raw,,12086,,du_lieu_diem_thi_2021_dot_2.txt
+2021,dot2,khoi_match_rate,KhoiA,1.0,1,4233 rows compared; 0 computable but blank in source
+2021,dot2,khoi_match_rate,KhoiA1,1.0,1,4192 rows compared; 0 computable but blank in source
+2021,dot2,khoi_match_rate,KhoiB,1.0,1,4224 rows compared; 1 computable but blank in source
+2021,dot2,khoi_match_rate,KhoiC,1.0,1,7669 rows compared; 2 computable but blank in source
+2021,dot2,khoi_match_rate,KhoiD,1.0,1,10701 rows compared; 0 computable but blank in source
+2021,dot2,khoi_match_rate,KhoiA02,1.0,1,4186 rows compared; 1 computable but blank in source
+2021,dot2,khoi_match_rate,KhoiC01,1.0,1,4173 rows compared; 0 computable but blank in source
+2021,dot2,khoi_match_rate,KhoiD07,1.0,1,4172 rows compared; 0 computable but blank in source
+2021,dot2,tongdiem_match_rate,,1.0,1,12086 rows compared
+2021,,off_step_set_nan,T,0,0,"programme 2006, step 0.2; values []"
+2021,,off_step_set_nan,NN,0,0,"programme 2006, step 0.2; values []"
+2021,,van_twelfths_kept,V,5236,,"programme 2006; multiples of 1/12, kept as valid"
+2021,,van_irregular_kept_flagged,V,886,,"programme 2006; kept, score_flag=1; values [2.16, 2.18, 2.24, 2.3, 2.4, 2.41, 2.66, 2.8, 2.91, 3.1]"
+2021,,off_step_set_nan,L,0,0,"programme 2006, step 0.25; values []"
+2021,,off_step_set_nan,H,0,0,"programme 2006, step 0.25; values []"
+2021,,off_step_set_nan,S,0,0,"programme 2006, step 0.25; values []"
+2021,,off_step_set_nan,Su,0,0,"programme 2006, step 0.25; values []"
+2021,,off_step_set_nan,D,0,0,"programme 2006, step 0.25; values []"
+2021,,off_step_set_nan,GDCD,0,0,"programme 2006, step 0.25; values []"
+2021,,zero_scores_kept,T,1,,"điểm liệt, not missing"
+2021,,zero_scores_kept,V,26,,"điểm liệt, not missing"
+2021,,zero_scores_kept,L,5,,"điểm liệt, not missing"
+2021,,zero_scores_kept,H,10,,"điểm liệt, not missing"
+2021,,zero_scores_kept,S,26,,"điểm liệt, not missing"
+2021,,zero_scores_kept,Su,5,,"điểm liệt, not missing"
+2021,,zero_scores_kept,D,96,,"điểm liệt, not missing"
+2021,,zero_scores_kept,GDCD,24,,"điểm liệt, not missing"
+2021,,zero_scores_kept,NN,2,,"điểm liệt, not missing"
+2021,,fl_score_no_code_set_N1,NN,480,,N1 is ~98% of foreign-language candidates
+2021,,fl_code_no_score_blanked,NN,76,,
+2021,,candidates,,999790,,after dropping empty rows
+2021,,with_english_A,A,874524,,87.47%
+2021,,without_english_A,A,125266,,12.53%
+2021,,without_any_foreign_language,,120755,,12.08%
+2021,,other_language,N4,2256,,Trung
+2021,,other_language,N6,1013,,Nhật
+2021,,other_language,N3,830,,Pháp
+2021,,other_language,N7,200,,Hàn
+2021,,other_language,N5,109,,Đức
+2021,,other_language,N2,103,,Nga
+2021,,likely_fl_waived,,,,not identifiable for 2006-programme candidates: certificate waivers mixed with GDTX (no foreign language)
+2021,,subjects_per_candidate,,,,"{1: 392, 2: 504, 3: 28501, 4: 90074, 5: 10738, 6: 869581}"
+2022,main,rows_raw,,995441,,du_lieu_diem_thi_2022.txt
+2022,main,khoi_match_rate,KhoiA,1.0,1,323673 rows compared; 0 computable but blank in source
+2022,main,khoi_match_rate,KhoiA1,1.0,1,312164 rows compared; 0 computable but blank in source
+2022,main,khoi_match_rate,KhoiB,1.0,1,322124 rows compared; 0 computable but blank in source
+2022,main,khoi_match_rate,KhoiC,1.0,1,656942 rows compared; 0 computable but blank in source
+2022,main,khoi_match_rate,KhoiD,1.0,1,866730 rows compared; 0 computable but blank in source
+2022,main,khoi_match_rate,KhoiA02,1.0,1,318688 rows compared; 0 computable but blank in source
+2022,main,khoi_match_rate,KhoiC01,1.0,1,315585 rows compared; 0 computable but blank in source
+2022,main,khoi_match_rate,KhoiD07,1.0,1,310920 rows compared; 0 computable but blank in source
+2022,main,tongdiem_match_rate,,1.0,1,858736 rows compared
+2022,main,dropped_placeholder_total_0,,0,,no subject score but TongDiem=0.0; provinces {}
+2022,main,dropped_absent_all_sessions,,6,,"registered, no score in any subject"
+2022,,off_step_set_nan,T,0,0,"programme 2006, step 0.2; values []"
+2022,,off_step_set_nan,NN,0,0,"programme 2006, step 0.2; values []"
+2022,,van_twelfths_kept,V,6436,,"programme 2006; multiples of 1/12, kept as valid"
+2022,,van_irregular_kept_flagged,V,828,,"programme 2006; kept, score_flag=1; values [2.4, 2.6, 2.71, 2.91, 3.16, 3.38, 3.41, 3.52, 3.56, 3.6]"
+2022,,off_step_set_nan,L,0,0,"programme 2006, step 0.25; values []"
+2022,,off_step_set_nan,H,0,0,"programme 2006, step 0.25; values []"
+2022,,off_step_set_nan,S,0,0,"programme 2006, step 0.25; values []"
+2022,,off_step_set_nan,Su,0,0,"programme 2006, step 0.25; values []"
+2022,,off_step_set_nan,D,0,0,"programme 2006, step 0.25; values []"
+2022,,off_step_set_nan,GDCD,0,0,"programme 2006, step 0.25; values []"
+2022,,zero_scores_kept,T,3,,"điểm liệt, not missing"
+2022,,zero_scores_kept,V,38,,"điểm liệt, not missing"
+2022,,zero_scores_kept,L,10,,"điểm liệt, not missing"
+2022,,zero_scores_kept,H,9,,"điểm liệt, not missing"
+2022,,zero_scores_kept,S,36,,"điểm liệt, not missing"
+2022,,zero_scores_kept,Su,2,,"điểm liệt, not missing"
+2022,,zero_scores_kept,D,21,,"điểm liệt, not missing"
+2022,,zero_scores_kept,GDCD,25,,"điểm liệt, not missing"
+2022,,zero_scores_kept,NN,8,,"điểm liệt, not missing"
+2022,,fl_score_no_code_set_N1,NN,1159,,N1 is ~98% of foreign-language candidates
+2022,,fl_code_no_score_blanked,NN,0,,
+2022,,candidates,,995435,,after dropping empty rows
+2022,,with_english_A,A,866191,,87.02%
+2022,,without_english_A,A,129244,,12.98%
+2022,,without_any_foreign_language,,124826,,12.54%
+2022,,other_language,N4,2466,,Trung
+2022,,other_language,N6,819,,Nhật
+2022,,other_language,N3,697,,Pháp
+2022,,other_language,N7,286,,Hàn
+2022,,other_language,N5,80,,Đức
+2022,,other_language,N2,70,,Nga
+2022,,likely_fl_waived,,,,not identifiable for 2006-programme candidates: certificate waivers mixed with GDTX (no foreign language)
+2022,,subjects_per_candidate,,,,"{1: 414, 2: 636, 3: 28198, 4: 94695, 5: 12756, 6: 858736}"
+2023,main,rows_raw,,1022060,,du_lieu_diem_thi_2023.txt
+2023,main,khoi_match_rate,KhoiA,1.0,1,325902 rows compared; 0 computable but blank in source
+2023,main,khoi_match_rate,KhoiA1,1.0,1,315146 rows compared; 0 computable but blank in source
+2023,main,khoi_match_rate,KhoiB,1.0,1,324554 rows compared; 0 computable but blank in source
+2023,main,khoi_match_rate,KhoiC,1.0,1,681723 rows compared; 0 computable but blank in source
+2023,main,khoi_match_rate,KhoiD,1.0,1,878007 rows compared; 0 computable but blank in source
+2023,main,khoi_match_rate,KhoiA02,1.0,1,322538 rows compared; 0 computable but blank in source
+2023,main,khoi_match_rate,KhoiC01,1.0,1,320523 rows compared; 0 computable but blank in source
+2023,main,khoi_match_rate,KhoiD07,1.0,1,314274 rows compared; 0 computable but blank in source
+2023,main,tongdiem_match_rate,,1.0,1,872976 rows compared
+2023,main,dropped_placeholder_total_0,,0,,no subject score but TongDiem=0.0; provinces {}
+2023,main,dropped_absent_all_sessions,,4476,,"registered, no score in any subject"
+2023,,off_step_set_nan,T,0,0,"programme 2006, step 0.2; values []"
+2023,,off_step_set_nan,NN,0,0,"programme 2006, step 0.2; values []"
+2023,,van_twelfths_kept,V,3448,,"programme 2006; multiples of 1/12, kept as valid"
+2023,,van_irregular_kept_flagged,V,514,,"programme 2006; kept, score_flag=1; values [1.91, 2.66, 2.8, 3.13, 3.14, 3.41, 3.63, 3.66, 3.91, 4.1]"
+2023,,off_step_set_nan,L,0,0,"programme 2006, step 0.25; values []"
+2023,,off_step_set_nan,H,0,0,"programme 2006, step 0.25; values []"
+2023,,off_step_set_nan,S,0,0,"programme 2006, step 0.25; values []"
+2023,,off_step_set_nan,Su,0,0,"programme 2006, step 0.25; values []"
+2023,,off_step_set_nan,D,0,0,"programme 2006, step 0.25; values []"
+2023,,off_step_set_nan,GDCD,0,0,"programme 2006, step 0.25; values []"
+2023,,zero_scores_kept,T,2,,"điểm liệt, not missing"
+2023,,zero_scores_kept,V,24,,"điểm liệt, not missing"
+2023,,zero_scores_kept,L,10,,"điểm liệt, not missing"
+2023,,zero_scores_kept,H,3,,"điểm liệt, not missing"
+2023,,zero_scores_kept,S,19,,"điểm liệt, not missing"
+2023,,zero_scores_kept,Su,5,,"điểm liệt, not missing"
+2023,,zero_scores_kept,D,80,,"điểm liệt, not missing"
+2023,,zero_scores_kept,GDCD,22,,"điểm liệt, not missing"
+2023,,zero_scores_kept,NN,6,,"điểm liệt, not missing"
+2023,,fl_score_no_code_set_N1,NN,0,,N1 is ~98% of foreign-language candidates
+2023,,fl_code_no_score_blanked,NN,0,,
+2023,,candidates,,1017584,,after dropping empty rows
+2023,,with_english_A,A,876102,,86.1%
+2023,,without_english_A,A,141482,,13.9%
+2023,,without_any_foreign_language,,136587,,13.42%
+2023,,other_language,N4,2940,,Trung
+2023,,other_language,N3,716,,Pháp
+2023,,other_language,N6,659,,Nhật
+2023,,other_language,N7,407,,Hàn
+2023,,other_language,N2,87,,Nga
+2023,,other_language,N5,86,,Đức
+2023,,likely_fl_waived,,,,not identifiable for 2006-programme candidates: certificate waivers mixed with GDTX (no foreign language)
+2023,,subjects_per_candidate,,,,"{1: 453, 2: 610, 3: 23898, 4: 105884, 5: 13763, 6: 872976}"
+2024,main,rows_raw,,1061605,,du_lieu_diem_thi_2024.txt
+2024,main,khoi_match_rate,KhoiA,1.0,1,343800 rows compared; 0 computable but blank in source
+2024,main,khoi_match_rate,KhoiA1,1.0,1,329761 rows compared; 0 computable but blank in source
+2024,main,khoi_match_rate,KhoiB,1.0,1,342291 rows compared; 0 computable but blank in source
+2024,main,khoi_match_rate,KhoiC,1.0,1,704008 rows compared; 0 computable but blank in source
+2024,main,khoi_match_rate,KhoiD,1.0,1,908866 rows compared; 0 computable but blank in source
+2024,main,khoi_match_rate,KhoiA02,1.0,1,339801 rows compared; 0 computable but blank in source
+2024,main,khoi_match_rate,KhoiC01,1.0,1,337425 rows compared; 0 computable but blank in source
+2024,main,khoi_match_rate,KhoiD07,1.0,1,328435 rows compared; 0 computable but blank in source
+2024,main,tongdiem_match_rate,,1.0,1,901776 rows compared
+2024,main,dropped_placeholder_total_0,,0,,no subject score but TongDiem=0.0; provinces {}
+2024,main,dropped_absent_all_sessions,,1,,"registered, no score in any subject"
+2024,,off_step_set_nan,T,0,0,"programme 2006, step 0.2; values []"
+2024,,off_step_set_nan,NN,0,0,"programme 2006, step 0.2; values []"
+2024,,van_twelfths_kept,V,2865,,"programme 2006; multiples of 1/12, kept as valid"
+2024,,van_irregular_kept_flagged,V,330,,"programme 2006; kept, score_flag=1; values [2.91, 3.06, 3.16, 3.3, 3.34, 3.4, 3.41, 3.59, 3.6, 3.66]"
+2024,,off_step_set_nan,L,0,0,"programme 2006, step 0.25; values []"
+2024,,off_step_set_nan,H,0,0,"programme 2006, step 0.25; values []"
+2024,,off_step_set_nan,S,0,0,"programme 2006, step 0.25; values []"
+2024,,off_step_set_nan,Su,0,0,"programme 2006, step 0.25; values []"
+2024,,off_step_set_nan,D,0,0,"programme 2006, step 0.25; values []"
+2024,,off_step_set_nan,GDCD,0,0,"programme 2006, step 0.25; values []"
+2024,,zero_scores_kept,T,1,,"điểm liệt, not missing"
+2024,,zero_scores_kept,V,20,,"điểm liệt, not missing"
+2024,,zero_scores_kept,L,4,,"điểm liệt, not missing"
+2024,,zero_scores_kept,H,11,,"điểm liệt, not missing"
+2024,,zero_scores_kept,S,35,,"điểm liệt, not missing"
+2024,,zero_scores_kept,Su,6,,"điểm liệt, not missing"
+2024,,zero_scores_kept,D,59,,"điểm liệt, not missing"
+2024,,zero_scores_kept,GDCD,23,,"điểm liệt, not missing"
+2024,,zero_scores_kept,NN,3,,"điểm liệt, not missing"
+2024,,fl_score_no_code_set_N1,NN,0,,N1 is ~98% of foreign-language candidates
+2024,,fl_code_no_score_blanked,NN,0,,
+2024,,candidates,,1061604,,after dropping empty rows
+2024,,with_english_A,A,906538,,85.39%
+2024,,without_english_A,A,155066,,14.61%
+2024,,without_any_foreign_language,,148899,,14.03%
+2024,,other_language,N4,3932,,Trung
+2024,,other_language,N6,710,,Nhật
+2024,,other_language,N3,709,,Pháp
+2024,,other_language,N7,603,,Hàn
+2024,,other_language,N5,149,,Đức
+2024,,other_language,N2,64,,Nga
+2024,,likely_fl_waived,,,,not identifiable for 2006-programme candidates: certificate waivers mixed with GDTX (no foreign language)
+2024,,subjects_per_candidate,,,,"{1: 729, 2: 862, 3: 27565, 4: 111729, 5: 18943, 6: 901776}"
+2025,main,rows_raw,,1131136,,du-lieu-diem-thi-2025-ct2018.txt
+2025,main,khoi_match_rate,KhoiA,1.0,1,162200 rows compared; 0 computable but blank in source
+2025,main,khoi_match_rate,KhoiA1,1.0,1,147636 rows compared; 3 computable but blank in source
+2025,main,khoi_match_rate,KhoiB,1.0,1,44964 rows compared; 0 computable but blank in source
+2025,main,khoi_match_rate,KhoiC,1.0,1,297368 rows compared; 9 computable but blank in source
+2025,main,khoi_match_rate,KhoiD,1.0,1,356523 rows compared; 2 computable but blank in source
+2025,main,khoi_match_rate,KhoiA02,1.0,1,4795 rows compared; 0 computable but blank in source
+2025,main,khoi_match_rate,KhoiC01,1.0,1,345011 rows compared; 3 computable but blank in source
+2025,main,khoi_match_rate,KhoiD07,1.0,1,24710 rows compared; 0 computable but blank in source
+2025,main,tongdiem_match_rate,,1.0,1,1130984 rows compared
+2025,main,dropped_placeholder_total_0,,152,,"no subject score but TongDiem=0.0; provinces {48: 148, 41: 2, 28: 1, 29: 1}"
+2025,main,dropped_absent_all_sessions,,0,,"registered, no score in any subject"
+2025,ct2006,rows_raw,,22090,,du-lieu-diem-thi-2025-ct2006.txt
+2025,ct2006,khoi_match_rate,KhoiA,1.0,1,3262 rows compared; 5 computable but blank in source
+2025,ct2006,khoi_match_rate,KhoiA1,1.0,1,1291 rows compared; 0 computable but blank in source
+2025,ct2006,khoi_match_rate,KhoiB,1.0,1,1633 rows compared; 10 computable but blank in source
+2025,ct2006,khoi_match_rate,KhoiC,1.0,1,12623 rows compared; 12 computable but blank in source
+2025,ct2006,khoi_match_rate,KhoiD,1.0,1,3722 rows compared; 1 computable but blank in source
+2025,ct2006,khoi_match_rate,KhoiA02,1.0,1,904 rows compared; 9 computable but blank in source
+2025,ct2006,khoi_match_rate,KhoiC01,1.0,1,624 rows compared; 1 computable but blank in source
+2025,ct2006,khoi_match_rate,KhoiD07,1.0,1,684 rows compared; 2 computable but blank in source
+2025,ct2006,tongdiem_match_rate,,1.0,1,22088 rows compared
+2025,ct2006,dropped_placeholder_total_0,,2,,"no subject score but TongDiem=0.0; provinces {29: 1, 40: 1}"
+2025,ct2006,dropped_absent_all_sessions,,0,,"registered, no score in any subject"
+2025,,off_step_set_nan,T,0,0,"programme 2006, step 0.2; values []"
+2025,,off_step_set_nan,NN,0,0,"programme 2006, step 0.2; values []"
+2025,,van_twelfths_kept,V,41,,"programme 2006; multiples of 1/12, kept as valid"
+2025,,van_irregular_kept_flagged,V,10,,"programme 2006; kept, score_flag=1; values [3.4, 4.1, 4.66, 5.91, 6.4, 6.91, 7.41, 7.6, 8.1]"
+2025,,off_step_set_nan,L,0,0,"programme 2006, step 0.25; values []"
+2025,,off_step_set_nan,H,0,0,"programme 2006, step 0.25; values []"
+2025,,off_step_set_nan,S,0,0,"programme 2006, step 0.25; values []"
+2025,,off_step_set_nan,Su,0,0,"programme 2006, step 0.25; values []"
+2025,,off_step_set_nan,D,0,0,"programme 2006, step 0.25; values []"
+2025,,off_step_set_nan,GDCD,0,0,"programme 2006, step 0.25; values []"
+2025,,off_step_set_nan,T,0,0,"programme 2018, step 0.05; values []"
+2025,,off_step_set_nan,NN,0,0,"programme 2018, step 0.25; values []"
+2025,,van_twelfths_kept,V,3900,,"programme 2018; multiples of 1/12, kept as valid"
+2025,,van_irregular_kept_flagged,V,393,,"programme 2018; kept, score_flag=1; values [2.66, 3.3, 3.4, 3.41, 3.6, 3.66, 3.91, 4.09, 4.16, 4.2]"
+2025,,off_step_set_nan,L,0,0,"programme 2018, step 0.05; values []"
+2025,,off_step_set_nan,H,0,0,"programme 2018, step 0.05; values []"
+2025,,off_step_set_nan,S,0,0,"programme 2018, step 0.05; values []"
+2025,,off_step_set_nan,Su,0,0,"programme 2018, step 0.05; values []"
+2025,,off_step_set_nan,D,0,0,"programme 2018, step 0.05; values []"
+2025,,off_step_set_nan,KTPL,0,0,"programme 2018, step 0.05; values []"
+2025,,off_step_set_nan,Ti,0,0,"programme 2018, step 0.05; values []"
+2025,,off_step_set_nan,CNCN,0,0,"programme 2018, step 0.05; values []"
+2025,,off_step_set_nan,CNNN,0,0,"programme 2018, step 0.05; values []"
+2025,,zero_scores_kept,T,7,,"điểm liệt, not missing"
+2025,,zero_scores_kept,V,10,,"điểm liệt, not missing"
+2025,,zero_scores_kept,L,4,,"điểm liệt, not missing"
+2025,,zero_scores_kept,H,3,,"điểm liệt, not missing"
+2025,,zero_scores_kept,S,12,,"điểm liệt, not missing"
+2025,,zero_scores_kept,Su,9,,"điểm liệt, not missing"
+2025,,zero_scores_kept,D,13,,"điểm liệt, not missing"
+2025,,zero_scores_kept,GDCD,11,,"điểm liệt, not missing"
+2025,,zero_scores_kept,NN,2,,"điểm liệt, not missing"
+2025,,fl_score_no_code_set_N1,NN,0,,N1 is ~98% of foreign-language candidates
+2025,,fl_code_no_score_blanked,NN,0,,
+2025,,candidates,,1153072,,after dropping empty rows
+2025,,with_english_A,A,356978,,30.96%
+2025,,without_english_A,A,796094,,69.04%
+2025,,without_any_foreign_language,,790097,,68.52%
+2025,,other_language,N4,4318,,Trung
+2025,,other_language,N7,552,,Hàn
+2025,,other_language,N6,495,,Nhật
+2025,,other_language,N3,408,,Pháp
+2025,,other_language,N5,163,,Đức
+2025,,other_language,N2,61,,Nga
+2025,,likely_fl_waived,,8660,,"0.77% of 2018-programme candidates (Toán + Văn + 1 elective, no foreign language)"
+2025,,likely_fl_waived,,,,not identifiable for 2006-programme candidates: certificate waivers mixed with GDTX (no foreign language)
+2025,,subjects_per_candidate,,,,"{1: 817, 2: 667, 3: 32391, 4: 1117126, 5: 946, 6: 1125}"
+2026,main,rows_raw,,1208863,,du_lieu_diem_thi_2026 (2).txt
+2026,main,khoi_match_rate,KhoiA,1.0,1,175241 rows compared; 0 computable but blank in source
+2026,main,khoi_match_rate,KhoiA1,1.0,1,144299 rows compared; 1 computable but blank in source
+2026,main,khoi_match_rate,KhoiB,1.0,1,47200 rows compared; 0 computable but blank in source
+2026,main,khoi_match_rate,KhoiC,1.0,1,277161 rows compared; 4 computable but blank in source
+2026,main,khoi_match_rate,KhoiD,1.0,1,340059 rows compared; 2 computable but blank in source
+2026,main,khoi_match_rate,KhoiA02,1.0,1,3944 rows compared; 0 computable but blank in source
+2026,main,khoi_match_rate,KhoiC01,1.0,1,378056 rows compared; 2 computable but blank in source
+2026,main,khoi_match_rate,KhoiD07,1.0,1,19295 rows compared; 0 computable but blank in source
+2026,main,tongdiem_match_rate,,1.0,1,1208863 rows compared
+2026,,off_step_set_nan,T,0,0,"programme 2018, step 0.05; values []"
+2026,,off_step_set_nan,NN,2,0,"programme 2018, step 0.25; values [1.69, 2.63]"
+2026,,van_twelfths_kept,V,4367,,"programme 2018; multiples of 1/12, kept as valid"
+2026,,van_irregular_kept_flagged,V,558,,"programme 2018; kept, score_flag=1; values [2.16, 2.41, 2.66, 2.91, 3.03, 3.1, 3.16, 3.3, 3.35, 3.4]"
+2026,,off_step_set_nan,L,0,0,"programme 2018, step 0.05; values []"
+2026,,off_step_set_nan,H,0,0,"programme 2018, step 0.05; values []"
+2026,,off_step_set_nan,S,0,0,"programme 2018, step 0.05; values []"
+2026,,off_step_set_nan,Su,0,0,"programme 2018, step 0.05; values []"
+2026,,off_step_set_nan,D,0,0,"programme 2018, step 0.05; values []"
+2026,,off_step_set_nan,KTPL,0,0,"programme 2018, step 0.05; values []"
+2026,,off_step_set_nan,Ti,0,0,"programme 2018, step 0.05; values []"
+2026,,off_step_set_nan,CNCN,0,0,"programme 2018, step 0.05; values []"
+2026,,off_step_set_nan,CNNN,0,0,"programme 2018, step 0.05; values []"
+2026,,zero_scores_kept,V,8,,"điểm liệt, not missing"
+2026,,zero_scores_kept,L,2,,"điểm liệt, not missing"
+2026,,zero_scores_kept,Su,1,,"điểm liệt, not missing"
+2026,,zero_scores_kept,D,2,,"điểm liệt, not missing"
+2026,,fl_score_no_code_set_N1,NN,0,,N1 is ~98% of foreign-language candidates
+2026,,fl_code_no_score_blanked,NN,2,,
+2026,,candidates,,1208863,,after dropping empty rows
+2026,,with_english_A,A,334545,,27.67%
+2026,,without_english_A,A,874318,,72.33%
+2026,,without_any_foreign_language,,864638,,71.52%
+2026,,other_language,N4,7382,,Trung
+2026,,other_language,N7,928,,Hàn
+2026,,other_language,N6,596,,Nhật
+2026,,other_language,N3,430,,Pháp
+2026,,other_language,N5,281,,Đức
+2026,,other_language,N2,63,,Nga
+2026,,likely_fl_waived,,11912,,"0.99% of 2018-programme candidates (Toán + Văn + 1 elective, no foreign language)"
+2026,,subjects_per_candidate,,,,"{1: 1715, 2: 1182, 3: 40386, 4: 1165580}"
+2021,all,subject_n,T,989344,,"mean 6.618, median 7.0, <=1: 120, =10: 59"
+2021,all,subject_n,V,986390,,"mean 6.475, median 6.5, <=1: 173, =10: 3"
+2021,all,subject_n,L,349344,,"mean 6.573, median 6.75, <=1: 25, =10: 15"
+2021,all,subject_n,H,350993,,"mean 6.633, median 7.0, <=1: 58, =10: 151"
+2021,all,subject_n,S,345515,,"mean 5.52, median 5.5, <=1: 76, =10: 586"
+2021,all,subject_n,Su,642454,,"mean 4.977, median 4.75, <=1: 544, =10: 280"
+2021,all,subject_n,D,636555,,"mean 6.956, median 7.0, <=1: 121, =10: 228"
+2021,all,subject_n,GDCD,538745,,"mean 8.375, median 8.5, <=1: 29, =10: 18789"
+2021,all,subject_n,A,874524,,"mean 5.843, median 5.6, <=1: 145, =10: 4353"
+2021,all,subject_n,Tr,2256,,"mean 7.795, median 8.6, <=1: 1, =10: 153"
+2021,all,subject_n,N,1013,,"mean 6.616, median 7.0, <=1: 0, =10: 6"
+2021,all,subject_n,NN_khac,1242,,"mean 7.588, median 8.0, <=1: 0, =10: 77"
+2021,main,subject_n,T,977364,,"mean 6.614, median 7.0, <=1: 119, =10: 52"
+2021,main,subject_n,V,974441,,"mean 6.47, median 6.5, <=1: 172, =10: 3"
+2021,main,subject_n,L,345084,,"mean 6.566, median 6.75, <=1: 25, =10: 14"
+2021,main,subject_n,H,346719,,"mean 6.63, median 7.0, <=1: 58, =10: 149"
+2021,main,subject_n,S,341289,,"mean 5.516, median 5.5, <=1: 75, =10: 577"
+2021,main,subject_n,Su,634726,,"mean 4.972, median 4.75, <=1: 539, =10: 266"
+2021,main,subject_n,D,628878,,"mean 6.955, median 7.0, <=1: 118, =10: 225"
+2021,main,subject_n,GDCD,532237,,"mean 8.374, median 8.5, <=1: 29, =10: 18617"
+2021,main,subject_n,A,863799,,"mean 5.841, median 5.6, <=1: 144, =10: 4333"
+2021,main,subject_n,Tr,2246,,"mean 7.794, median 8.6, <=1: 1, =10: 153"
+2021,main,subject_n,N,1008,,"mean 6.618, median 7.0, <=1: 0, =10: 6"
+2021,main,subject_n,NN_khac,1236,,"mean 7.596, median 8.2, <=1: 0, =10: 76"
+2022,all,subject_n,T,982726,,"mean 6.466, median 6.8, <=1: 164, =10: 35"
+2022,all,subject_n,V,981407,,"mean 6.508, median 6.5, <=1: 194, =10: 5"
+2022,all,subject_n,L,325523,,"mean 6.724, median 7.0, <=1: 22, =10: 154"
+2022,all,subject_n,H,327367,,"mean 6.704, median 7.0, <=1: 40, =10: 158"
+2022,all,subject_n,S,322198,,"mean 5.019, median 4.75, <=1: 92, =10: 5"
+2022,all,subject_n,Su,659662,,"mean 6.344, median 6.5, <=1: 80, =10: 1779"
+2022,all,subject_n,D,657421,,"mean 6.678, median 6.75, <=1: 38, =10: 163"
+2022,all,subject_n,GDCD,554343,,"mean 8.033, median 8.25, <=1: 28, =10: 2836"
+2022,all,subject_n,A,866191,,"mean 5.147, median 4.8, <=1: 417, =10: 425"
+2022,all,subject_n,Tr,2466,,"mean 7.48, median 8.0, <=1: 1, =10: 41"
+2022,all,subject_n,N,819,,"mean 7.021, median 7.6, <=1: 0, =10: 28"
+2022,all,subject_n,NN_khac,1133,,"mean 7.224, median 7.6, <=1: 0, =10: 61"
+2022,main,subject_n,T,982726,,"mean 6.466, median 6.8, <=1: 164, =10: 35"
+2022,main,subject_n,V,981407,,"mean 6.508, median 6.5, <=1: 194, =10: 5"
+2022,main,subject_n,L,325523,,"mean 6.724, median 7.0, <=1: 22, =10: 154"
+2022,main,subject_n,H,327367,,"mean 6.704, median 7.0, <=1: 40, =10: 158"
+2022,main,subject_n,S,322198,,"mean 5.019, median 4.75, <=1: 92, =10: 5"
+2022,main,subject_n,Su,659662,,"mean 6.344, median 6.5, <=1: 80, =10: 1779"
+2022,main,subject_n,D,657421,,"mean 6.678, median 6.75, <=1: 38, =10: 163"
+2022,main,subject_n,GDCD,554343,,"mean 8.033, median 8.25, <=1: 28, =10: 2836"
+2022,main,subject_n,A,866191,,"mean 5.147, median 4.8, <=1: 417, =10: 425"
+2022,main,subject_n,Tr,2466,,"mean 7.48, median 8.0, <=1: 1, =10: 41"
+2022,main,subject_n,N,819,,"mean 7.021, median 7.6, <=1: 0, =10: 28"
+2022,main,subject_n,NN_khac,1133,,"mean 7.224, median 7.6, <=1: 0, =10: 61"
+2023,all,subject_n,T,1003373,,"mean 6.251, median 6.6, <=1: 123, =10: 12"
+2023,all,subject_n,V,1008239,,"mean 6.858, median 7.0, <=1: 92, =10: 1"
+2023,all,subject_n,L,327189,,"mean 6.574, median 6.75, <=1: 23, =10: 70"
+2023,all,subject_n,H,328118,,"mean 6.745, median 7.0, <=1: 14, =10: 137"
+2023,all,subject_n,S,324625,,"mean 6.395, median 6.5, <=1: 36, =10: 135"
+2023,all,subject_n,Su,683447,,"mean 6.026, median 6.0, <=1: 38, =10: 789"
+2023,all,subject_n,D,682134,,"mean 6.148, median 6.25, <=1: 112, =10: 35"
+2023,all,subject_n,GDCD,565452,,"mean 8.286, median 8.5, <=1: 26, =10: 14693"
+2023,all,subject_n,A,876102,,"mean 5.454, median 5.2, <=1: 192, =10: 494"
+2023,all,subject_n,Tr,2940,,"mean 7.079, median 7.6, <=1: 0, =10: 22"
+2023,all,subject_n,N,659,,"mean 7.008, median 7.4, <=1: 0, =10: 13"
+2023,all,subject_n,NN_khac,1296,,"mean 6.894, median 7.2, <=1: 0, =10: 26"
+2023,main,subject_n,T,1003373,,"mean 6.251, median 6.6, <=1: 123, =10: 12"
+2023,main,subject_n,V,1008239,,"mean 6.858, median 7.0, <=1: 92, =10: 1"
+2023,main,subject_n,L,327189,,"mean 6.574, median 6.75, <=1: 23, =10: 70"
+2023,main,subject_n,H,328118,,"mean 6.745, median 7.0, <=1: 14, =10: 137"
+2023,main,subject_n,S,324625,,"mean 6.395, median 6.5, <=1: 36, =10: 135"
+2023,main,subject_n,Su,683447,,"mean 6.026, median 6.0, <=1: 38, =10: 789"
+2023,main,subject_n,D,682134,,"mean 6.148, median 6.25, <=1: 112, =10: 35"
+2023,main,subject_n,GDCD,565452,,"mean 8.286, median 8.5, <=1: 26, =10: 14693"
+2023,main,subject_n,A,876102,,"mean 5.454, median 5.2, <=1: 192, =10: 494"
+2023,main,subject_n,Tr,2940,,"mean 7.079, median 7.6, <=1: 0, =10: 22"
+2023,main,subject_n,N,659,,"mean 7.008, median 7.4, <=1: 0, =10: 13"
+2023,main,subject_n,NN_khac,1296,,"mean 6.894, median 7.2, <=1: 0, =10: 26"
+2024,all,subject_n,T,1045613,,"mean 6.447, median 6.8, <=1: 62, =10: 0"
+2024,all,subject_n,V,1050101,,"mean 7.231, median 7.5, <=1: 59, =10: 2"
+2024,all,subject_n,L,345615,,"mean 6.667, median 7.0, <=1: 49, =10: 55"
+2024,all,subject_n,H,346518,,"mean 6.681, median 6.75, <=1: 17, =10: 1278"
+2024,all,subject_n,S,342378,,"mean 6.284, median 6.25, <=1: 49, =10: 34"
+2024,all,subject_n,Su,706214,,"mean 6.57, median 6.5, <=1: 20, =10: 2108"
+2024,all,subject_n,D,704682,,"mean 7.194, median 7.25, <=1: 77, =10: 3175"
+2024,all,subject_n,GDCD,583609,,"mean 8.157, median 8.25, <=1: 24, =10: 3661"
+2024,all,subject_n,A,906538,,"mean 5.513, median 5.2, <=1: 134, =10: 565"
+2024,all,subject_n,Tr,3932,,"mean 6.832, median 7.2, <=1: 0, =10: 13"
+2024,all,subject_n,N,710,,"mean 7.176, median 7.6, <=1: 0, =10: 29"
+2024,all,subject_n,NN_khac,1525,,"mean 6.866, median 7.0, <=1: 0, =10: 38"
+2024,main,subject_n,T,1045613,,"mean 6.447, median 6.8, <=1: 62, =10: 0"
+2024,main,subject_n,V,1050101,,"mean 7.231, median 7.5, <=1: 59, =10: 2"
+2024,main,subject_n,L,345615,,"mean 6.667, median 7.0, <=1: 49, =10: 55"
+2024,main,subject_n,H,346518,,"mean 6.681, median 6.75, <=1: 17, =10: 1278"
+2024,main,subject_n,S,342378,,"mean 6.284, median 6.25, <=1: 49, =10: 34"
+2024,main,subject_n,Su,706214,,"mean 6.57, median 6.5, <=1: 20, =10: 2108"
+2024,main,subject_n,D,704682,,"mean 7.194, median 7.25, <=1: 77, =10: 3175"
+2024,main,subject_n,GDCD,583609,,"mean 8.157, median 8.25, <=1: 24, =10: 3661"
+2024,main,subject_n,A,906538,,"mean 5.513, median 5.2, <=1: 134, =10: 565"
+2024,main,subject_n,Tr,3932,,"mean 6.832, median 7.2, <=1: 0, =10: 13"
+2024,main,subject_n,N,710,,"mean 7.176, median 7.6, <=1: 0, =10: 29"
+2024,main,subject_n,NN_khac,1525,,"mean 6.866, median 7.0, <=1: 0, =10: 38"
+2025,all,subject_n,T,1137417,,"mean 4.8, median 4.6, <=1: 794, =10: 513"
+2025,all,subject_n,V,1144098,,"mean 6.99, median 7.25, <=1: 125, =10: 0"
+2025,all,subject_n,L,351733,,"mean 6.978, median 7.0, <=1: 7, =10: 3929"
+2025,all,subject_n,H,244283,,"mean 6.07, median 6.0, <=1: 12, =10: 627"
+2025,all,subject_n,S,71616,,"mean 5.781, median 5.75, <=1: 16, =10: 84"
+2025,all,subject_n,Su,495165,,"mean 6.515, median 6.5, <=1: 22, =10: 1647"
+2025,all,subject_n,D,489581,,"mean 6.643, median 6.75, <=1: 32, =10: 7022"
+2025,all,subject_n,GDCD,4099,,"mean 7.698, median 8.0, <=1: 14, =10: 34"
+2025,all,subject_n,KTPL,246401,,"mean 7.691, median 7.75, <=1: 0, =10: 1451"
+2025,all,subject_n,Ti,7602,,"mean 6.783, median 6.75, <=1: 0, =10: 60"
+2025,all,subject_n,CNCN,2290,,"mean 5.793, median 5.6, <=1: 0, =10: 4"
+2025,all,subject_n,CNNN,22048,,"mean 7.716, median 7.75, <=1: 0, =10: 101"
+2025,all,subject_n,A,356978,,"mean 5.376, median 5.25, <=1: 30, =10: 141"
+2025,all,subject_n,Tr,4318,,"mean 7.341, median 7.75, <=1: 0, =10: 212"
+2025,all,subject_n,N,495,,"mean 6.286, median 6.5, <=1: 0, =10: 4"
+2025,all,subject_n,NN_khac,1184,,"mean 7.147, median 7.5, <=1: 0, =10: 60"
+2025,main,subject_n,T,1126172,,"mean 4.783, median 4.6, <=1: 777, =10: 513"
+2025,main,subject_n,V,1126726,,"mean 7.002, median 7.25, <=1: 87, =10: 0"
+2025,main,subject_n,L,347599,,"mean 6.985, median 7.0, <=1: 3, =10: 3929"
+2025,main,subject_n,H,240135,,"mean 6.065, median 6.0, <=1: 8, =10: 625"
+2025,main,subject_n,S,69895,,"mean 5.778, median 5.75, <=1: 1, =10: 82"
+2025,main,subject_n,Su,481293,,"mean 6.519, median 6.6, <=1: 13, =10: 1518"
+2025,main,subject_n,D,476472,,"mean 6.628, median 6.75, <=1: 19, =10: 6907"
+2025,main,subject_n,KTPL,246401,,"mean 7.691, median 7.75, <=1: 0, =10: 1451"
+2025,main,subject_n,Ti,7602,,"mean 6.783, median 6.75, <=1: 0, =10: 60"
+2025,main,subject_n,CNCN,2290,,"mean 5.793, median 5.6, <=1: 0, =10: 4"
+2025,main,subject_n,CNNN,22048,,"mean 7.716, median 7.75, <=1: 0, =10: 101"
+2025,main,subject_n,A,351848,,"mean 5.375, median 5.25, <=1: 28, =10: 141"
+2025,main,subject_n,Tr,4225,,"mean 7.356, median 7.75, <=1: 0, =10: 212"
+2025,main,subject_n,N,491,,"mean 6.29, median 6.5, <=1: 0, =10: 4"
+2025,main,subject_n,NN_khac,1159,,"mean 7.175, median 7.5, <=1: 0, =10: 60"
+2026,all,subject_n,T,1192437,,"mean 5.652, median 5.5, <=1: 253, =10: 4208"
+2026,all,subject_n,V,1197227,,"mean 6.497, median 6.75, <=1: 157, =10: 0"
+2026,all,subject_n,L,385930,,"mean 5.559, median 5.5, <=1: 10, =10: 189"
+2026,all,subject_n,H,250803,,"mean 6.284, median 6.5, <=1: 12, =10: 412"
+2026,all,subject_n,S,68923,,"mean 5.837, median 5.75, <=1: 0, =10: 129"
+2026,all,subject_n,Su,565056,,"mean 6.19, median 6.1, <=1: 7, =10: 2465"
+2026,all,subject_n,D,443885,,"mean 5.101, median 5.0, <=1: 102, =10: 56"
+2026,all,subject_n,KTPL,282519,,"mean 5.023, median 5.0, <=1: 15, =10: 2"
+2026,all,subject_n,Ti,18264,,"mean 6.073, median 6.0, <=1: 0, =10: 25"
+2026,all,subject_n,CNCN,7209,,"mean 6.502, median 6.25, <=1: 0, =10: 40"
+2026,all,subject_n,CNNN,31079,,"mean 6.961, median 7.0, <=1: 0, =10: 44"
+2026,all,subject_n,A,334545,,"mean 5.074, median 4.75, <=1: 61, =10: 311"
+2026,all,subject_n,Tr,7382,,"mean 5.548, median 5.25, <=1: 1, =10: 13"
+2026,all,subject_n,N,596,,"mean 5.48, median 5.25, <=1: 0, =10: 1"
+2026,all,subject_n,NN_khac,1702,,"mean 6.545, median 6.5, <=1: 0, =10: 36"
+2026,main,subject_n,T,1192437,,"mean 5.652, median 5.5, <=1: 253, =10: 4208"
+2026,main,subject_n,V,1197227,,"mean 6.497, median 6.75, <=1: 157, =10: 0"
+2026,main,subject_n,L,385930,,"mean 5.559, median 5.5, <=1: 10, =10: 189"
+2026,main,subject_n,H,250803,,"mean 6.284, median 6.5, <=1: 12, =10: 412"
+2026,main,subject_n,S,68923,,"mean 5.837, median 5.75, <=1: 0, =10: 129"
+2026,main,subject_n,Su,565056,,"mean 6.19, median 6.1, <=1: 7, =10: 2465"
+2026,main,subject_n,D,443885,,"mean 5.101, median 5.0, <=1: 102, =10: 56"
+2026,main,subject_n,KTPL,282519,,"mean 5.023, median 5.0, <=1: 15, =10: 2"
+2026,main,subject_n,Ti,18264,,"mean 6.073, median 6.0, <=1: 0, =10: 25"
+2026,main,subject_n,CNCN,7209,,"mean 6.502, median 6.25, <=1: 0, =10: 40"
+2026,main,subject_n,CNNN,31079,,"mean 6.961, median 7.0, <=1: 0, =10: 44"
+2026,main,subject_n,A,334545,,"mean 5.074, median 4.75, <=1: 61, =10: 311"
+2026,main,subject_n,Tr,7382,,"mean 5.548, median 5.25, <=1: 1, =10: 13"
+2026,main,subject_n,N,596,,"mean 5.48, median 5.25, <=1: 0, =10: 1"
+2026,main,subject_n,NN_khac,1702,,"mean 6.545, median 6.5, <=1: 0, =10: 36"
+2021,main,moet_n_diff,T,-3512,0,ours 977364 vs MOET 980876 (-0.358%); https://baotintuc.vn/giao-duc/pho-diem-cac-mon-thi-ky-thi-tot-nghiep-thpt-nam-2021-20210726072712687.htm
+2021,main,moet_mean_diff,T,0.004,0,ours 6.614 vs MOET 6.61 (MOET rounded to 2 dp)
+2021,main,moet_n_diff,V,-3586,0,ours 974441 vs MOET 978027 (-0.367%); https://baotintuc.vn/giao-duc/pho-diem-cac-mon-thi-ky-thi-tot-nghiep-thpt-nam-2021-20210726072712687.htm
+2021,main,moet_mean_diff,V,0.0,0,ours 6.47 vs MOET 6.47 (MOET rounded to 2 dp)
+2021,main,moet_n_diff,L,-1320,0,ours 345084 vs MOET 346404 (-0.381%); https://baotintuc.vn/giao-duc/pho-diem-cac-mon-thi-ky-thi-tot-nghiep-thpt-nam-2021-20210726072712687.htm
+2021,main,moet_mean_diff,L,0.006,0,ours 6.566 vs MOET 6.56 (MOET rounded to 2 dp)
+2021,main,moet_n_diff,H,-1327,0,ours 346719 vs MOET 348046 (-0.381%); https://baotintuc.vn/giao-duc/pho-diem-cac-mon-thi-ky-thi-tot-nghiep-thpt-nam-2021-20210726072712687.htm
+2021,main,moet_mean_diff,H,0.0,0,ours 6.63 vs MOET 6.63 (MOET rounded to 2 dp)
+2021,main,moet_n_diff,S,-1315,0,ours 341289 vs MOET 342604 (-0.384%); https://baotintuc.vn/giao-duc/pho-diem-cac-mon-thi-ky-thi-tot-nghiep-thpt-nam-2021-20210726072712687.htm
+2021,main,moet_mean_diff,S,0.006,0,ours 5.516 vs MOET 5.51 (MOET rounded to 2 dp)
+2021,main,moet_n_diff,D,-2259,0,ours 628878 vs MOET 631137 (-0.358%); https://baotintuc.vn/giao-duc/pho-diem-cac-mon-thi-ky-thi-tot-nghiep-thpt-nam-2021-20210726072712687.htm
+2021,main,moet_mean_diff,D,-0.005,0,ours 6.955 vs MOET 6.96 (MOET rounded to 2 dp)
+2021,main,moet_n_diff,GDCD,-1886,0,ours 532237 vs MOET 534123 (-0.353%); https://baotintuc.vn/giao-duc/pho-diem-cac-mon-thi-ky-thi-tot-nghiep-thpt-nam-2021-20210726072712687.htm
+2021,main,moet_mean_diff,GDCD,0.004,0,ours 8.374 vs MOET 8.37 (MOET rounded to 2 dp)
+2021,main,moet_n_diff,A,-3194,0,ours 863799 vs MOET 866993 (-0.368%); https://baotintuc.vn/giao-duc/pho-diem-cac-mon-thi-ky-thi-tot-nghiep-thpt-nam-2021-20210726072712687.htm
+2021,main,moet_mean_diff,A,0.001,0,ours 5.841 vs MOET 5.84 (MOET rounded to 2 dp)
+2022,main,moet_n_diff,T,-2,0,ours 982726 vs MOET 982728 (-0.000%); https://baotintuc.vn/giao-duc/bo-gddt-cong-bo-pho-diem-cac-mon-thi-tot-nghiep-thpt-2022-20220724005642903.htm
+2022,main,moet_mean_diff,T,-0.004,0,ours 6.466 vs MOET 6.47 (MOET rounded to 2 dp)
+2022,main,moet_n_diff,V,0,0,ours 981407 vs MOET 981407 (+0.000%); https://baotintuc.vn/giao-duc/bo-gddt-cong-bo-pho-diem-cac-mon-thi-tot-nghiep-thpt-2022-20220724005642903.htm
+2022,main,moet_mean_diff,V,-0.002,0,ours 6.508 vs MOET 6.51 (MOET rounded to 2 dp)
+2022,main,moet_n_diff,L,-2,0,ours 325523 vs MOET 325525 (-0.001%); https://baotintuc.vn/giao-duc/bo-gddt-cong-bo-pho-diem-cac-mon-thi-tot-nghiep-thpt-2022-20220724005642903.htm
+2022,main,moet_mean_diff,L,0.004,0,ours 6.724 vs MOET 6.72 (MOET rounded to 2 dp)
+2022,main,moet_n_diff,H,-3,0,ours 327367 vs MOET 327370 (-0.001%); https://baotintuc.vn/giao-duc/bo-gddt-cong-bo-pho-diem-cac-mon-thi-tot-nghiep-thpt-2022-20220724005642903.htm
+2022,main,moet_mean_diff,H,0.004,0,ours 6.704 vs MOET 6.7 (MOET rounded to 2 dp)
+2022,main,moet_n_diff,S,-2,0,ours 322198 vs MOET 322200 (-0.001%); https://baotintuc.vn/giao-duc/bo-gddt-cong-bo-pho-diem-cac-mon-thi-tot-nghiep-thpt-2022-20220724005642903.htm
+2022,main,moet_mean_diff,S,-0.001,0,ours 5.019 vs MOET 5.02 (MOET rounded to 2 dp)
+2022,main,moet_n_diff,Su,-5,0,ours 659662 vs MOET 659667 (-0.001%); https://baotintuc.vn/giao-duc/bo-gddt-cong-bo-pho-diem-cac-mon-thi-tot-nghiep-thpt-2022-20220724005642903.htm
+2022,main,moet_mean_diff,Su,0.004,0,ours 6.344 vs MOET 6.34 (MOET rounded to 2 dp)
+2022,main,moet_n_diff,D,-2,0,ours 657421 vs MOET 657423 (-0.000%); https://baotintuc.vn/giao-duc/bo-gddt-cong-bo-pho-diem-cac-mon-thi-tot-nghiep-thpt-2022-20220724005642903.htm
+2022,main,moet_mean_diff,D,-0.002,0,ours 6.678 vs MOET 6.68 (MOET rounded to 2 dp)
+2022,main,moet_n_diff,GDCD,-4,0,ours 554343 vs MOET 554347 (-0.001%); https://baotintuc.vn/giao-duc/bo-gddt-cong-bo-pho-diem-cac-mon-thi-tot-nghiep-thpt-2022-20220724005642903.htm
+2022,main,moet_mean_diff,GDCD,0.003,0,ours 8.033 vs MOET 8.03 (MOET rounded to 2 dp)
+2022,main,moet_n_diff,A,-5,0,ours 866191 vs MOET 866196 (-0.001%); https://baotintuc.vn/giao-duc/bo-gddt-cong-bo-pho-diem-cac-mon-thi-tot-nghiep-thpt-2022-20220724005642903.htm
+2022,main,moet_mean_diff,A,-0.003,0,ours 5.147 vs MOET 5.15 (MOET rounded to 2 dp)
+2023,main,moet_n_diff,T,1,0,ours 1003373 vs MOET 1003372 (+0.000%); https://thanhtra.com.vn/giao-duc-A6BAEB6CD/bo-giao-duc-va-dao-tao-cong-bo-pho-diem-thi-tot-nghiep-thpt-nam-2023-AE219B88.html
+2023,main,moet_mean_diff,T,0.001,0,ours 6.251 vs MOET 6.25 (MOET rounded to 2 dp)
+2023,main,moet_n_diff,V,0,0,ours 1008239 vs MOET 1008239 (+0.000%); https://thanhtra.com.vn/giao-duc-A6BAEB6CD/bo-giao-duc-va-dao-tao-cong-bo-pho-diem-thi-tot-nghiep-thpt-nam-2023-AE219B88.html
+2023,main,moet_mean_diff,V,-0.002,0,ours 6.858 vs MOET 6.86 (MOET rounded to 2 dp)
+2023,main,moet_n_diff,L,1,0,ours 327189 vs MOET 327188 (+0.000%); https://thanhtra.com.vn/giao-duc-A6BAEB6CD/bo-giao-duc-va-dao-tao-cong-bo-pho-diem-thi-tot-nghiep-thpt-nam-2023-AE219B88.html
+2023,main,moet_mean_diff,L,0.004,0,ours 6.574 vs MOET 6.57 (MOET rounded to 2 dp)
+2023,main,moet_n_diff,H,1,0,ours 328118 vs MOET 328117 (+0.000%); https://thanhtra.com.vn/giao-duc-A6BAEB6CD/bo-giao-duc-va-dao-tao-cong-bo-pho-diem-thi-tot-nghiep-thpt-nam-2023-AE219B88.html
+2023,main,moet_mean_diff,H,0.005,0,ours 6.745 vs MOET 6.74 (MOET rounded to 2 dp)
+2023,main,moet_n_diff,S,0,0,ours 324625 vs MOET 324625 (+0.000%); https://thanhtra.com.vn/giao-duc-A6BAEB6CD/bo-giao-duc-va-dao-tao-cong-bo-pho-diem-thi-tot-nghiep-thpt-nam-2023-AE219B88.html
+2023,main,moet_mean_diff,S,0.005,0,ours 6.395 vs MOET 6.39 (MOET rounded to 2 dp)
+2023,main,moet_n_diff,Su,0,0,ours 683447 vs MOET 683447 (+0.000%); https://thanhtra.com.vn/giao-duc-A6BAEB6CD/bo-giao-duc-va-dao-tao-cong-bo-pho-diem-thi-tot-nghiep-thpt-nam-2023-AE219B88.html
+2023,main,moet_mean_diff,Su,-0.004,0,ours 6.026 vs MOET 6.03 (MOET rounded to 2 dp)
+2023,main,moet_n_diff,D,0,0,ours 682134 vs MOET 682134 (+0.000%); https://thanhtra.com.vn/giao-duc-A6BAEB6CD/bo-giao-duc-va-dao-tao-cong-bo-pho-diem-thi-tot-nghiep-thpt-nam-2023-AE219B88.html
+2023,main,moet_mean_diff,D,-0.002,0,ours 6.148 vs MOET 6.15 (MOET rounded to 2 dp)
+2023,main,moet_n_diff,GDCD,0,0,ours 565452 vs MOET 565452 (+0.000%); https://thanhtra.com.vn/giao-duc-A6BAEB6CD/bo-giao-duc-va-dao-tao-cong-bo-pho-diem-thi-tot-nghiep-thpt-nam-2023-AE219B88.html
+2023,main,moet_mean_diff,GDCD,-0.004,0,ours 8.286 vs MOET 8.29 (MOET rounded to 2 dp)
+2023,main,moet_mean_diff,A,0.004,0,ours 5.454 vs MOET 5.45 (MOET rounded to 2 dp)
+2024,main,moet_n_diff,T,-30,0,ours 1045613 vs MOET 1045643 (-0.003%); https://xaydungchinhsach.chinhphu.vn/pho-diem-tot-nghiep-thpt-2024-can-cu-quan-trong-lua-chon-dang-ky-nguyen-vong-chuan-119240717173816451.htm
+2024,main,moet_mean_diff,T,-0.003,0,ours 6.447 vs MOET 6.45 (MOET rounded to 2 dp)
+2024,main,moet_n_diff,V,-31,0,ours 1050101 vs MOET 1050132 (-0.003%); https://xaydungchinhsach.chinhphu.vn/pho-diem-tot-nghiep-thpt-2024-can-cu-quan-trong-lua-chon-dang-ky-nguyen-vong-chuan-119240717173816451.htm
+2024,main,moet_mean_diff,V,0.001,0,ours 7.231 vs MOET 7.23 (MOET rounded to 2 dp)
+2025,main,moet_mean_diff,T,0.003,0,ours 4.783 vs MOET 4.78 (MOET rounded to 2 dp)
+2025,main,moet_mean_diff,V,0.002,0,ours 7.002 vs MOET 7.0 (MOET rounded to 2 dp)
+2025,main,moet_mean_diff,L,-0.005,0,ours 6.985 vs MOET 6.99 (MOET rounded to 2 dp)
+2025,main,moet_mean_diff,H,0.005,0,ours 6.065 vs MOET 6.06 (MOET rounded to 2 dp)
+2025,main,moet_mean_diff,S,-0.002,0,ours 5.778 vs MOET 5.78 (MOET rounded to 2 dp)
+2025,main,moet_mean_diff,Su,-0.001,0,ours 6.519 vs MOET 6.52 (MOET rounded to 2 dp)
+2025,main,moet_mean_diff,D,-0.002,0,ours 6.628 vs MOET 6.63 (MOET rounded to 2 dp)
+2025,main,moet_mean_diff,KTPL,0.001,0,ours 7.691 vs MOET 7.69 (MOET rounded to 2 dp)
+2025,main,moet_mean_diff,Ti,0.003,0,ours 6.783 vs MOET 6.78 (MOET rounded to 2 dp)
+2025,main,moet_n_diff,CNCN,0,0,ours 2290 vs MOET 2290 (+0.000%); https://tuoitre.vn/pho-diem-thi-tot-nghiep-thpt-2025-khong-co-diem-10-mon-van-513-diem-10-mon-toan-20250715115337607.htm
+2025,main,moet_mean_diff,CNCN,0.003,0,ours 5.793 vs MOET 5.79 (MOET rounded to 2 dp)
+2025,main,moet_n_diff,CNNN,0,0,ours 22048 vs MOET 22048 (+0.000%); https://tuoitre.vn/pho-diem-thi-tot-nghiep-thpt-2025-khong-co-diem-10-mon-van-513-diem-10-mon-toan-20250715115337607.htm
+2025,main,moet_mean_diff,CNNN,-0.004,0,ours 7.716 vs MOET 7.72 (MOET rounded to 2 dp)
+2025,main,moet_n_diff,A,-2,0,ours 351848 vs MOET 351850 (-0.001%); https://tuoitre.vn/pho-diem-thi-tot-nghiep-thpt-2025-khong-co-diem-10-mon-van-513-diem-10-mon-toan-20250715115337607.htm
+2025,main,moet_mean_diff,A,-0.005,0,ours 5.375 vs MOET 5.38 (MOET rounded to 2 dp)
+2026,main,moet_n_diff,T,0,0,ours 1192437 vs MOET 1192437 (+0.000%); https://www.nguoiduatin.vn/bo-gd-dt-cong-bo-diem-thi-tot-nghiep-thpt-nam-2026-hon-4200-diem-10-mon-toan-204260701104648491.htm
+2026,main,moet_n_diff,V,0,0,ours 1197227 vs MOET 1197227 (+0.000%); https://www.nguoiduatin.vn/bo-gd-dt-cong-bo-diem-thi-tot-nghiep-thpt-nam-2026-hon-4200-diem-10-mon-toan-204260701104648491.htm
+2026,main,moet_mean_diff,V,-0.003,0,ours 6.497 vs MOET 6.5 (MOET rounded to 2 dp)
+2026,main,moet_n_diff,L,0,0,ours 385930 vs MOET 385930 (+0.000%); https://www.nguoiduatin.vn/bo-gd-dt-cong-bo-diem-thi-tot-nghiep-thpt-nam-2026-hon-4200-diem-10-mon-toan-204260701104648491.htm
+2026,main,moet_mean_diff,L,-0.001,0,ours 5.559 vs MOET 5.56 (MOET rounded to 2 dp)
+2026,main,moet_n_diff,H,0,0,ours 250803 vs MOET 250803 (+0.000%); https://www.nguoiduatin.vn/bo-gd-dt-cong-bo-diem-thi-tot-nghiep-thpt-nam-2026-hon-4200-diem-10-mon-toan-204260701104648491.htm
+2026,main,moet_mean_diff,H,0.004,0,ours 6.284 vs MOET 6.28 (MOET rounded to 2 dp)
+2026,main,moet_n_diff,KTPL,0,0,ours 282519 vs MOET 282519 (+0.000%); https://www.nguoiduatin.vn/bo-gd-dt-cong-bo-diem-thi-tot-nghiep-thpt-nam-2026-hon-4200-diem-10-mon-toan-204260701104648491.htm
+2026,main,moet_mean_diff,KTPL,0.003,0,ours 5.023 vs MOET 5.02 (MOET rounded to 2 dp)
+2026,main,moet_n_diff,CNNN,0,0,ours 31079 vs MOET 31079 (+0.000%); https://www.nguoiduatin.vn/bo-gd-dt-cong-bo-diem-thi-tot-nghiep-thpt-nam-2026-hon-4200-diem-10-mon-toan-204260701104648491.htm
+2026,main,moet_mean_diff,CNNN,0.001,0,ours 6.961 vs MOET 6.96 (MOET rounded to 2 dp)
+2026,main,moet_mean_diff,A,0.004,0,ours 5.074 vs MOET 5.07 (MOET rounded to 2 dp)
