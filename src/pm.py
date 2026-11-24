@@ -53,11 +53,10 @@ FORECAST_YEARS = range(2022, 2027)
 # Composite-score rows of 2026 (HCMUS, SPKT) are forecast like any other row and stay in
 # the main results; step 6 drops them only in the robustness check (decision 17/11,
 # Methodology 6.6b), found with year == 2026 and these two universities.
-# HCMUS 2025 non-main combos (A01, B08, D07): the school derives these cutoffs from A00 via
-# the Ministry's percentile table, so PM on them would be circular (decision 24/11). They are
-# kept in the output with status = "excluded_derived_combo" and no forecast.
-DERIVED_UNIV = "ĐH KHTN – ĐHQG-HCM (HCMUS)"
-DERIVED_YEAR = 2025
+# Non-main rows (is_main = 0, 27 rows; 25 of them have a combo_offset) are forecast like any
+# other row. Their cutoffs are set by the school from the main row (main cutoff +/- offset), so
+# they are not independent observations: main results use is_main == 1 only, and non-main rows
+# are descriptive only (decision 24/11, replaces the HCMUS-only "excluded_derived_combo").
 
 METHOD = "PM"
 
@@ -190,9 +189,6 @@ def run(cutoffs: pd.DataFrame, dist_map: pd.DataFrame, tables: dict) -> pd.DataF
         def done(status, **kw):
             out.update(status=status, **kw)
             rows.append(out)
-
-        if t == DERIVED_YEAR and r.university == DERIVED_UNIV and out["is_main"] == 0:
-            done("excluded_derived_combo"); continue
 
         prev_row, prev_combo = pick_prev(by_py.get((r.program_id, t - 1), pd.DataFrame()), combo)
         if prev_row is None:
