@@ -17,9 +17,10 @@ score -> p is exactly the mid-rank P(X > s) + 0.5 P(X = s).
 
 No leakage: the forecast for year t uses only C_{t-1} and the score
 distributions of t-1 and t. The actual cutoff of year t is copied into the
-output only for evaluation: error_30, and p_actual = p_t(C_t) with
-p_shift = p_actual - p_prev (MAE in percentile, Methodology 6.3; percentile
-stability, 7.1). These columns are computed after the forecast.
+output only for evaluation: actual_30, err_30 = pred_30 - actual_30,
+p_err = p_t(pred) - p_t(actual) (MAE in percentile, Methodology 6.3), and
+p_actual = p_t(C_t), p_shift = p_actual - p_prev (percentile stability, 7.1).
+These columns are computed after the forecast.
 
 Input  data/processed/cutoffs_clean.csv          (step 2a)
        data/processed/dist_map.csv               (step 3: year, program_id, combo, dist_id, is_main)
@@ -45,22 +46,31 @@ DEFAULT_OUT = PROCESSED / "forecasts_pm.csv"
 TABLE_COLUMNS = ["year", "dist_id", "score", "n_ge", "n_eq", "p_upper", "N"]
 MAP_COLUMNS = ["year", "program_id", "combo", "dist_id", "is_main"]
 
-FORECAST_YEARS = range(2022, 2027)  # 2022 is needed as Hybrid training data (Methodology 5.5)
+# 2022 rows are Hybrid training data only (Methodology 5.5); test years are
+# 2023–2026 for PM vs baselines (RQ1) and 2024–2026 when ML is compared (RQ3).
+FORECAST_YEARS = range(2022, 2027)
 
-# Rows that are not pure exam-score cutoffs: no PM forecast.
-COMPOSITE_2026_UNIS = {"ĐH KHTN – ĐHQG-HCM (HCMUS)", "ĐH SP Kỹ thuật TP.HCM"}
-# Program-years where the school derived the non-main combos from the main one
-# with the Ministry's percentile table: PM on them would be circular.
-DERIVED_COMBOS = {("ĐH KHTN – ĐHQG-HCM (HCMUS)", 2025): "A00"}
+# Composite-score rows of 2026 (HCMUS, SPKT) are forecast like any other row and stay in
+# the main results; step 6 drops them only in the robustness check (decision 17/11,
+# Methodology 6.6b), found with year == 2026 and these two universities.
+# Non-main per-combo rows (e.g. HCMUS 2025 A01/B08/D07, set by the school as an offset from
+# A00 via the Ministry's percentile table) are forecast too; they have is_main = 0 and a
+# combo_offset, so step 6 can leave them out of any analysis.
 
+METHOD = "PM"
+
+# Shared columns agreed for forecasts_* files (step 6 stacks them with pd.concat):
+#   method, pred, pred_30, actual_30, err_30, p_err
+# err_30 = pred_30 - actual_30;  p_err = p_t(pred) - p_t(actual), both in year t's distribution.
 OUT_COLUMNS = [
-    "year", "program_id", "university", "program_name", "field", "combo", "is_main",
-    "scale", "prev_year", "prev_combo", "prev_cutoff", "prev_scale",
-    "p_prev", "pm_forecast", "pm_forecast_30",
-    "status", "clamped", "flag_cert", "formula_change", "formula_change_any",
-    "dist_id", "prev_dist_id",
-    # for evaluate.py only, never used to forecast
-    "cutoff", "cutoff_30", "error_30", "p_actual", "p_shift", "p_actual_clamped",
+    "method", "year", "program_id", "university", "program_name", "field", "combo", "is_main",
+    "scale", "status",
+    "pred", "pred_30", "actual_30", "err_30", "p_err",
+    # PM-specific
+    "prev_year", "prev_combo", "prev_cutoff", "prev_scale", "p_prev", "clamped",
+    "flag_cert", "formula_change", "formula_change_any", "dist_id", "prev_dist_id",
+    # evaluation only, never used to forecast
+    "cutoff", "p_actual", "p_shift", "p_actual_clamped",
 ]
 
 
@@ -171,18 +181,13 @@ def run(cutoffs: pd.DataFrame, dist_map: pd.DataFrame, tables: dict) -> pd.DataF
         out = {c: getattr(r, c, pd.NA) for c in
                ("year", "program_id", "university", "program_name", "field", "is_main",
                 "scale", "flag_cert", "formula_change", "formula_change_any",
-                "cutoff", "cutoff_30")}
-        out.update(combo=combo, prev_year=t - 1, clamped=0)
+                "cutoff")}
+        out["actual_30"] = r.cutoff_30
+        out.update(method=METHOD, combo=combo, prev_year=t - 1, clamped=0)
 
         def done(status, **kw):
             out.update(status=status, **kw)
             rows.append(out)
-
-        if t == 2026 and r.university in COMPOSITE_2026_UNIS:
-            done("excluded_composite_2026"); continue
-        keep = DERIVED_COMBOS.get((r.university, t))
-        if keep is not None and combo != keep:
-            done("excluded_derived_combo"); continue
 
         prev_row, prev_combo = pick_prev(by_py.get((r.program_id, t - 1), pd.DataFrame()), combo)
         if prev_row is None:
@@ -204,9 +209,10 @@ def run(cutoffs: pd.DataFrame, dist_map: pd.DataFrame, tables: dict) -> pd.DataF
         # p_actual = p_t(C_t), the actual cutoff's position in this year's distribution.
         # Computed after the forecast and never fed back into it.
         p_act, act_clamped = d_curr.score_to_p(float(r.cutoff))
+        p_pred, _ = d_curr.score_to_p(fc)  # = p_prev up to the 2-dp rounding of the forecast
         done("ok" if prev_combo == combo else "ok_combo_switch",
-             p_prev=round(p, 6), pm_forecast=fc, pm_forecast_30=fc30, clamped=int(clamped),
-             error_30=round(fc30 - r.cutoff_30, 4),
+             p_prev=round(p, 6), pred=fc, pred_30=fc30, clamped=int(clamped),
+             err_30=round(fc30 - r.cutoff_30, 4), p_err=round(p_pred - p_act, 6),
              p_actual=round(p_act, 6), p_shift=round(p_act - p, 6),
              p_actual_clamped=int(act_clamped))
 
@@ -236,9 +242,10 @@ def main(argv=None):
               f"{int(ok['p_actual_clamped'].sum())} rows")
         main_ok = ok[ok["is_main"] == 1]
         print("MAE (30-pt, main rows) by year:",
-              main_ok.groupby("year")["error_30"].apply(lambda e: round(e.abs().mean(), 3)).to_dict())
+              main_ok.groupby("year")["err_30"].apply(lambda e: round(e.abs().mean(), 3)).to_dict())
         print("Percentile shift |p_actual - p_prev| (main rows) by year:",
               main_ok.groupby("year")["p_shift"].apply(lambda e: round(e.abs().mean(), 4)).to_dict())
+        print("n main rows by year:", main_ok.groupby("year").size().to_dict())
     miss = fc[fc["status"].isin(["missing_in_dist_map", "missing_dist"])]
     if len(miss):
         print(f"\n{len(miss)} rows without a distribution, e.g.:")

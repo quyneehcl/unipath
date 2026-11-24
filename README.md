@@ -311,36 +311,46 @@ returns the same score. Forecast rounded to 2 decimals. Values outside the table
 clamped and flagged `clamped = 1`. `score_to_p(table, C)` and `p_to_score(table, p)` are
 module-level functions in pm.py for models.py / evaluate.py to import.
 
-**Which rows.** Every row of `cutoffs_clean.csv` for 2022–2026 (2022 is kept as Hybrid
-training data, Methodology 5.5). Last year's cutoff for combo c: the row whose `combo_main`
+**Which rows.** Every row of `cutoffs_clean.csv` for 2022–2026, none dropped. 2022 rows are
+Hybrid training data only (Methodology 5.5). Last year's cutoff for combo c: the row whose `combo_main`
 is c, else a shared row listing c, else last year's main row (`status = ok_combo_switch`).
 
-**Status values:** `ok`, `ok_combo_switch`, `excluded_composite_2026` (HCMUS, SPKT 2026),
-`excluded_derived_combo` (HCMUS 2025 A01/B08/D07: derived by the school from A00 with the
-Ministry's percentile table), `no_prev_row`, `missing_in_dist_map`, `missing_dist`.
+**Status values:** `ok`, `ok_combo_switch`, `no_prev_row`, `missing_in_dist_map`,
+`missing_dist`. The 6 composite-score rows of 2026 (HCMUS, SPKT) are forecast and kept in the
+main results (decision 17/11); step 6 drops them only in the robustness check (Methodology
+6.6b: `year == 2026` and those two universities). Non-main per-combo rows (e.g. HCMUS 2025
+A01/B08/D07, offsets set by the school from A00) are forecast too, with `is_main = 0`.
 
-**Output** `data/processed/forecasts_pm.csv`: `pm_forecast` (program's scale),
-`pm_forecast_30`, `p_prev`, the matched previous row, `flag_cert`, `formula_change`.
-`cutoff`, `cutoff_30` and `error_30 = pm_forecast_30 − cutoff_30` are copied for
-evaluate.py only; the forecast never reads year t's cutoff. Also for evaluation:
-`p_actual` = p_t(C_t), the actual cutoff's position in this year's distribution, and
-`p_shift = p_actual − p_prev` (percentile stability, Methodology 7.1; MAE in percentile, 6.3).
-`p_actual_clamped = 1` when the actual cutoff lies outside this year's table (3 rows in 2026:
-HCMUE Toán X06, HCMUE Ngữ văn C00, HNUE Ngữ văn C00, cutoff above the top exam score,
-most likely because it includes priority points).
+**Output** `data/processed/forecasts_pm.csv`. Shared columns (same names in every
+`forecasts_*` file so step 6 can `pd.concat` them): `method` (= "PM"), `pred` (program's
+scale), `pred_30`, `actual_30`, `err_30 = pred_30 − actual_30`, and
+`p_err = p_t(pred) − p_t(actual)` (MAE in percentile, Methodology 6.3), both looked up in
+year t's distribution. Note the sign: a higher score has a smaller upper-tail p, so `p_err`
+usually has the opposite sign of `err_30`. PM-specific columns: `p_prev`, the matched previous
+row (`prev_combo`, `prev_cutoff`, `prev_scale`, `prev_dist_id`), `dist_id`, `clamped`,
+`flag_cert`, `formula_change`. Evaluation only (computed after the forecast): `cutoff`,
+`p_actual` = p_t(C_t), `p_shift = p_actual − p_prev` (percentile stability, Methodology 7.1;
+for PM, `p_err ≈ −p_shift`, equal up to the 2-dp rounding of `pred`), and
+`p_actual_clamped = 1` when the actual cutoff lies outside this year's table, so its percentile
+is only the table's edge (6 rows; 2 of them main rows: HCMUE Ngữ văn C00 2026 and HNUE Ngữ văn
+C00 2026, cutoff above the top exam score, most likely because it includes priority points).
 
 **For the next steps (5a baselines, 5b models, 6 evaluate, 7b RQ2):**
-- **Common test set:** rows of `forecasts_pm.csv` with `is_main == 1` and `status` starting with
-  `ok`. Baselines and ML must be scored on exactly these rows so all methods are compared on
-  the same set (excluded rows: composite 2026, HCMUS 2025 derived combos).
-- **Sign:** `error_30 = forecast − actual` (30-point scale). The Hybrid target in Methodology 5.4,
-  e = C − Ĉ_PM, is therefore `-error_30`, i.e. `cutoff_30 − pm_forecast_30`.
+- **Common test set:** rows with `is_main == 1` and `status` starting with `ok` (36 per year).
+  Test years (Methodology 5.5, 7.1, 7.3): **2023–2026** for PM vs baselines (RQ1, n = 144),
+  **2024–2026** when ML is compared (RQ3, n = 108). 2022 rows are Hybrid training data only.
+  Baselines and ML must be scored on exactly these rows; the robustness check then drops the
+  6 composite rows of 2026.
+- **Sign:** `err_30 = pred_30 − actual_30`. The Hybrid target in Methodology 5.4,
+  e = C − Ĉ_PM, is therefore `-err_30` (= `actual_30 − pred_30` of the PM rows).
 - **Features (Methodology 5.3):** C_{t−1}^(30) = `prev_cutoff × 30 / prev_scale`;
-  p_{t−1}(C_{t−1}) = `p_prev`; field = `field`; Hybrid also uses `pm_forecast_30`.
+  p_{t−1}(C_{t−1}) = `p_prev`; field = `field`; Hybrid also uses PM's `pred_30`.
   Drop `formula_change == 1` rows from training only (keep them in the test set, report separately).
 - **ΔMedian / ΔTop10:** not built yet. Read them from the percentile tables with
   `pm.p_to_score(table, 0.5)` (median) and `pm.p_to_score(table, 0.1)` (top-10% threshold),
   table = rows of `percentile_tables.parquet` for one (year, dist_id); this year's `dist_id` and
   last year's `prev_dist_id` are in `forecasts_pm.csv`. Rescale both years to 30 points first.
-- **Percentile metrics (6.3, 7.1):** use `p_actual` and `p_shift`, excluding `p_actual_clamped == 1`.
+- **p_err for other methods:** look the method's `pred` and the actual `cutoff` up in the row's
+  `dist_id` table with `pm.score_to_p` and take the difference (pred minus actual).
+- **Percentile metrics (6.3, 7.1):** exclude `p_actual_clamped == 1` (2 main rows, both 2026).
 - **Bootstrap clusters:** `program_id`. **RQ2 N per combo:** `N` in `percentile_tables.parquet`, joined on `dist_id`.
