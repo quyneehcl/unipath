@@ -53,9 +53,11 @@ FORECAST_YEARS = range(2022, 2027)
 # Composite-score rows of 2026 (HCMUS, SPKT) are forecast like any other row and stay in
 # the main results; step 6 drops them only in the robustness check (decision 17/11,
 # Methodology 6.6b), found with year == 2026 and these two universities.
-# Non-main per-combo rows (e.g. HCMUS 2025 A01/B08/D07, set by the school as an offset from
-# A00 via the Ministry's percentile table) are forecast too; they have is_main = 0 and a
-# combo_offset, so step 6 can leave them out of any analysis.
+# HCMUS 2025 non-main combos (A01, B08, D07): the school derives these cutoffs from A00 via
+# the Ministry's percentile table, so PM on them would be circular (decision 24/11). They are
+# kept in the output with status = "excluded_derived_combo" and no forecast.
+DERIVED_UNIV = "ĐH KHTN – ĐHQG-HCM (HCMUS)"
+DERIVED_YEAR = 2025
 
 METHOD = "PM"
 
@@ -68,7 +70,7 @@ OUT_COLUMNS = [
     "pred", "pred_30", "actual_30", "err_30", "p_err",
     # PM-specific
     "prev_year", "prev_combo", "prev_cutoff", "prev_scale", "p_prev", "clamped",
-    "flag_cert", "formula_change", "formula_change_any", "dist_id", "prev_dist_id",
+    "flag_cert", "formula_change", "formula_change_any", "combo_offset", "dist_id", "prev_dist_id",
     # evaluation only, never used to forecast
     "cutoff", "p_actual", "p_shift", "p_actual_clamped",
 ]
@@ -181,13 +183,16 @@ def run(cutoffs: pd.DataFrame, dist_map: pd.DataFrame, tables: dict) -> pd.DataF
         out = {c: getattr(r, c, pd.NA) for c in
                ("year", "program_id", "university", "program_name", "field", "is_main",
                 "scale", "flag_cert", "formula_change", "formula_change_any",
-                "cutoff")}
+                "combo_offset", "cutoff")}
         out["actual_30"] = r.cutoff_30
         out.update(method=METHOD, combo=combo, prev_year=t - 1, clamped=0)
 
         def done(status, **kw):
             out.update(status=status, **kw)
             rows.append(out)
+
+        if t == DERIVED_YEAR and r.university == DERIVED_UNIV and out["is_main"] == 0:
+            done("excluded_derived_combo"); continue
 
         prev_row, prev_combo = pick_prev(by_py.get((r.program_id, t - 1), pd.DataFrame()), combo)
         if prev_row is None:
