@@ -10,6 +10,7 @@ _Progress log, last updated 23 Nov 2026 (2a and 2b re-run after the group decisi
 | 1. Clean cutoffs | Done | `src/clean_cutoffs.py` | `data/processed/cutoffs_clean.csv` |
 | 2. Clean exam scores (task sheet 2b) | Done | `src/clean_scores.py` | `data/raw/scores_<year>.parquet` (local only), `reports/check_scores.csv` |
 | 3. Percentile tables | Not started | `src/build_percentiles.py` | — |
+| 4. Percentile mapping | Done | `src/pm.py` | `data/processed/forecasts_pm.csv` |
 
 ---
 
@@ -288,3 +289,58 @@ Planned for `src/build_percentiles.py` (follows Methodology steps 3–4):
   new rows automatically.
 - Verify regulations if needed for RQ2: foreign-language exemption thresholds per
   year and the 2025 bonus-point cap.
+
+---
+
+## Step 4: Percentile mapping (`src/pm.py`)
+
+```bash
+python src/pm.py      # needs step 3: dist_map.csv + percentile_tables.parquet
+```
+
+**Inputs from step 3:** `data/processed/percentile_tables.parquet` (`year, dist_id, score,
+n_ge, n_eq, p_upper, N`) and `data/processed/dist_map.csv` (`year, program_id, combo,
+dist_id, is_main`). pm.py looks each (year, program_id, combo) up in `dist_map` and never
+builds `dist_id` itself. The main row comes only from `dist_map.is_main` (decision 23/11);
+pm.py checks there is exactly one `is_main = 1` per (year, program_id).
+
+**Lookup rule.** Both directions interpolate linearly between score levels
+(`np.interp` on `p_upper`): at a score level candidates actually have, score → p is the
+mid-rank `P(X > s) + ½·P(X = s)`; between levels it is interpolated, so score → p → score
+returns the same score. Forecast rounded to 2 decimals. Values outside the table are
+clamped and flagged `clamped = 1`. `score_to_p(table, C)` and `p_to_score(table, p)` are
+module-level functions in pm.py for models.py / evaluate.py to import.
+
+**Which rows.** Every row of `cutoffs_clean.csv` for 2022–2026 (2022 is kept as Hybrid
+training data, Methodology 5.5). Last year's cutoff for combo c: the row whose `combo_main`
+is c, else a shared row listing c, else last year's main row (`status = ok_combo_switch`).
+
+**Status values:** `ok`, `ok_combo_switch`, `excluded_composite_2026` (HCMUS, SPKT 2026),
+`excluded_derived_combo` (HCMUS 2025 A01/B08/D07: derived by the school from A00 with the
+Ministry's percentile table), `no_prev_row`, `missing_in_dist_map`, `missing_dist`.
+
+**Output** `data/processed/forecasts_pm.csv`: `pm_forecast` (program's scale),
+`pm_forecast_30`, `p_prev`, the matched previous row, `flag_cert`, `formula_change`.
+`cutoff`, `cutoff_30` and `error_30 = pm_forecast_30 − cutoff_30` are copied for
+evaluate.py only; the forecast never reads year t's cutoff. Also for evaluation:
+`p_actual` = p_t(C_t), the actual cutoff's position in this year's distribution, and
+`p_shift = p_actual − p_prev` (percentile stability, Methodology 7.1; MAE in percentile, 6.3).
+`p_actual_clamped = 1` when the actual cutoff lies outside this year's table (3 rows in 2026:
+HCMUE Toán X06, HCMUE Ngữ văn C00, HNUE Ngữ văn C00, cutoff above the top exam score,
+most likely because it includes priority points).
+
+**For the next steps (5a baselines, 5b models, 6 evaluate, 7b RQ2):**
+- **Common test set:** rows of `forecasts_pm.csv` with `is_main == 1` and `status` starting with
+  `ok`. Baselines and ML must be scored on exactly these rows so all methods are compared on
+  the same set (excluded rows: composite 2026, HCMUS 2025 derived combos).
+- **Sign:** `error_30 = forecast − actual` (30-point scale). The Hybrid target in Methodology 5.4,
+  e = C − Ĉ_PM, is therefore `-error_30`, i.e. `cutoff_30 − pm_forecast_30`.
+- **Features (Methodology 5.3):** C_{t−1}^(30) = `prev_cutoff × 30 / prev_scale`;
+  p_{t−1}(C_{t−1}) = `p_prev`; field = `field`; Hybrid also uses `pm_forecast_30`.
+  Drop `formula_change == 1` rows from training only (keep them in the test set, report separately).
+- **ΔMedian / ΔTop10:** not built yet. Read them from the percentile tables with
+  `pm.p_to_score(table, 0.5)` (median) and `pm.p_to_score(table, 0.1)` (top-10% threshold),
+  table = rows of `percentile_tables.parquet` for one (year, dist_id); this year's `dist_id` and
+  last year's `prev_dist_id` are in `forecasts_pm.csv`. Rescale both years to 30 points first.
+- **Percentile metrics (6.3, 7.1):** use `p_actual` and `p_shift`, excluding `p_actual_clamped == 1`.
+- **Bootstrap clusters:** `program_id`. **RQ2 N per combo:** `N` in `percentile_tables.parquet`, joined on `dist_id`.
