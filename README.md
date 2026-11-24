@@ -315,11 +315,14 @@ module-level functions in pm.py for models.py / evaluate.py to import.
 Hybrid training data only (Methodology 5.5). Last year's cutoff for combo c: the row whose `combo_main`
 is c, else a shared row listing c, else last year's main row (`status = ok_combo_switch`).
 
-**Status values:** `ok`, `ok_combo_switch`, `no_prev_row`, `missing_in_dist_map`,
-`missing_dist`. The 6 composite-score rows of 2026 (HCMUS, SPKT) are forecast and kept in the
+**Status values:** `ok`, `ok_combo_switch`, `ok_derived_combo`, `no_prev_row`,
+`missing_in_dist_map`, `missing_dist`. The 6 composite-score rows of 2026 (HCMUS, SPKT) are forecast and kept in the
 main results (decision 17/11); step 6 drops them only in the robustness check (Methodology
-6.6b: `year == 2026` and those two universities). Non-main per-combo rows (e.g. HCMUS 2025
-A01/B08/D07, offsets set by the school from A00) are forecast too, with `is_main = 0`.
+6.6b: `year == 2026` and those two universities). Non-main per-combo rows are forecast too, with
+`is_main = 0`. HCMUS 2025 A01/B08/D07 (9 rows) get `ok_derived_combo`: the school derived them
+from A00 with the Ministry's percentile table, so PM on them is circular (decision 24/11).
+Drop them from any analysis of non-main rows; they hold the only clamped forecast and 3 of the
+6 `p_actual_clamped` rows.
 
 **Output** `data/processed/forecasts_pm.csv`. Shared columns (same names in every
 `forecasts_*` file so step 6 can `pd.concat` them): `method` (= "PM"), `pred` (program's
@@ -352,5 +355,18 @@ C00 2026, cutoff above the top exam score, most likely because it includes prior
   last year's `prev_dist_id` are in `forecasts_pm.csv`. Rescale both years to 30 points first.
 - **p_err for other methods:** look the method's `pred` and the actual `cutoff` up in the row's
   `dist_id` table with `pm.score_to_p` and take the difference (pred minus actual).
-- **Percentile metrics (6.3, 7.1):** exclude `p_actual_clamped == 1` (2 main rows, both 2026).
+- **Percentile metrics (6.3, 7.1):** drop the 2 main rows with `p_actual_clamped == 1` (both 2026:
+  cutoff above the top C00 score, so its percentile is only the table edge) from MAE_pct, for every
+  method: n = 142 (PM 0.0357; 0.0353 with them, as a footnote). MAE and within ±0.5 keep all 144.
+- **ct2006 sensitivity:** `forecasts_pm_keep_ct2006.csv` = same run on
+  `percentile_tables_keep_ct2006.parquet`. MAE (30-pt, main rows):
+
+  | | 2025 | 2026 |
+  |---|---|---|
+  | Drop ct2006 (main) | 0.984 | 0.891 |
+  | Keep ct2006 | 0.986 | 0.889 |
+  | Drop ct2006, without 6 composite rows | 0.984 | 1.021 |
+  | Keep ct2006, without 6 composite rows | 0.986 | 1.016 |
+
+  Compare like with like: 1.021/1.016 exclude the composite rows; the main table's 2026 is 0.891.
 - **Bootstrap clusters:** `program_id`. **RQ2 N per combo:** `N` in `percentile_tables.parquet`, joined on `dist_id`.

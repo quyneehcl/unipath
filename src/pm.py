@@ -53,9 +53,10 @@ FORECAST_YEARS = range(2022, 2027)
 # Composite-score rows of 2026 (HCMUS, SPKT) are forecast like any other row and stay in
 # the main results; step 6 drops them only in the robustness check (decision 17/11,
 # Methodology 6.6b), found with year == 2026 and these two universities.
-# Non-main per-combo rows (e.g. HCMUS 2025 A01/B08/D07, set by the school as an offset from
-# A00 via the Ministry's percentile table) are forecast too; they have is_main = 0 and a
-# combo_offset, so step 6 can leave them out of any analysis.
+# Program-years where the school derived the non-main combos from the main one with the
+# Ministry's percentile table (decision 24/11): PM on them is circular. They are still
+# forecast, but get status "ok_derived_combo" so any analysis of non-main rows can drop them.
+DERIVED_COMBOS = {("ĐH KHTN – ĐHQG-HCM (HCMUS)", 2025): "A00"}
 
 METHOD = "PM"
 
@@ -210,7 +211,12 @@ def run(cutoffs: pd.DataFrame, dist_map: pd.DataFrame, tables: dict) -> pd.DataF
         # Computed after the forecast and never fed back into it.
         p_act, act_clamped = d_curr.score_to_p(float(r.cutoff))
         p_pred, _ = d_curr.score_to_p(fc)  # = p_prev up to the 2-dp rounding of the forecast
-        done("ok" if prev_combo == combo else "ok_combo_switch",
+        main_combo = DERIVED_COMBOS.get((r.university, t))
+        if main_combo is not None and combo != main_combo:
+            status = "ok_derived_combo"
+        else:
+            status = "ok" if prev_combo == combo else "ok_combo_switch"
+        done(status,
              p_prev=round(p, 6), pred=fc, pred_30=fc30, clamped=int(clamped),
              err_30=round(fc30 - r.cutoff_30, 4), p_err=round(p_pred - p_act, 6),
              p_actual=round(p_act, 6), p_shift=round(p_act - p, 6),
