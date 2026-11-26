@@ -72,8 +72,8 @@ Vietnamese correctly.
 5. **Converts to a 30-point scale:** `cutoff_30 = cutoff × 30 / scale` (only the
    12 ULIS rows change). The original `cutoff` is kept.
 6. **Marks formula changes** year on year:
-   - `formula_change`: the main combo, its formula or the scale changed (4 program-years);
-   - `formula_change_any`: anything changed, including combos added/dropped (38 program-years).
+   - `formula_change`: the main combo, its formula or the scale changed (6 program-years);
+   - `formula_change_any`: anything changed, including combos added/dropped (44 program-years).
    
    Formulas are compared by their subject weights, so `T+V+A` and `V + T + A` count as equal.
    `combo_offset` is kept as written ("+0.98 so với A00"); the script only checks the format.
@@ -336,7 +336,59 @@ Leaving the ct2006 candidates out changes MAE by less than 0.01, so that choice 
 
 ---
 
-## Rules for the next steps (5a, 5b, 6, 7)
+## Step 5a: Baselines (`src/baselines.py`)
+
+```bash
+python src/baselines.py --check
+```
+
+The script writes `data/processed/forecasts_baseline.csv`: two forecasts for each of the
+207 cutoff rows from 2022–2026 (414 rows total). The first 10 columns use the shared
+forecast schema: `method, year, program_id, combo, is_main, pred, pred_30, actual_30,
+err_30, p_err`; cutoff, scale, distribution, history, and status fields follow.
+`combo` comes from each cutoff row, and `is_main` is looked up by
+`(year, program_id, combo)` in `dist_map.csv`.
+
+Both baselines use `pick_prev()` to find the previous cutoff for the same program and
+combo. When that combo is unavailable, the program's main cutoff is used and `status`
+records `fallback_main`. `AVG2` applies the same lookup to year t−2. Its forecast is
+the mean of the two historical cutoffs after each is converted to 30 points:
+
+```text
+LAST_YEAR pred_30 = C(t−1) × 30 / scale(t−1)
+AVG2      pred_30 = mean(C(t−1) × 30 / scale(t−1),
+                         C(t−2) × 30 / scale(t−2))
+pred      = pred_30 × scale(t) / 30
+```
+
+For 2022, `AVG2` has no t−2 history, so it equals `LAST_YEAR` and has
+`status = short_history`. Each year's own `scale` is used (including scale 40 for ULIS);
+`p_err` is the current-year percentile difference, `score_to_p(pred) −
+score_to_p(cutoff)`.
+
+**Main-row MAE on the 30-point scale** (36 rows per year):
+
+| Method | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---:|---:|---:|---:|---:|
+| LAST_YEAR | 1.128 | 0.725 | 0.724 | 0.994 | 1.056 |
+| AVG2 | 1.128 | 0.639 | 0.837 | 1.019 | 0.839 |
+| PM (reference) | 0.955 | 0.701 | 0.681 | 0.984 | 0.891 |
+
+For the 2023–2026 test years (144 main rows), LAST_YEAR's MAE by year is
+0.725, 0.724, 0.994, 1.056; AVG2's is 0.639, 0.837, 1.019, 0.839.
+The PM values are context, not a correctness criterion. `--check` verifies row counts,
+non-missing metrics, `is_main`, `actual_30`, and LAST_YEAR's prior-cutoff conversion
+against `forecasts_pm.csv`.
+
+`AVG2` reports 37 `short_history` rows for 2022. There are 9 fallback rows per method.
+The current cleaned cutoff file has 5 main `formula_change == 1` rows in test years
+(3 in 2025 and 2 in 2026); their MAE is 2.026 for LAST_YEAR and 1.284 for AVG2.
+This observed count differs from the task note's expected 4 rows, so all flagged rows
+are retained and reported.
+
+---
+
+## Rules for the next steps (5b, 6, 7)
 
 **1. Count main rows only.** Results use `is_main == 1` (36 rows per year).
 Non-main rows (`is_main = 0`, 27 rows) are cutoffs the school set from the main row
