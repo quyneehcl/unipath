@@ -1,13 +1,22 @@
-"""Baseline B1
+"""Step 5a: historical-cutoff baselines (Methodology 5.1).
 
-B1: pred = C_{t-1} * scale_t / scale_{t-1}   (years 2022-2026)
+B1: pred = C_{t-1} * scale_t / scale_{t-1}                         (years 2022-2026)
+B2: pred = mean of C_{t-1}, C_{t-2}, each converted to scale_t      (years 2023-2026)
+
+Both methods are written to one file, data/processed/forecasts_baseline.csv
+(column `method` = "B1" / "B2"), as agreed in the table of intermediate files.
+
+Sign conventions (decision 24/11), same as forecasts_pm.csv:
+- err_30 = pred_30 - actual_30 (30-point scale)
+- p_err  = p_t(pred) - p_t(C_t), both looked up in year t's percentile table
+  (dist_id of the row) with the interpolation rule of pm.Dist.score_to_p.
+- clamped = 1 when pred lies outside the score range of year t's table
+  (p_t(pred) clamped to the end of the table); p_actual_clamped likewise for C_t.
 
 PM reference:
 - pm.pick_prev(prev_rows, combo) returns (None, None) when empty, otherwise
   (the selected cutoff row, its reference combo).
-- forecasts_pm.csv has prev_cutoff, prev_scale, scale, cutoff, and dist_id.
-  It has no scale_t or cutoff_30 columns; scale is the current year's scale,
-  and actual_30 is the cutoff expressed on the 30-point scale.
+- forecasts_pm.csv has prev_cutoff, prev_scale, scale, cutoff, dist_id, p_actual.
 """
 from __future__ import annotations
 import argparse
@@ -15,26 +24,28 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 if __package__:
-    from src.pm import pick_prev
+    from src.pm import pick_prev, load_tables
 else:
-    from pm import pick_prev
+    from pm import pick_prev, load_tables
 
 ROOT = Path(__file__).resolve().parents[1]
 PROCESSED = ROOT / "data" / "processed"
 DEFAULT_CUTOFFS = PROCESSED / "cutoffs_clean.csv"
 DEFAULT_DIST_MAP = PROCESSED / "dist_map.csv"
 DEFAULT_PM = PROCESSED / "forecasts_pm.csv"
+DEFAULT_TABLES = PROCESSED / "percentile_tables.parquet"
 DEFAULT_OUT = PROCESSED / "forecasts_baseline.csv"
 DEFAULT_MISSING = PROCESSED / "baseline_missing_prev.csv"
 
-B1_YEARS = range(2022, 2027)
-METHOD = "B1"
-
-ROWS_PER_YEAR = {2022: 37, 2023: 37, 2024: 36, 2025: 57, 2026: 40}
+METHOD_YEARS = {"B1": range(2022, 2027), "B2": range(2023, 2027)}
+ROWS_PER_YEAR = {
+    "B1": {2022: 37, 2023: 37, 2024: 36, 2025: 57, 2026: 40},
+    "B2": {2023: 37, 2024: 36, 2025: 57, 2026: 40},
+}
 MAIN_PER_YEAR = 36
-EXPECTED_MAIN = 180
+EXPECTED_MAIN = {"B1": 180, "B2": 144}
 
-# Column order copied from data/processed/forecasts_pm.csv (starts with `method`).
+# Column order of data/processed/forecasts_pm.csv (starts with `method`).
 COLS = [
     "method", "year", "program_id", "university", "program_name", "field", "combo",
     "is_main", "scale", "status", "pred", "pred_30", "actual_30", "err_30",
@@ -44,12 +55,14 @@ COLS = [
 ]
 OUT_COLUMNS = [
     "method", "year", "program_id", "combo", "is_main",
-    "pred", "pred_30", "actual_30", "err_30",
+    "pred", "pred_30", "actual_30", "err_30", "p_err", "clamped",
     "university", "program_name", "field", "scale", "cutoff", "dist_id",
     "prev_combo", "prev_cutoff", "prev_scale",
+    "prev2_combo", "prev2_cutoff", "prev2_scale",
+    "p_pred", "p_actual", "p_actual_clamped",
     "formula_change", "flag_cert", "combo_offset", "status",
 ]
-METRICS = ["pred", "pred_30", "actual_30", "err_30"]
+METRICS = ["pred", "pred_30", "actual_30", "err_30", "p_err"]
 
 
 def check_inputs(cutoffs_path=DEFAULT_CUTOFFS, dist_map_path=DEFAULT_DIST_MAP,
@@ -184,7 +197,7 @@ def validate_previous(cut, dist_map, pm, missing_path=DEFAULT_MISSING):
         print(f"No t-{k} cutoff: {len(sub)} forecast rows, "
               f"by year: {sub.groupby('year').size().to_dict()}")
     if (miss_df["k"] == 1).any():
-        print("WARNING: some rows have no t-1 cutoff, B1 will be NaN there.")
+        print("WARNING: some rows have no t-1 cutoff; B1/B2 will be NaN there.")
     miss_df.to_csv(missing_path, index=False, encoding="utf-8-sig")
     print(f"Missing-history list saved to {missing_path}")
     print(f"k=1 get_prev matches forecasts_pm.csv ({len(pm)} rows).")
@@ -198,6 +211,11 @@ def load(cutoffs_path=DEFAULT_CUTOFFS, dist_map_path=DEFAULT_DIST_MAP):
     return cutoffs, dist_map
 
 
+def check_tables(tables_path=DEFAULT_TABLES):
+    if not Path(tables_path).is_file():
+        raise FileNotFoundError(f"Missing required input file: {tables_path}")
+
+
 def predict_b1(prev, scale):
     """B1: C_{t-1} * scale_t / scale_{t-1}, rounded to 2 decimals."""
     if prev is None:
@@ -205,7 +223,20 @@ def predict_b1(prev, scale):
     return round(prev[0] * scale / prev[1], 2)
 
 
-def run(cutoffs: pd.DataFrame, dist_map: pd.DataFrame, idx=None) -> pd.DataFrame:
+def predict_b2(prev1, prev2, scale):
+    """B2: average t-1 and t-2 cutoffs after converting both to year-t scale."""
+    if prev1 is None or prev2 is None:
+        return np.nan
+    cutoff1, scale1 = prev1
+    cutoff2, scale2 = prev2
+    if not all(np.isfinite(v) and v != 0
+               for v in (cutoff1, scale1, cutoff2, scale2, scale)):
+        return np.nan
+    return round((cutoff1 * scale / scale1 + cutoff2 * scale / scale2) / 2, 2)
+
+
+def run(cutoffs: pd.DataFrame, dist_map: pd.DataFrame, tables: dict,
+        idx=None) -> pd.DataFrame:
     cut = cutoffs.reset_index(drop=True).copy()
     cut["combo_main"] = cut["combo_main"].astype(str).str.strip()
     dist_map = dist_map.copy()
@@ -215,85 +246,124 @@ def run(cutoffs: pd.DataFrame, dist_map: pd.DataFrame, idx=None) -> pd.DataFrame
     if idx is None:
         idx = build_index(cut, dist_map)
 
+    all_years = sorted(set().union(*METHOD_YEARS.values()))
     rows = []
-    for r in cut[cut["year"].isin(B1_YEARS)].itertuples(index=False):
+    for r in cut[cut["year"].isin(all_years)].itertuples(index=False):
         year = int(r.year)
         combo = r.combo_main
         scale = float(r.scale)
+        cutoff = float(r.cutoff)
         is_main = int(key["is_main"].get((year, r.program_id, combo), 0))
-        prev, prev_combo = _get_prev_record(
-            year, r.program_id, combo, is_main, 1, idx)
+        dist_id = ids.get((year, r.program_id, combo))
+        dist = tables.get((year, dist_id)) if dist_id is not None else None
+        if dist is None:
+            raise KeyError(f"No percentile table for {(year, r.program_id, combo, dist_id)}")
+        p_act, act_clamped = dist.score_to_p(cutoff)
+        actual_30 = round(cutoff * 30 / scale, 4)
 
-        pred = predict_b1(prev, scale)
-        ok = pd.notna(pred)
-        actual_30 = round(float(r.cutoff) * 30 / scale, 4)
-        # pred*30/scale
-        pred_30 = round(pred * 30 / scale, 4) if ok else np.nan
-        # forecast - actual
-        err_30 = round(pred_30 - actual_30, 4) if ok else np.nan
-        status = ("no_prev_row" if prev is None else
-                  "fallback_main_prev" if prev_combo != combo else "ok")
+        prev1, combo1 = _get_prev_record(year, r.program_id, combo, is_main, 1, idx)
+        prev2, combo2 = _get_prev_record(year, r.program_id, combo, is_main, 2, idx)
 
-        rows.append({
-            "method": METHOD, "year": year, "program_id": r.program_id,
-            "combo": combo, "is_main": is_main,
-            "pred": pred, "pred_30": pred_30, "actual_30": actual_30,
-            "err_30": err_30,
-            "university": r.university, "program_name": r.program_name,
-            "field": r.field, "scale": scale, "cutoff": float(r.cutoff),
-            "dist_id": ids.get((year, r.program_id, combo)),
-            "prev_combo": prev_combo,
-            "prev_cutoff": prev[0] if prev else np.nan,
-            "prev_scale": prev[1] if prev else np.nan,
-            "formula_change": int(r.formula_change),
-            "flag_cert": int(r.flag_cert),
-            "combo_offset": r.combo_offset,
-            "status": status,
-        })
+        for method, years in METHOD_YEARS.items():
+            if year not in years:
+                continue
+            if method == "B1":
+                pred = predict_b1(prev1, scale)
+                used = [(prev1, combo1)]
+            else:
+                pred = predict_b2(prev1, prev2, scale)
+                used = [(prev1, combo1), (prev2, combo2)]
+            ok = pd.notna(pred)
+            if any(p is None for p, _ in used):
+                status = "no_prev_row"
+            elif any(c != combo for _, c in used):
+                status = "fallback_main_prev"
+            else:
+                status = "ok"
+
+            pred_30 = round(pred * 30 / scale, 4) if ok else np.nan
+            err_30 = round(pred_30 - actual_30, 4) if ok else np.nan
+            if ok:
+                p_pred, clamped = dist.score_to_p(float(pred))
+                p_err = round(p_pred - p_act, 6)
+            else:
+                p_pred, clamped, p_err = np.nan, False, np.nan
+
+            rows.append({
+                "method": method, "year": year, "program_id": r.program_id,
+                "combo": combo, "is_main": is_main,
+                "pred": pred, "pred_30": pred_30, "actual_30": actual_30,
+                "err_30": err_30, "p_err": p_err, "clamped": int(clamped),
+                "university": r.university, "program_name": r.program_name,
+                "field": r.field, "scale": scale, "cutoff": cutoff,
+                "dist_id": dist_id,
+                "prev_combo": combo1,
+                "prev_cutoff": prev1[0] if prev1 is not None else np.nan,
+                "prev_scale": prev1[1] if prev1 is not None else np.nan,
+                "prev2_combo": combo2 if method == "B2" else np.nan,
+                "prev2_cutoff": prev2[0] if method == "B2" and prev2 is not None else np.nan,
+                "prev2_scale": prev2[1] if method == "B2" and prev2 is not None else np.nan,
+                "p_pred": round(p_pred, 6) if ok else np.nan,
+                "p_actual": round(p_act, 6),
+                "p_actual_clamped": int(act_clamped),
+                "formula_change": int(r.formula_change),
+                "flag_cert": int(r.flag_cert),
+                "combo_offset": r.combo_offset,
+                "status": status,
+            })
 
     return (pd.DataFrame(rows, columns=OUT_COLUMNS)
-            .sort_values(["program_id", "year", "combo"], kind="stable")
+            .sort_values(["method", "program_id", "year", "combo"], kind="stable")
             .reset_index(drop=True))
 
 
 def check(fc: pd.DataFrame, pm: pd.DataFrame) -> None:
-    """Validate B1 coverage and consistency with PM."""
+    """Validate coverage of B1/B2 and consistency with PM."""
     if list(pm.columns) != COLS:
         raise AssertionError(
             f"Unexpected forecasts_pm.csv columns/order: {list(pm.columns)}")
-    if set(fc["method"]) != {METHOD}:
+    if set(fc["method"]) != set(METHOD_YEARS):
         raise AssertionError(f"Unexpected methods: {set(fc['method'])}")
-
-    counts = fc.groupby("year").size().to_dict()
-    if counts != ROWS_PER_YEAR:
-        raise AssertionError(f"Row counts {counts}, expected {ROWS_PER_YEAR}")
-    main = fc[fc["is_main"] == 1]
-    if not (main.groupby("year").size() == MAIN_PER_YEAR).all() or len(main) != EXPECTED_MAIN:
-        raise AssertionError(f"Main rows {len(main)}, expected {EXPECTED_MAIN} "
-                             f"({MAIN_PER_YEAR} per year)")
     if fc[METRICS].isna().any().any():
         missing = fc[METRICS].isna().sum()
-        raise AssertionError(
-            f"Missing forecast metrics:\n{missing[missing > 0]}")
+        raise AssertionError(f"Missing forecast metrics:\n{missing[missing > 0]}")
 
     keys = ["year", "program_id", "combo"]
-    pm_rows = pm[keys + ["is_main", "actual_30", "prev_cutoff", "prev_scale"]
+    pm_rows = pm[keys + ["is_main", "actual_30", "prev_cutoff", "prev_scale",
+                         "dist_id", "p_actual", "p_actual_clamped"]
                  ].drop_duplicates(keys)
-    merged = fc.merge(pm_rows, on=keys, suffixes=(
-        "", "_pm"), validate="one_to_one")
-    if len(merged) != len(fc):
-        raise AssertionError("Baseline rows do not all match PM rows")
-    if not (merged["is_main"] == merged["is_main_pm"]).all():
-        raise AssertionError("is_main differs from forecasts_pm.csv")
-    if not (merged["actual_30"].sub(merged["actual_30_pm"]).abs() < 0.0001).all():
-        raise AssertionError("actual_30 differs from forecasts_pm.csv")
 
-    # pred is rounded to 2 decimals, so allow 0.005.
-    expected_pred = merged["prev_cutoff_pm"] * \
-        merged["scale"] / merged["prev_scale_pm"]
-    if (merged["pred"].sub(expected_pred).abs() > 0.005 + 1e-9).any():
-        raise AssertionError(
-            "B1 pred differs from PM prev_cutoff * scale / prev_scale")
+    for method in METHOD_YEARS:
+        sub = fc[fc["method"] == method]
+        counts = sub.groupby("year").size().to_dict()
+        if counts != ROWS_PER_YEAR[method]:
+            raise AssertionError(
+                f"{method} row counts {counts}, expected {ROWS_PER_YEAR[method]}")
+        main = sub[sub["is_main"] == 1]
+        if (not (main.groupby("year").size() == MAIN_PER_YEAR).all()
+                or len(main) != EXPECTED_MAIN[method]):
+            raise AssertionError(f"{method} main rows {len(main)}, expected "
+                                 f"{EXPECTED_MAIN[method]} ({MAIN_PER_YEAR} per year)")
+
+        m = sub.merge(pm_rows, on=keys, suffixes=("", "_pm"), validate="one_to_one")
+        if len(m) != len(sub):
+            raise AssertionError(f"{method} rows do not all match PM rows")
+        for col in ("is_main", "dist_id", "p_actual_clamped"):
+            if not (m[col] == m[f"{col}_pm"]).all():
+                raise AssertionError(f"{method}: {col} differs from forecasts_pm.csv")
+        for col, tol in (("actual_30", 1e-4), ("p_actual", 1e-6)):
+            if not (m[col].sub(m[f"{col}_pm"]).abs() <= tol).all():
+                raise AssertionError(f"{method}: {col} differs from forecasts_pm.csv")
+        if not (np.isclose(m["prev_cutoff"], m["prev_cutoff_pm"])
+                & np.isclose(m["prev_scale"], m["prev_scale_pm"])).all():
+            raise AssertionError(f"{method}: t-1 cutoff differs from forecasts_pm.csv")
+
+        # pred is rounded to 2 decimals, so allow 0.005.
+        b1 = m["prev_cutoff_pm"] * m["scale"] / m["prev_scale_pm"]
+        expected = b1 if method == "B1" else (
+            b1 + m["prev2_cutoff"] * m["scale"] / m["prev2_scale"]) / 2
+        if (m["pred"].sub(expected).abs() > 0.005 + 1e-9).any():
+            raise AssertionError(f"{method} pred differs from its formula")
 
     if (fc["pred"].sub(fc["pred"].round(2)).abs() > 1e-9).any():
         raise AssertionError("pred is not rounded to 2 decimals")
@@ -304,43 +374,63 @@ def check(fc: pd.DataFrame, pm: pd.DataFrame) -> None:
     over = fc["pred_30"] > fc["actual_30"] + 1e-9
     if (fc.loc[over, "err_30"] <= 0).any():
         raise AssertionError("Sign error: pred_30 > actual_30 but err_30 <= 0")
-    print("All B1 checks passed.")
+    if (fc["p_err"].sub(fc["p_pred"] - fc["p_actual"]).abs() > 2e-6).any():
+        raise AssertionError("p_err != p_pred - p_actual (sign?)")
+    # Upper-tail percentile: a higher score has a smaller p, so p_err <= 0 when
+    # pred > cutoff (equality only when both are clamped at the same end).
+    up = fc["pred"] > fc["cutoff"] + 1e-9
+    if (fc.loc[up, "p_err"] > 1e-9).any():
+        raise AssertionError("Sign error: pred > cutoff but p_err > 0")
+    print("All B1/B2 checks passed.")
 
 
 def report(fc: pd.DataFrame) -> None:
-    main = fc[fc["is_main"] == 1]
-    err = main["err_30"]
-    print(f"B1 err_30 (main rows, dự báo - thực tế): n={len(err)}, "
-          f"mean={err.mean():.3f}, std={err.std():.3f}")
-    big = main[err.abs() > 10]
-    if len(big):
-        print(
-            f"WARNING: {len(big)} main rows with |err_30| > 10, check scale conversion.")
-    print("MAE (30-pt, main rows) by year:")
-    print(main.groupby("year")["err_30"].apply(
-        lambda v: round(v.abs().mean(), 3)).to_string())
-    print("Status counts:")
-    print(fc.groupby("status").size().to_string())
+    for method, sub in fc.groupby("method"):
+        main = sub[sub["is_main"] == 1]
+        err = main["err_30"]
+        print(f"\n{method} err_30 (main rows, dự báo - thực tế): n={len(err)}, "
+              f"mean={err.mean():.3f}, std={err.std():.3f}")
+        big = main[err.abs() > 10]
+        if len(big):
+            print(f"WARNING: {len(big)} main rows with |err_30| > 10, "
+                  "check scale conversion.")
+        by_year = main.groupby("year").agg(
+            MAE=("err_30", lambda v: round(v.abs().mean(), 3)),
+            MAE_p=("p_err", lambda v: round(v.abs().mean(), 4)),
+            clamped=("clamped", "sum"))
+        print(f"{method} by year (main rows):")
+        print(by_year.to_string())
+        cl = sub[sub["clamped"] == 1]
+        if len(cl):
+            print(f"{method} clamped forecasts: " + ", ".join(
+                f"{r.year} {r.program_id} {r.combo} (is_main={r.is_main})"
+                for r in cl.itertuples()))
+        print(f"{method} status counts: {sub.groupby('status').size().to_dict()}")
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Generate B1 baseline")
+    parser = argparse.ArgumentParser(description="Generate B1 and B2 baselines")
     parser.add_argument("--cutoffs", type=Path, default=DEFAULT_CUTOFFS)
     parser.add_argument("--dist-map", type=Path, default=DEFAULT_DIST_MAP)
     parser.add_argument("--pm", type=Path, default=DEFAULT_PM)
+    parser.add_argument("--tables", type=Path, default=DEFAULT_TABLES)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--missing", type=Path, default=DEFAULT_MISSING)
     parser.add_argument("--check", action="store_true",
                         help="validate output against forecasts_pm.csv")
     args = parser.parse_args(argv)
 
     check_inputs(args.cutoffs, args.dist_map, args.pm)
+    check_tables(args.tables)
     cutoffs, dist_map = load(args.cutoffs, args.dist_map)
     pm = pd.read_csv(args.pm, encoding="utf-8-sig")
-    idx = validate_previous(cutoffs, dist_map, pm)
-    forecasts = run(cutoffs, dist_map, idx=idx)
+    tables = load_tables(args.tables)
+    idx = validate_previous(cutoffs, dist_map, pm, missing_path=args.missing)
+    forecasts = run(cutoffs, dist_map, tables, idx=idx)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     forecasts.to_csv(args.out, index=False, encoding="utf-8-sig")
-    print(f"Wrote {args.out} ({len(forecasts)} rows)")
+    print(f"Wrote {args.out} ({len(forecasts)} rows: "
+          f"{forecasts.groupby('method').size().to_dict()})")
     report(forecasts)
     if args.check:
         check(forecasts, pm)

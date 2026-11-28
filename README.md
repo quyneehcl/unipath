@@ -11,7 +11,7 @@ _Progress log, last updated 27 Nov 2026 (steps 1–5a done)._
 | 2. Clean exam scores (task sheet 2b) | Done | `src/clean_scores.py` | `data/raw/scores_<year>.parquet` (local only), `reports/check_scores.csv` |
 | 3. Percentile tables | Done | `src/build_percentiles.py` | `data/processed/percentile_tables.parquet`, `dist_map.csv`, `reports/check_percentiles.csv` |
 | 4. Percentile mapping | Done | `src/pm.py` | `data/processed/forecasts_pm.csv` |
-| 5a. Baseline methods | Done | `src/baselines.py`, `src/baselines_b2.py` | `data/processed/forecasts_baseline.csv`, `forecasts_baseline_b2.csv` |
+| 5a. Baseline methods | Done | `src/baselines.py` | `data/processed/forecasts_baseline.csv` (B1 + B2) |
 
 ---
 
@@ -23,8 +23,7 @@ python src/clean_cutoffs.py            # ~1 s
 python src/clean_scores.py             # ~2–3 min, needs the raw score files (see below)
 python src/build_percentiles.py        # ~2–3 min, step 3
 python src/pm.py                       # ~5 s, step 4
-python -m src.baselines
-python -m src.baselines_b2
+python src/baselines.py --check        # ~5 s, step 5a (B1 + B2)
 ```
 
 Raw score files are not in git. Download them from the `sdgedfegw/du-lieu-diem-thi`
@@ -352,9 +351,14 @@ B1 produces forecasts for 2022–2026.
 B2 produces forecasts for 2023–2026 because it requires two
 previous years of historical data.
 
-Outputs:
-- `data/processed/forecasts_baseline.csv` (B1)
-- `data/processed/forecasts_baseline_b2.csv` (B2)
+Both methods are written to one file, `data/processed/forecasts_baseline.csv`
+(column `method` = `B1` / `B2`; B1 207 rows, B2 170 rows). Columns follow the shared
+convention: `err_30` = forecast − actual (30-point scale) and `p_err` = p_t(forecast) − p_t(actual),
+both looked up in year t's percentile table with the same interpolation as PM.
+`clamped = 1` marks forecasts outside the score range of that table
+(B1: HCMUE Ngữ văn 2026 C00, HCMUS 2025 B08; B2: the same two plus HNUE Ngữ văn 2026 C00).
+`p_actual` and `p_actual_clamped` are copied from the same lookup and match `forecasts_pm.csv`.
+Rows with no t−1 / t−2 cutoff are listed in `data/processed/baseline_missing_prev.csv`.
 
 ```bash
 python src/baselines.py --check
