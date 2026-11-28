@@ -3,7 +3,7 @@
 Forecasting Vietnamese university admission cutoffs (điểm chuẩn) from national
 THPT exam scores using **percentile mapping**. DATA2010, Group 6, VinUni.
 
-_Progress log, last updated 24 Nov 2026 (steps 3 and 4 done)._
+_Progress log, last updated 27 Nov 2026 (steps 1–5a done)._
 
 | Step | Status | Script | Output |
 |---|---|---|---|
@@ -11,6 +11,7 @@ _Progress log, last updated 24 Nov 2026 (steps 3 and 4 done)._
 | 2. Clean exam scores (task sheet 2b) | Done | `src/clean_scores.py` | `data/raw/scores_<year>.parquet` (local only), `reports/check_scores.csv` |
 | 3. Percentile tables | Done | `src/build_percentiles.py` | `data/processed/percentile_tables.parquet`, `dist_map.csv`, `reports/check_percentiles.csv` |
 | 4. Percentile mapping | Done | `src/pm.py` | `data/processed/forecasts_pm.csv` |
+| 5a. Baseline methods | Done | `src/baselines.py`, `src/baselines_b2.py` | `data/processed/forecasts_baseline.csv`, `forecasts_baseline_b2.csv` |
 
 ---
 
@@ -22,6 +23,8 @@ python src/clean_cutoffs.py            # ~1 s
 python src/clean_scores.py             # ~2–3 min, needs the raw score files (see below)
 python src/build_percentiles.py        # ~2–3 min, step 3
 python src/pm.py                       # ~5 s, step 4
+python -m src.baselines
+python -m src.baselines_b2
 ```
 
 Raw score files are not in git. Download them from the `sdgedfegw/du-lieu-diem-thi`
@@ -72,8 +75,8 @@ Vietnamese correctly.
 5. **Converts to a 30-point scale:** `cutoff_30 = cutoff × 30 / scale` (only the
    12 ULIS rows change). The original `cutoff` is kept.
 6. **Marks formula changes** year on year:
-   - `formula_change`: the main combo, its formula or the scale changed (4 program-years);
-   - `formula_change_any`: anything changed, including combos added/dropped (38 program-years).
+   - `formula_change`: the main combo, its formula or the scale changed (6 program-years);
+   - `formula_change_any`: anything changed, including combos added/dropped (44 program-years).
    
    Formulas are compared by their subject weights, so `T+V+A` and `V + T + A` count as equal.
    `combo_offset` is kept as written ("+0.98 so với A00"); the script only checks the format.
@@ -336,7 +339,30 @@ Leaving the ct2006 candidates out changes MAE by less than 0.01, so that choice 
 
 ---
 
-## Rules for the next steps (5a, 5b, 6, 7)
+## Step 5a: Baselines (`src/baselines.py`)
+
+Two historical-cutoff baselines are implemented:
+
+- **B1:** Uses the previous year's cutoff, adjusted to the current
+  year's score scale.
+- **B2:** Uses the average of the previous two years' cutoffs,
+  with both cutoffs adjusted to the current year's score scale.
+
+B1 produces forecasts for 2022–2026.
+B2 produces forecasts for 2023–2026 because it requires two
+previous years of historical data.
+
+Outputs:
+- `data/processed/forecasts_baseline.csv` (B1)
+- `data/processed/forecasts_baseline_b2.csv` (B2)
+
+```bash
+python src/baselines.py --check
+```
+
+---
+
+## Rules for the next steps (5b, 6, 7)
 
 **1. Count main rows only.** Results use `is_main == 1` (36 rows per year).
 Non-main rows (`is_main = 0`, 27 rows) are cutoffs the school set from the main row

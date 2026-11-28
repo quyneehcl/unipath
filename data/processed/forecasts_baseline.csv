@@ -1,0 +1,208 @@
+﻿method,year,program_id,combo,is_main,pred,pred_30,actual_30,err_30,university,program_name,field,scale,cutoff,dist_id,prev_combo,prev_cutoff,prev_scale,formula_change,flag_cert,combo_offset,status
+B1,2022,BKHN_EE1,A00,1,26.5,26.5,23.05,3.45,ĐH Bách khoa Hà Nội,Kỹ thuật điện,Kỹ thuật,30.0,23.05,A00|(2*T+L+H)*3/4,A00,26.5,30.0,0,1,,ok
+B1,2023,BKHN_EE1,A00,1,23.05,23.05,25.55,-2.5,ĐH Bách khoa Hà Nội,Kỹ thuật điện,Kỹ thuật,30.0,25.55,A00|(2*T+L+H)*3/4,A00,23.05,30.0,0,1,,ok
+B1,2024,BKHN_EE1,A00,1,25.55,25.55,26.81,-1.26,ĐH Bách khoa Hà Nội,Kỹ thuật điện,Kỹ thuật,30.0,26.81,A00|(2*T+L+H)*3/4,A00,25.55,30.0,0,1,,ok
+B1,2025,BKHN_EE1,A00,1,26.81,26.81,27.55,-0.74,ĐH Bách khoa Hà Nội,Kỹ thuật điện,Kỹ thuật,30.0,27.55,A00|(2*T+L+H)*3/4,A00,26.81,30.0,0,1,,ok
+B1,2026,BKHN_EE1,A00,1,27.55,27.55,28.24,-0.69,ĐH Bách khoa Hà Nội,Kỹ thuật điện,Kỹ thuật,30.0,28.24,A00|(2*T+L+H)*3/4,A00,27.55,30.0,0,1,,ok
+B1,2022,BKHN_ET1,A00,1,26.8,26.8,24.5,2.3,ĐH Bách khoa Hà Nội,Điện tử – Viễn thông,Kỹ thuật,30.0,24.5,A00|(2*T+L+H)*3/4,A00,26.8,30.0,0,1,,ok
+B1,2023,BKHN_ET1,A00,1,24.5,24.5,26.46,-1.96,ĐH Bách khoa Hà Nội,Điện tử – Viễn thông,Kỹ thuật,30.0,26.46,A00|(2*T+L+H)*3/4,A00,24.5,30.0,0,1,,ok
+B1,2024,BKHN_ET1,A00,1,26.46,26.46,27.41,-0.95,ĐH Bách khoa Hà Nội,Điện tử – Viễn thông,Kỹ thuật,30.0,27.41,A00|(2*T+L+H)*3/4,A00,26.46,30.0,0,1,,ok
+B1,2025,BKHN_ET1,A00,1,27.41,27.41,28.07,-0.66,ĐH Bách khoa Hà Nội,Điện tử – Viễn thông,Kỹ thuật,30.0,28.07,A00|(2*T+L+H)*3/4,A00,27.41,30.0,0,1,,ok
+B1,2026,BKHN_ET1,A00,1,28.07,28.07,28.57,-0.5,ĐH Bách khoa Hà Nội,Điện tử – Viễn thông,Kỹ thuật,30.0,28.57,A00|(2*T+L+H)*3/4,A00,28.07,30.0,0,1,,ok
+B1,2022,BKHN_ME2,A00,1,25.78,25.78,23.5,2.28,ĐH Bách khoa Hà Nội,Kỹ thuật cơ khí,Kỹ thuật,30.0,23.5,A00|(2*T+L+H)*3/4,A00,25.78,30.0,0,1,,ok
+B1,2023,BKHN_ME2,A00,1,23.5,23.5,24.96,-1.46,ĐH Bách khoa Hà Nội,Kỹ thuật cơ khí,Kỹ thuật,30.0,24.96,A00|(2*T+L+H)*3/4,A00,23.5,30.0,0,1,,ok
+B1,2024,BKHN_ME2,A00,1,24.96,24.96,25.8,-0.84,ĐH Bách khoa Hà Nội,Kỹ thuật cơ khí,Kỹ thuật,30.0,25.8,A00|(2*T+L+H)*3/4,A00,24.96,30.0,0,1,,ok
+B1,2025,BKHN_ME2,A00,1,25.8,25.8,26.62,-0.82,ĐH Bách khoa Hà Nội,Kỹ thuật cơ khí,Kỹ thuật,30.0,26.62,A00|(2*T+L+H)*3/4,A00,25.8,30.0,0,1,,ok
+B1,2026,BKHN_ME2,A00,1,26.62,26.62,27.57,-0.95,ĐH Bách khoa Hà Nội,Kỹ thuật cơ khí,Kỹ thuật,30.0,27.57,A00|(2*T+L+H)*3/4,A00,26.62,30.0,0,1,,ok
+B1,2022,HCMUE_7140209,A00,1,26.7,26.7,27.0,-0.3,ĐH Sư phạm TP.HCM,Sư phạm Toán,Sư phạm,30.0,27.0,A00|T+L+H,A00,26.7,30.0,0,0,,ok
+B1,2023,HCMUE_7140209,A00,1,27.0,27.0,26.5,0.5,ĐH Sư phạm TP.HCM,Sư phạm Toán,Sư phạm,30.0,26.5,A00|T+L+H,A00,27.0,30.0,0,0,,ok
+B1,2024,HCMUE_7140209,A00,1,26.5,26.5,27.6,-1.1,ĐH Sư phạm TP.HCM,Sư phạm Toán,Sư phạm,30.0,27.6,A00|T+L+H,A00,26.5,30.0,0,0,,ok
+B1,2025,HCMUE_7140209,A00,1,27.6,27.6,28.25,-0.65,ĐH Sư phạm TP.HCM,Sư phạm Toán,Sư phạm,30.0,28.25,A00|T+L+H,A00,27.6,30.0,0,0,,ok
+B1,2026,HCMUE_7140209,A00,1,28.25,28.25,29.49,-1.24,ĐH Sư phạm TP.HCM,Sư phạm Toán,Sư phạm,30.0,29.49,A00|T+L+H,A00,28.25,30.0,0,0,,ok
+B1,2026,HCMUE_7140209,A01,0,28.25,28.25,28.99,-0.74,ĐH Sư phạm TP.HCM,Sư phạm Toán,Sư phạm,30.0,28.99,A01|T+L+A,A00,28.25,30.0,0,0,-0.50 so với A00,fallback_main_prev
+B1,2026,HCMUE_7140209,X06,0,28.25,28.25,29.74,-1.49,ĐH Sư phạm TP.HCM,Sư phạm Toán,Sư phạm,30.0,29.74,X06|T+L+Ti,A00,28.25,30.0,0,0,+0.25 so với A00,fallback_main_prev
+B1,2022,HCMUE_7140217,C00,1,27.0,27.0,28.25,-1.25,ĐH Sư phạm TP.HCM,Sư phạm Ngữ văn,Sư phạm,30.0,28.25,C00|V+Su+D,C00,27.0,30.0,0,0,,ok
+B1,2023,HCMUE_7140217,C00,1,28.25,28.25,27.0,1.25,ĐH Sư phạm TP.HCM,Sư phạm Ngữ văn,Sư phạm,30.0,27.0,C00|V+Su+D,C00,28.25,30.0,0,0,,ok
+B1,2024,HCMUE_7140217,C00,1,27.0,27.0,28.6,-1.6,ĐH Sư phạm TP.HCM,Sư phạm Ngữ văn,Sư phạm,30.0,28.6,C00|V+Su+D,C00,27.0,30.0,0,0,,ok
+B1,2025,HCMUE_7140217,C00,1,28.6,28.6,29.07,-0.47,ĐH Sư phạm TP.HCM,Sư phạm Ngữ văn,Sư phạm,30.0,29.07,C00|V+Su+D,C00,28.6,30.0,0,0,,ok
+B1,2026,HCMUE_7140217,C00,1,29.07,29.07,29.8,-0.73,ĐH Sư phạm TP.HCM,Sư phạm Ngữ văn,Sư phạm,30.0,29.8,C00|V+Su+D,C00,29.07,30.0,0,0,,ok
+B1,2022,HCMUE_7140231,D01,1,27.15,27.15,26.5,0.65,ĐH Sư phạm TP.HCM,Sư phạm Tiếng Anh,Sư phạm,30.0,26.5,D01|V+T+A,D01,27.15,30.0,0,0,,ok
+B1,2023,HCMUE_7140231,D01,1,26.5,26.5,26.62,-0.12,ĐH Sư phạm TP.HCM,Sư phạm Tiếng Anh,Sư phạm,30.0,26.62,D01|V+T+A,D01,26.5,30.0,0,0,,ok
+B1,2024,HCMUE_7140231,D01,1,26.62,26.62,27.01,-0.39,ĐH Sư phạm TP.HCM,Sư phạm Tiếng Anh,Sư phạm,30.0,27.01,D01|V+T+A,D01,26.62,30.0,0,0,,ok
+B1,2025,HCMUE_7140231,D01,1,27.01,27.01,26.8,0.21,ĐH Sư phạm TP.HCM,Sư phạm Tiếng Anh,Sư phạm,30.0,26.8,D01|V+T+A,D01,27.01,30.0,0,0,,ok
+B1,2026,HCMUE_7140231,D01,1,26.8,26.8,27.79,-0.99,ĐH Sư phạm TP.HCM,Sư phạm Tiếng Anh,Sư phạm,30.0,27.79,D01|V+T+A,D01,26.8,30.0,0,0,,ok
+B1,2026,HCMUE_7140231,X79,0,26.8,26.8,27.29,-0.49,ĐH Sư phạm TP.HCM,Sư phạm Tiếng Anh,Sư phạm,30.0,27.29,X79|V+A+Ti,D01,26.8,30.0,0,0,-0.50 so với D01,fallback_main_prev
+B1,2022,HCMUS_7480101_TT,A00,1,28.0,28.0,28.2,-0.2,ĐH KHTN – ĐHQG-HCM (HCMUS),Khoa học máy tính (Tiên tiến),CNTT,30.0,28.2,A00|T+L+H,A00,28.0,30.0,0,0,,ok
+B1,2023,HCMUS_7480101_TT,A00,1,28.2,28.2,28.05,0.15,ĐH KHTN – ĐHQG-HCM (HCMUS),Khoa học máy tính (Tiên tiến),CNTT,30.0,28.05,A00|T+L+H,A00,28.2,30.0,0,0,,ok
+B1,2024,HCMUS_7480101_TT,A00,1,28.05,28.05,28.5,-0.45,ĐH KHTN – ĐHQG-HCM (HCMUS),Khoa học máy tính (Tiên tiến),CNTT,30.0,28.5,A00|T+L+H,A00,28.05,30.0,0,0,,ok
+B1,2025,HCMUS_7480101_TT,A00,1,28.5,28.5,29.92,-1.42,ĐH KHTN – ĐHQG-HCM (HCMUS),Khoa học máy tính (Tiên tiến),CNTT,30.0,29.92,A00|T+L+H,A00,28.5,30.0,0,1,,ok
+B1,2025,HCMUS_7480101_TT,A01,0,28.5,28.5,29.81,-1.31,ĐH KHTN – ĐHQG-HCM (HCMUS),Khoa học máy tính (Tiên tiến),CNTT,30.0,29.81,A01|T+L+A,A01,28.5,30.0,0,1,-0.11 so với A00,ok
+B1,2025,HCMUS_7480101_TT,B08,0,28.5,28.5,29.81,-1.31,ĐH KHTN – ĐHQG-HCM (HCMUS),Khoa học máy tính (Tiên tiến),CNTT,30.0,29.81,B08|T+S+A,B08,28.5,30.0,0,1,-0.11 so với A00,ok
+B1,2025,HCMUS_7480101_TT,D07,0,28.5,28.5,29.56,-1.06,ĐH KHTN – ĐHQG-HCM (HCMUS),Khoa học máy tính (Tiên tiến),CNTT,30.0,29.56,D07|T+H+A,D07,28.5,30.0,0,1,-0.36 so với A00,ok
+B1,2026,HCMUS_7480101_TT,A00,1,29.92,29.92,29.32,0.6,ĐH KHTN – ĐHQG-HCM (HCMUS),Khoa học máy tính (Tiên tiến),CNTT,30.0,29.32,A00|T+L+H,A00,29.92,30.0,0,1,,ok
+B1,2022,HCMUS_7480201_CLC,A00,1,26.9,26.9,27.2,-0.3,ĐH KHTN – ĐHQG-HCM (HCMUS),Công nghệ thông tin (CLC/TCTA),CNTT,30.0,27.2,A00|T+L+H,A00,26.9,30.0,0,0,,ok
+B1,2023,HCMUS_7480201_CLC,A00,1,27.2,27.2,26.0,1.2,ĐH KHTN – ĐHQG-HCM (HCMUS),Công nghệ thông tin (CLC/TCTA),CNTT,30.0,26.0,A00|T+L+H,A00,27.2,30.0,0,0,,ok
+B1,2024,HCMUS_7480201_CLC,A00,1,26.0,26.0,26.0,0.0,ĐH KHTN – ĐHQG-HCM (HCMUS),Công nghệ thông tin (CLC/TCTA),CNTT,30.0,26.0,A00|T+L+H,A00,26.0,30.0,0,0,,ok
+B1,2025,HCMUS_7480201_CLC,A00,1,26.0,26.0,25.87,0.13,ĐH KHTN – ĐHQG-HCM (HCMUS),Công nghệ thông tin (CLC/TCTA),CNTT,30.0,25.87,A00|T+L+H,A00,26.0,30.0,0,1,,ok
+B1,2025,HCMUS_7480201_CLC,A01,0,26.0,26.0,24.62,1.38,ĐH KHTN – ĐHQG-HCM (HCMUS),Công nghệ thông tin (CLC/TCTA),CNTT,30.0,24.62,A01|T+L+A,A01,26.0,30.0,0,1,-1.25 so với A00,ok
+B1,2025,HCMUS_7480201_CLC,B08,0,26.0,26.0,24.99,1.01,ĐH KHTN – ĐHQG-HCM (HCMUS),Công nghệ thông tin (CLC/TCTA),CNTT,30.0,24.99,B08|T+S+A,B08,26.0,30.0,0,1,-0.88 so với A00,ok
+B1,2025,HCMUS_7480201_CLC,D07,0,26.0,26.0,24.37,1.63,ĐH KHTN – ĐHQG-HCM (HCMUS),Công nghệ thông tin (CLC/TCTA),CNTT,30.0,24.37,D07|T+H+A,D07,26.0,30.0,0,1,-1.50 so với A00,ok
+B1,2026,HCMUS_7480201_CLC,A00,1,25.87,25.87,24.7,1.17,ĐH KHTN – ĐHQG-HCM (HCMUS),Công nghệ thông tin (CLC/TCTA),CNTT,30.0,24.7,A00|T+L+H,A00,25.87,30.0,0,1,,ok
+B1,2022,HCMUS_7480201_NN,A00,1,27.4,27.4,27.2,0.2,ĐH KHTN – ĐHQG-HCM (HCMUS),Nhóm ngành Máy tính và CNTT,CNTT,30.0,27.2,A00|T+L+H,A00,27.4,30.0,0,0,,ok
+B1,2023,HCMUS_7480201_NN,A00,1,27.2,27.2,26.5,0.7,ĐH KHTN – ĐHQG-HCM (HCMUS),Nhóm ngành Máy tính và CNTT,CNTT,30.0,26.5,A00|T+L+H,A00,27.2,30.0,0,0,,ok
+B1,2024,HCMUS_7480201_NN,A00,1,26.5,26.5,26.75,-0.25,ĐH KHTN – ĐHQG-HCM (HCMUS),Nhóm ngành Máy tính và CNTT,CNTT,30.0,26.75,A00|T+L+H,A00,26.5,30.0,0,0,,ok
+B1,2025,HCMUS_7480201_NN,A00,1,26.75,26.75,27.27,-0.52,ĐH KHTN – ĐHQG-HCM (HCMUS),Nhóm ngành Máy tính và CNTT,CNTT,30.0,27.27,A00|T+L+H,A00,26.75,30.0,0,1,,ok
+B1,2025,HCMUS_7480201_NN,A01,0,26.75,26.75,26.27,0.48,ĐH KHTN – ĐHQG-HCM (HCMUS),Nhóm ngành Máy tính và CNTT,CNTT,30.0,26.27,A01|T+L+A,A01,26.75,30.0,0,1,-1.00 so với A00,ok
+B1,2025,HCMUS_7480201_NN,B08,0,26.75,26.75,26.66,0.09,ĐH KHTN – ĐHQG-HCM (HCMUS),Nhóm ngành Máy tính và CNTT,CNTT,30.0,26.66,B08|T+S+A,B08,26.75,30.0,0,1,-0.61 so với A00,ok
+B1,2025,HCMUS_7480201_NN,D07,0,26.75,26.75,26.16,0.59,ĐH KHTN – ĐHQG-HCM (HCMUS),Nhóm ngành Máy tính và CNTT,CNTT,30.0,26.16,D07|T+H+A,D07,26.75,30.0,0,1,-1.11 so với A00,ok
+B1,2026,HCMUS_7480201_NN,A00,1,27.27,27.27,26.3,0.97,ĐH KHTN – ĐHQG-HCM (HCMUS),Nhóm ngành Máy tính và CNTT,CNTT,30.0,26.3,A00|T+L+H,A00,27.27,30.0,0,1,,ok
+B1,2022,HMU_7720101,B00,1,28.85,28.85,28.15,0.7,ĐH Y Hà Nội,Y khoa,Sức khỏe,30.0,28.15,B00|T+H+S,B00,28.85,30.0,0,0,,ok
+B1,2023,HMU_7720101,B00,1,28.15,28.15,27.73,0.42,ĐH Y Hà Nội,Y khoa,Sức khỏe,30.0,27.73,B00|T+H+S,B00,28.15,30.0,0,0,,ok
+B1,2024,HMU_7720101,B00,1,27.73,27.73,28.27,-0.54,ĐH Y Hà Nội,Y khoa,Sức khỏe,30.0,28.27,B00|T+H+S,B00,27.73,30.0,0,0,,ok
+B1,2025,HMU_7720101,B00,1,28.27,28.27,28.13,0.14,ĐH Y Hà Nội,Y khoa,Sức khỏe,30.0,28.13,B00|T+H+S,B00,28.27,30.0,0,2,,ok
+B1,2026,HMU_7720101,B00,1,28.13,28.13,28.5,-0.37,ĐH Y Hà Nội,Y khoa,Sức khỏe,30.0,28.5,B00|T+H+S,B00,28.13,30.0,0,2,,ok
+B1,2022,HMU_7720301,B00,1,25.6,25.6,24.7,0.9,ĐH Y Hà Nội,Điều dưỡng,Sức khỏe,30.0,24.7,B00|T+H+S,B00,25.6,30.0,0,0,,ok
+B1,2023,HMU_7720301,B00,1,24.7,24.7,24.0,0.7,ĐH Y Hà Nội,Điều dưỡng,Sức khỏe,30.0,24.0,B00|T+H+S,B00,24.7,30.0,0,0,,ok
+B1,2024,HMU_7720301,B00,1,24.0,24.0,24.59,-0.59,ĐH Y Hà Nội,Điều dưỡng,Sức khỏe,30.0,24.59,B00|T+H+S,B00,24.0,30.0,0,0,,ok
+B1,2025,HMU_7720301,B00,1,24.59,24.59,22.25,2.34,ĐH Y Hà Nội,Điều dưỡng,Sức khỏe,30.0,22.25,B00|T+H+S,B00,24.59,30.0,0,2,,ok
+B1,2026,HMU_7720301,B00,1,22.25,22.25,22.99,-0.74,ĐH Y Hà Nội,Điều dưỡng,Sức khỏe,30.0,22.99,B00|T+H+S,B00,22.25,30.0,0,2,,ok
+B1,2022,HMU_7720501,B00,1,28.45,28.45,27.7,0.75,ĐH Y Hà Nội,Răng hàm mặt,Sức khỏe,30.0,27.7,B00|T+H+S,B00,28.45,30.0,0,0,,ok
+B1,2023,HMU_7720501,B00,1,27.7,27.7,27.5,0.2,ĐH Y Hà Nội,Răng hàm mặt,Sức khỏe,30.0,27.5,B00|T+H+S,B00,27.7,30.0,0,0,,ok
+B1,2024,HMU_7720501,B00,1,27.5,27.5,27.67,-0.17,ĐH Y Hà Nội,Răng hàm mặt,Sức khỏe,30.0,27.67,B00|T+H+S,B00,27.5,30.0,0,0,,ok
+B1,2025,HMU_7720501,B00,1,27.67,27.67,27.34,0.33,ĐH Y Hà Nội,Răng hàm mặt,Sức khỏe,30.0,27.34,B00|T+H+S,B00,27.67,30.0,0,2,,ok
+B1,2026,HMU_7720501,B00,1,27.34,27.34,27.57,-0.23,ĐH Y Hà Nội,Răng hàm mặt,Sức khỏe,30.0,27.57,B00|T+H+S,B00,27.34,30.0,0,2,,ok
+B1,2022,HNUE_7140209,A00,1,26.3,26.3,26.25,0.05,ĐH Sư phạm Hà Nội,Sư phạm Toán,Sư phạm,30.0,26.25,A00|(2*T+L+H)*3/4,A00,26.3,30.0,0,0,,ok
+B1,2023,HNUE_7140209,A00,1,26.25,26.25,26.23,0.02,ĐH Sư phạm Hà Nội,Sư phạm Toán,Sư phạm,30.0,26.23,A00|(2*T+L+H)*3/4,A00,26.25,30.0,0,0,,ok
+B1,2024,HNUE_7140209,A00,1,26.23,26.23,27.48,-1.25,ĐH Sư phạm Hà Nội,Sư phạm Toán,Sư phạm,30.0,27.48,A00|(2*T+L+H)*3/4,A00,26.23,30.0,0,0,,ok
+B1,2025,HNUE_7140209,A00,1,27.48,27.48,28.27,-0.79,ĐH Sư phạm Hà Nội,Sư phạm Toán,Sư phạm,30.0,28.27,A00|(2*T+L+H)*3/4,A00,27.48,30.0,0,0,,ok
+B1,2026,HNUE_7140209,A00,1,28.27,28.27,28.95,-0.68,ĐH Sư phạm Hà Nội,Sư phạm Toán,Sư phạm,30.0,28.95,A00|(2*T+L+H)*3/4,A00,28.27,30.0,0,0,,ok
+B1,2022,HNUE_7140217,C00,1,27.75,27.75,28.5,-0.75,ĐH Sư phạm Hà Nội,Sư phạm Ngữ văn,Sư phạm,30.0,28.5,C00|(2*V+Su+D)*3/4,C00,27.75,30.0,0,0,,ok
+B1,2022,HNUE_7140217,D01,0,26.9,26.9,25.95,0.95,ĐH Sư phạm Hà Nội,Sư phạm Ngữ văn,Sư phạm,30.0,25.95,D01|(2*V+T+A)*3/4,D01,26.9,30.0,0,0,,ok
+B1,2023,HNUE_7140217,C00,1,28.5,28.5,27.83,0.67,ĐH Sư phạm Hà Nội,Sư phạm Ngữ văn,Sư phạm,30.0,27.83,C00|(2*V+Su+D)*3/4,C00,28.5,30.0,0,0,,ok
+B1,2023,HNUE_7140217,D01,0,25.95,25.95,26.4,-0.45,ĐH Sư phạm Hà Nội,Sư phạm Ngữ văn,Sư phạm,30.0,26.4,D01|(2*V+T+A)*3/4,D01,25.95,30.0,0,0,,ok
+B1,2024,HNUE_7140217,C00,1,27.83,27.83,29.3,-1.47,ĐH Sư phạm Hà Nội,Sư phạm Ngữ văn,Sư phạm,30.0,29.3,C00|(2*V+Su+D)*3/4,C00,27.83,30.0,0,0,,ok
+B1,2025,HNUE_7140217,C00,1,29.3,29.3,28.48,0.82,ĐH Sư phạm Hà Nội,Sư phạm Ngữ văn,Sư phạm,30.0,28.48,C00|(2*V+Su+D)*3/4,C00,29.3,30.0,0,0,,ok
+B1,2026,HNUE_7140217,C00,1,28.48,28.48,28.71,-0.23,ĐH Sư phạm Hà Nội,Sư phạm Ngữ văn,Sư phạm,30.0,28.71,C00|(2*V+Su+D)*3/4,C00,28.48,30.0,0,0,,ok
+B1,2022,HNUE_7140231,D01,1,28.53,28.53,27.39,1.14,ĐH Sư phạm Hà Nội,Sư phạm Tiếng Anh,Sư phạm,30.0,27.39,D01|(V+T+2*A)*3/4,D01,28.53,30.0,0,0,,ok
+B1,2023,HNUE_7140231,D01,1,27.39,27.39,27.54,-0.15,ĐH Sư phạm Hà Nội,Sư phạm Tiếng Anh,Sư phạm,30.0,27.54,D01|(V+T+2*A)*3/4,D01,27.39,30.0,0,0,,ok
+B1,2024,HNUE_7140231,D01,1,27.54,27.54,27.75,-0.21,ĐH Sư phạm Hà Nội,Sư phạm Tiếng Anh,Sư phạm,30.0,27.75,D01|(V+T+2*A)*3/4,D01,27.54,30.0,0,0,,ok
+B1,2025,HNUE_7140231,D01,1,27.75,27.75,26.29,1.46,ĐH Sư phạm Hà Nội,Sư phạm Tiếng Anh,Sư phạm,30.0,26.29,D01|(V+T+2*A)*3/4,D01,27.75,30.0,0,0,,ok
+B1,2026,HNUE_7140231,D01,1,26.29,26.29,27.69,-1.4,ĐH Sư phạm Hà Nội,Sư phạm Tiếng Anh,Sư phạm,30.0,27.69,D01|(V+T+2*A)*3/4,D01,26.29,30.0,0,0,,ok
+B1,2022,NEU_7340101,A00,1,27.75,27.75,27.45,0.3,ĐH Kinh tế Quốc dân,Quản trị kinh doanh,Kinh doanh,30.0,27.45,A00|T+L+H,A00,27.75,30.0,0,1,,ok
+B1,2023,NEU_7340101,A00,1,27.45,27.45,27.25,0.2,ĐH Kinh tế Quốc dân,Quản trị kinh doanh,Kinh doanh,30.0,27.25,A00|T+L+H,A00,27.45,30.0,0,1,,ok
+B1,2024,NEU_7340101,A00,1,27.25,27.25,27.15,0.1,ĐH Kinh tế Quốc dân,Quản trị kinh doanh,Kinh doanh,30.0,27.15,A00|T+L+H,A00,27.25,30.0,0,1,,ok
+B1,2025,NEU_7340101,A00,1,27.15,27.15,27.1,0.05,ĐH Kinh tế Quốc dân,Quản trị kinh doanh,Kinh doanh,30.0,27.1,A00|T+L+H,A00,27.15,30.0,0,2,,ok
+B1,2026,NEU_7340101,A00,1,27.1,27.1,26.85,0.25,ĐH Kinh tế Quốc dân,Quản trị kinh doanh,Kinh doanh,30.0,26.85,A00|T+L+H,A00,27.1,30.0,0,1,,ok
+B1,2022,NEU_7340115,A00,1,28.1,28.1,28.0,0.1,ĐH Kinh tế Quốc dân,Marketing,Kinh doanh,30.0,28.0,A00|T+L+H,A00,28.1,30.0,0,1,,ok
+B1,2023,NEU_7340115,A00,1,28.0,28.0,27.55,0.45,ĐH Kinh tế Quốc dân,Marketing,Kinh doanh,30.0,27.55,A00|T+L+H,A00,28.0,30.0,0,1,,ok
+B1,2024,NEU_7340115,A00,1,27.55,27.55,27.78,-0.23,ĐH Kinh tế Quốc dân,Marketing,Kinh doanh,30.0,27.78,A00|T+L+H,A00,27.55,30.0,0,1,,ok
+B1,2025,NEU_7340115,A00,1,27.78,27.78,28.12,-0.34,ĐH Kinh tế Quốc dân,Marketing,Kinh doanh,30.0,28.12,A00|T+L+H,A00,27.78,30.0,0,2,,ok
+B1,2026,NEU_7340115,A00,1,28.12,28.12,27.99,0.13,ĐH Kinh tế Quốc dân,Marketing,Kinh doanh,30.0,27.99,A00|T+L+H,A00,28.12,30.0,0,1,,ok
+B1,2022,NEU_7340301,A00,1,27.65,27.65,27.4,0.25,ĐH Kinh tế Quốc dân,Kế toán,Kinh doanh,30.0,27.4,A00|T+L+H,A00,27.65,30.0,0,1,,ok
+B1,2023,NEU_7340301,A00,1,27.4,27.4,27.05,0.35,ĐH Kinh tế Quốc dân,Kế toán,Kinh doanh,30.0,27.05,A00|T+L+H,A00,27.4,30.0,0,1,,ok
+B1,2024,NEU_7340301,A00,1,27.05,27.05,27.29,-0.24,ĐH Kinh tế Quốc dân,Kế toán,Kinh doanh,30.0,27.29,A00|T+L+H,A00,27.05,30.0,0,1,,ok
+B1,2025,NEU_7340301,A00,1,27.29,27.29,27.1,0.19,ĐH Kinh tế Quốc dân,Kế toán,Kinh doanh,30.0,27.1,A00|T+L+H,A00,27.29,30.0,0,2,,ok
+B1,2026,NEU_7340301,A00,1,27.1,27.1,27.3,-0.2,ĐH Kinh tế Quốc dân,Kế toán,Kinh doanh,30.0,27.3,A00|T+L+H,A00,27.1,30.0,0,1,,ok
+B1,2022,OU_7220201,D01,1,26.8,26.8,24.9,1.9,ĐH Mở TP.HCM,Ngôn ngữ Anh,Ngôn ngữ,30.0,24.9,D01|(T+V+2*A)*3/4,D01,26.8,30.0,0,1,,ok
+B1,2023,OU_7220201,D01,1,24.9,24.9,25.0,-0.1,ĐH Mở TP.HCM,Ngôn ngữ Anh,Ngôn ngữ,30.0,25.0,D01|(T+V+2*A)*3/4,D01,24.9,30.0,0,1,,ok
+B1,2024,OU_7220201,D01,1,25.0,25.0,24.2,0.8,ĐH Mở TP.HCM,Ngôn ngữ Anh,Ngôn ngữ,30.0,24.2,D01|(T+V+2*A)*3/4,D01,25.0,30.0,0,1,,ok
+B1,2025,OU_7220201,D01,1,24.2,24.2,22.25,1.95,ĐH Mở TP.HCM,Ngôn ngữ Anh,Ngôn ngữ,30.0,22.25,D01|(T+V+2*A)*3/4,D01,24.2,30.0,0,2,,ok
+B1,2025,OU_7220201,D14,0,24.2,24.2,23.75,0.45,ĐH Mở TP.HCM,Ngôn ngữ Anh,Ngôn ngữ,30.0,23.75,D14|(V+Su+2*A)*3/4,D14,24.2,30.0,0,2,+1.50 so với D01,ok
+B1,2026,OU_7220201,D01,1,22.25,22.25,25.5,-3.25,ĐH Mở TP.HCM,Ngôn ngữ Anh,Ngôn ngữ,30.0,25.5,D01|(T+V+2*A)*3/4,D01,22.25,30.0,0,2,,ok
+B1,2022,OU_7220204,D01,1,26.1,26.1,24.1,2.0,ĐH Mở TP.HCM,Ngôn ngữ Trung Quốc,Ngôn ngữ,30.0,24.1,D01|(T+V+2*A)*3/4,D01,26.1,30.0,0,1,,ok
+B1,2023,OU_7220204,D01,1,24.1,24.1,25.0,-0.9,ĐH Mở TP.HCM,Ngôn ngữ Trung Quốc,Ngôn ngữ,30.0,25.0,D01|(T+V+2*A)*3/4,D01,24.1,30.0,0,1,,ok
+B1,2024,OU_7220204,D01,1,25.0,25.0,24.0,1.0,ĐH Mở TP.HCM,Ngôn ngữ Trung Quốc,Ngôn ngữ,30.0,24.0,D01|(T+V+2*A)*3/4,D01,25.0,30.0,0,1,,ok
+B1,2025,OU_7220204,D01,1,24.0,24.0,21.5,2.5,ĐH Mở TP.HCM,Ngôn ngữ Trung Quốc,Ngôn ngữ,30.0,21.5,D01|(T+V+2*A)*3/4,D01,24.0,30.0,0,2,,ok
+B1,2025,OU_7220204,D14,0,24.0,24.0,23.0,1.0,ĐH Mở TP.HCM,Ngôn ngữ Trung Quốc,Ngôn ngữ,30.0,23.0,D14|(V+Su+2*A)*3/4,D01,24.0,30.0,0,2,+1.50 so với D01,fallback_main_prev
+B1,2026,OU_7220204,D01,1,21.5,21.5,24.3,-2.8,ĐH Mở TP.HCM,Ngôn ngữ Trung Quốc,Ngôn ngữ,30.0,24.3,D01|(T+2*V+A)*3/4,D01,21.5,30.0,1,2,,ok
+B1,2022,OU_7220209,D01,1,25.9,25.9,23.2,2.7,ĐH Mở TP.HCM,Ngôn ngữ Nhật,Ngôn ngữ,30.0,23.2,D01|(T+V+2*A)*3/4,D01,25.9,30.0,0,1,,ok
+B1,2023,OU_7220209,D01,1,23.2,23.2,23.3,-0.1,ĐH Mở TP.HCM,Ngôn ngữ Nhật,Ngôn ngữ,30.0,23.3,D01|(T+V+2*A)*3/4,D01,23.2,30.0,0,1,,ok
+B1,2024,OU_7220209,D01,1,23.3,23.3,20.0,3.3,ĐH Mở TP.HCM,Ngôn ngữ Nhật,Ngôn ngữ,30.0,20.0,D01|(T+V+2*A)*3/4,D01,23.3,30.0,0,1,,ok
+B1,2025,OU_7220209,D01,1,20.0,20.0,17.8,2.2,ĐH Mở TP.HCM,Ngôn ngữ Nhật,Ngôn ngữ,30.0,17.8,D01|(T+V+2*A)*3/4,D01,20.0,30.0,0,2,,ok
+B1,2025,OU_7220209,D14,0,20.0,20.0,19.3,0.7,ĐH Mở TP.HCM,Ngôn ngữ Nhật,Ngôn ngữ,30.0,19.3,D14|(V+Su+2*A)*3/4,D01,20.0,30.0,0,2,+1.50 so với D01,fallback_main_prev
+B1,2026,OU_7220209,D01,1,17.8,17.8,20.9,-3.1,ĐH Mở TP.HCM,Ngôn ngữ Nhật,Ngôn ngữ,30.0,20.9,D01|(T+2*V+A)*3/4,D01,17.8,30.0,1,2,,ok
+B1,2022,SPKT_7510201,A00,1,26.0,26.0,26.15,-0.15,ĐH SP Kỹ thuật TP.HCM,CNKT cơ khí (đại trà),Kỹ thuật,30.0,26.15,A00|T+L+H,A00,26.0,30.0,0,0,,ok
+B1,2023,SPKT_7510201,A00,1,26.15,26.15,25.1,1.05,ĐH SP Kỹ thuật TP.HCM,CNKT cơ khí (đại trà),Kỹ thuật,30.0,25.1,A00|T+L+H,A00,26.15,30.0,0,0,,ok
+B1,2024,SPKT_7510201,A00,1,25.1,25.1,25.1,0.0,ĐH SP Kỹ thuật TP.HCM,CNKT cơ khí (đại trà),Kỹ thuật,30.0,25.1,A00|T+L+H,A00,25.1,30.0,0,1,,ok
+B1,2025,SPKT_7510201,A00,1,25.1,25.1,26.45,-1.35,ĐH SP Kỹ thuật TP.HCM,CNKT cơ khí (đại trà),Kỹ thuật,30.0,26.45,A00|T+L+H,A00,25.1,30.0,0,1,,ok
+B1,2025,SPKT_7510201,A01,0,25.1,25.1,27.43,-2.33,ĐH SP Kỹ thuật TP.HCM,CNKT cơ khí (đại trà),Kỹ thuật,30.0,27.43,A01|T+L+A,A01,25.1,30.0,0,1,+0.98 so với A00,ok
+B1,2025,SPKT_7510201,C01,0,25.1,25.1,25.67,-0.57,ĐH SP Kỹ thuật TP.HCM,CNKT cơ khí (đại trà),Kỹ thuật,30.0,25.67,C01|V+T+L,A00,25.1,30.0,0,1,-0.78 so với A00,fallback_main_prev
+B1,2025,SPKT_7510201,D01,0,25.1,25.1,27.83,-2.73,ĐH SP Kỹ thuật TP.HCM,CNKT cơ khí (đại trà),Kỹ thuật,30.0,27.83,D01|V+T+A,D01,25.1,30.0,0,1,+1.38 so với A00,ok
+B1,2026,SPKT_7510201,A00,1,26.45,26.45,25.78,0.67,ĐH SP Kỹ thuật TP.HCM,CNKT cơ khí (đại trà),Kỹ thuật,30.0,25.78,A00|T+L+H,A00,26.45,30.0,0,1,,ok
+B1,2022,SPKT_7510301,A00,1,26.0,26.0,23.25,2.75,ĐH SP Kỹ thuật TP.HCM,CNKT điện – điện tử (đại trà),Kỹ thuật,30.0,23.25,A00|T+L+H,A00,26.0,30.0,0,0,,ok
+B1,2023,SPKT_7510301,A00,1,23.25,23.25,25.38,-2.13,ĐH SP Kỹ thuật TP.HCM,CNKT điện – điện tử (đại trà),Kỹ thuật,30.0,25.38,A00|T+L+H,A00,23.25,30.0,0,0,,ok
+B1,2024,SPKT_7510301,A00,1,25.38,25.38,25.12,0.26,ĐH SP Kỹ thuật TP.HCM,CNKT điện – điện tử (đại trà),Kỹ thuật,30.0,25.12,A00|T+L+H,A00,25.38,30.0,0,1,,ok
+B1,2025,SPKT_7510301,A00,1,25.12,25.12,26.75,-1.63,ĐH SP Kỹ thuật TP.HCM,CNKT điện – điện tử (đại trà),Kỹ thuật,30.0,26.75,A00|T+L+H,A00,25.12,30.0,0,1,,ok
+B1,2025,SPKT_7510301,A01,0,25.12,25.12,27.73,-2.61,ĐH SP Kỹ thuật TP.HCM,CNKT điện – điện tử (đại trà),Kỹ thuật,30.0,27.73,A01|T+L+A,A01,25.12,30.0,0,1,+0.98 so với A00,ok
+B1,2025,SPKT_7510301,C01,0,25.12,25.12,25.97,-0.85,ĐH SP Kỹ thuật TP.HCM,CNKT điện – điện tử (đại trà),Kỹ thuật,30.0,25.97,C01|V+T+L,A00,25.12,30.0,0,1,-0.78 so với A00,fallback_main_prev
+B1,2025,SPKT_7510301,D01,0,25.12,25.12,28.13,-3.01,ĐH SP Kỹ thuật TP.HCM,CNKT điện – điện tử (đại trà),Kỹ thuật,30.0,28.13,D01|V+T+A,D01,25.12,30.0,0,1,+1.38 so với A00,ok
+B1,2026,SPKT_7510301,A00,1,26.75,26.75,25.93,0.82,ĐH SP Kỹ thuật TP.HCM,CNKT điện – điện tử (đại trà),Kỹ thuật,30.0,25.93,A00|T+L+H,A00,26.75,30.0,0,1,,ok
+B1,2022,SPKT_7510302,A00,1,25.5,25.5,23.75,1.75,ĐH SP Kỹ thuật TP.HCM,CNKT điện tử – viễn thông (đại trà),Kỹ thuật,30.0,23.75,A00|T+L+H,A00,25.5,30.0,0,0,,ok
+B1,2023,SPKT_7510302,A00,1,23.75,23.75,26.1,-2.35,ĐH SP Kỹ thuật TP.HCM,CNKT điện tử – viễn thông (đại trà),Kỹ thuật,30.0,26.1,A00|T+L+H,A00,23.75,30.0,0,0,,ok
+B1,2024,SPKT_7510302,A00,1,26.1,26.1,25.15,0.95,ĐH SP Kỹ thuật TP.HCM,CNKT điện tử – viễn thông (đại trà),Kỹ thuật,30.0,25.15,A00|T+L+H,A00,26.1,30.0,0,1,,ok
+B1,2025,SPKT_7510302,A00,1,25.15,25.15,26.45,-1.3,ĐH SP Kỹ thuật TP.HCM,CNKT điện tử – viễn thông (đại trà),Kỹ thuật,30.0,26.45,A00|T+L+H,A00,25.15,30.0,0,1,,ok
+B1,2025,SPKT_7510302,A01,0,25.15,25.15,27.43,-2.28,ĐH SP Kỹ thuật TP.HCM,CNKT điện tử – viễn thông (đại trà),Kỹ thuật,30.0,27.43,A01|T+L+A,A01,25.15,30.0,0,1,+0.98 so với A00,ok
+B1,2025,SPKT_7510302,C01,0,25.15,25.15,25.67,-0.52,ĐH SP Kỹ thuật TP.HCM,CNKT điện tử – viễn thông (đại trà),Kỹ thuật,30.0,25.67,C01|V+T+L,A00,25.15,30.0,0,1,-0.78 so với A00,fallback_main_prev
+B1,2025,SPKT_7510302,D01,0,25.15,25.15,27.83,-2.68,ĐH SP Kỹ thuật TP.HCM,CNKT điện tử – viễn thông (đại trà),Kỹ thuật,30.0,27.83,D01|V+T+A,D01,25.15,30.0,0,1,+1.38 so với A00,ok
+B1,2026,SPKT_7510302,A00,1,26.45,26.45,25.53,0.92,ĐH SP Kỹ thuật TP.HCM,CNKT điện tử – viễn thông (đại trà),Kỹ thuật,30.0,25.53,A00|T+L+H,A00,26.45,30.0,0,1,,ok
+B1,2022,UET_CN1,A00,1,28.75,28.75,29.15,-0.4,ĐH Công nghệ – ĐHQGHN (UET),Công nghệ thông tin,CNTT,30.0,29.15,A00|T+L+H,A00,28.75,30.0,0,1,,ok
+B1,2023,UET_CN1,A00,1,29.15,29.15,27.85,1.3,ĐH Công nghệ – ĐHQGHN (UET),Công nghệ thông tin,CNTT,30.0,27.85,A00|T+L+H,A00,29.15,30.0,0,1,,ok
+B1,2024,UET_CN1,A00,1,27.85,27.85,27.8,0.05,ĐH Công nghệ – ĐHQGHN (UET),Công nghệ thông tin,CNTT,30.0,27.8,A00|T+L+H,A00,27.85,30.0,0,1,,ok
+B1,2025,UET_CN1,A00,1,27.8,27.8,28.19,-0.39,ĐH Công nghệ – ĐHQGHN (UET),Công nghệ thông tin,CNTT,30.0,28.19,A00|T+L+H,A00,27.8,30.0,0,2,,ok
+B1,2026,UET_CN1,A00,1,28.19,28.19,25.0,3.19,ĐH Công nghệ – ĐHQGHN (UET),Công nghệ thông tin,CNTT,30.0,25.0,A00|T+L+H,A00,28.19,30.0,0,2,,ok
+B1,2022,UET_CN2,A00,1,27.65,27.65,27.5,0.15,ĐH Công nghệ – ĐHQGHN (UET),Kỹ thuật máy tính,CNTT,30.0,27.5,A00|T+L+H,A00,27.65,30.0,0,1,,ok
+B1,2023,UET_CN2,A00,1,27.5,27.5,27.25,0.25,ĐH Công nghệ – ĐHQGHN (UET),Kỹ thuật máy tính,CNTT,30.0,27.25,A00|T+L+H,A00,27.5,30.0,0,1,,ok
+B1,2024,UET_CN2,A00,1,27.25,27.25,26.97,0.28,ĐH Công nghệ – ĐHQGHN (UET),Kỹ thuật máy tính,CNTT,30.0,26.97,A00|T+L+H,A00,27.25,30.0,0,1,,ok
+B1,2025,UET_CN2,A00,1,26.97,26.97,27.0,-0.03,ĐH Công nghệ – ĐHQGHN (UET),Kỹ thuật máy tính,CNTT,30.0,27.0,A00|T+L+H,A00,26.97,30.0,0,2,,ok
+B1,2026,UET_CN2,A00,1,27.0,27.0,26.63,0.37,ĐH Công nghệ – ĐHQGHN (UET),Kỹ thuật máy tính,CNTT,30.0,26.63,A00|T+L+H,A00,27.0,30.0,0,2,,ok
+B1,2022,UET_CN8,A00,1,27.9,27.9,27.25,0.65,ĐH Công nghệ – ĐHQGHN (UET),Khoa học máy tính,CNTT,30.0,27.25,A00|T+L+H,A00,27.9,30.0,1,1,,ok
+B1,2023,UET_CN8,A00,1,27.25,27.25,27.25,0.0,ĐH Công nghệ – ĐHQGHN (UET),Khoa học máy tính,CNTT,30.0,27.25,A00|T+L+H,A00,27.25,30.0,0,1,,ok
+B1,2024,UET_CN8,A00,1,27.25,27.25,27.58,-0.33,ĐH Công nghệ – ĐHQGHN (UET),Khoa học máy tính,CNTT,30.0,27.58,A00|T+L+H,A00,27.25,30.0,0,1,,ok
+B1,2025,UET_CN8,A00,1,27.58,27.58,27.86,-0.28,ĐH Công nghệ – ĐHQGHN (UET),Khoa học máy tính,CNTT,30.0,27.86,A00|T+L+H,A00,27.58,30.0,0,2,,ok
+B1,2026,UET_CN8,A00,1,27.86,27.86,26.86,1.0,ĐH Công nghệ – ĐHQGHN (UET),Khoa học máy tính,CNTT,30.0,26.86,A00|T+L+H,A00,27.86,30.0,0,2,,ok
+B1,2022,UFM_7340101,A00,1,25.3,25.3,23.5,1.8,ĐH Tài chính – Marketing (UFM),Quản trị kinh doanh CLC,Kinh doanh,30.0,23.5,A00|T+L+H,A00,25.3,30.0,0,0,,ok
+B1,2023,UFM_7340101,A00,1,23.5,23.5,23.4,0.1,ĐH Tài chính – Marketing (UFM),Quản trị kinh doanh CLC,Kinh doanh,30.0,23.4,A00|T+L+H,A00,23.5,30.0,0,0,,ok
+B1,2024,UFM_7340101,A00,1,23.4,23.4,22.0,1.4,ĐH Tài chính – Marketing (UFM),Quản trị kinh doanh CLC,Kinh doanh,30.0,22.0,A00|T+L+H,A00,23.4,30.0,0,0,,ok
+B1,2025,UFM_7340101,A00,1,22.0,22.0,22.8,-0.8,ĐH Tài chính – Marketing (UFM),Quản trị kinh doanh CLC,Kinh doanh,30.0,22.8,A00|T+L+H,A00,22.0,30.0,0,1,,ok
+B1,2026,UFM_7340101,A00,1,22.8,22.8,21.6,1.2,ĐH Tài chính – Marketing (UFM),Quản trị kinh doanh CLC,Kinh doanh,30.0,21.6,A00|T+L+H,A00,22.8,30.0,0,2,,ok
+B1,2022,UFM_7340115,A00,1,26.2,26.2,25.3,0.9,ĐH Tài chính – Marketing (UFM),Marketing CLC,Kinh doanh,30.0,25.3,A00|T+L+H,A00,26.2,30.0,0,0,,ok
+B1,2023,UFM_7340115,A00,1,25.3,25.3,24.9,0.4,ĐH Tài chính – Marketing (UFM),Marketing CLC,Kinh doanh,30.0,24.9,A00|T+L+H,A00,25.3,30.0,0,0,,ok
+B1,2024,UFM_7340115,A00,1,24.9,24.9,23.8,1.1,ĐH Tài chính – Marketing (UFM),Marketing CLC,Kinh doanh,30.0,23.8,A00|T+L+H,A00,24.9,30.0,0,0,,ok
+B1,2025,UFM_7340115,A00,1,23.8,23.8,25.01,-1.21,ĐH Tài chính – Marketing (UFM),Marketing CLC,Kinh doanh,30.0,25.01,A00|T+L+H,A00,23.8,30.0,0,1,,ok
+B1,2026,UFM_7340115,A00,1,25.01,25.01,23.33,1.68,ĐH Tài chính – Marketing (UFM),Marketing CLC,Kinh doanh,30.0,23.33,A00|T+L+H,A00,25.01,30.0,0,2,,ok
+B1,2022,UFM_7340301,A00,1,24.2,24.2,23.8,0.4,ĐH Tài chính – Marketing (UFM),Kế toán CLC,Kinh doanh,30.0,23.8,A00|T+L+H,A00,24.2,30.0,0,0,,ok
+B1,2023,UFM_7340301,A00,1,23.8,23.8,23.0,0.8,ĐH Tài chính – Marketing (UFM),Kế toán CLC,Kinh doanh,30.0,23.0,A00|T+L+H,A00,23.8,30.0,0,0,,ok
+B1,2024,UFM_7340301,A00,1,23.0,23.0,22.5,0.5,ĐH Tài chính – Marketing (UFM),Kế toán CLC,Kinh doanh,30.0,22.5,A00|T+L+H,A00,23.0,30.0,0,0,,ok
+B1,2025,UFM_7340301,A00,1,22.5,22.5,23.09,-0.59,ĐH Tài chính – Marketing (UFM),Kế toán CLC,Kinh doanh,30.0,23.09,A00|T+L+H,A00,22.5,30.0,0,1,,ok
+B1,2026,UFM_7340301,A00,1,23.09,23.09,22.75,0.34,ĐH Tài chính – Marketing (UFM),Kế toán CLC,Kinh doanh,30.0,22.75,A00|T+L+H,A00,23.09,30.0,0,2,,ok
+B1,2022,ULIS_7220201,D01,1,36.9,27.675,26.6775,0.9975,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Anh,Ngôn ngữ,40.0,35.57,D01|T+V+2*A,D01,36.9,40.0,0,0,,ok
+B1,2023,ULIS_7220201,D01,1,35.57,26.6775,26.6625,0.015,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Anh,Ngôn ngữ,40.0,35.55,D01|T+V+2*A,D01,35.57,40.0,0,0,,ok
+B1,2024,ULIS_7220201,D01,1,35.55,26.6625,27.7425,-1.08,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Anh,Ngôn ngữ,40.0,36.99,D01|T+V+2*A,D01,35.55,40.0,0,0,,ok
+B1,2025,ULIS_7220201,D01,1,27.74,27.74,26.85,0.89,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Anh,Ngôn ngữ,30.0,26.85,D01|(T+V+2*A)*3/4,D01,36.99,40.0,1,2,,ok
+B1,2026,ULIS_7220201,D01,1,26.85,26.85,25.92,0.93,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Anh,Ngôn ngữ,30.0,25.92,D01|(T+V+2*A)*3/4,D01,26.85,30.0,0,2,,ok
+B1,2022,ULIS_7220204,D01,1,37.13,27.8475,26.49,1.3575,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Trung Quốc,Ngôn ngữ,40.0,35.32,D01|T+V+2*A,D01,37.13,40.0,0,0,,ok
+B1,2023,ULIS_7220204,D01,1,35.32,26.49,26.6625,-0.1725,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Trung Quốc,Ngôn ngữ,40.0,35.55,D01|T+V+2*A,D01,35.32,40.0,0,0,,ok
+B1,2024,ULIS_7220204,D01,1,35.55,26.6625,27.75,-1.0875,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Trung Quốc,Ngôn ngữ,40.0,37.0,D01|T+V+2*A,D01,35.55,40.0,0,0,,ok
+B1,2025,ULIS_7220204,D01,1,27.75,27.75,27.03,0.72,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Trung Quốc,Ngôn ngữ,30.0,27.03,D01|(T+V+2*A)*3/4,D01,37.0,40.0,1,2,,ok
+B1,2026,ULIS_7220204,D01,1,27.03,27.03,25.65,1.38,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Trung Quốc,Ngôn ngữ,30.0,25.65,D01|(T+V+2*A)*3/4,D01,27.03,30.0,0,2,,ok
+B1,2022,ULIS_7220209,D01,1,36.53,27.3975,25.6725,1.725,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Nhật,Ngôn ngữ,40.0,34.23,D01|T+V+2*A,D01,36.53,40.0,0,0,,ok
+B1,2023,ULIS_7220209,D01,1,34.23,25.6725,25.9875,-0.315,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Nhật,Ngôn ngữ,40.0,34.65,D01|T+V+2*A,D01,34.23,40.0,0,0,,ok
+B1,2024,ULIS_7220209,D01,1,34.65,25.9875,26.55,-0.5625,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Nhật,Ngôn ngữ,40.0,35.4,D01|T+V+2*A,D01,34.65,40.0,0,0,,ok
+B1,2025,ULIS_7220209,D01,1,26.55,26.55,23.93,2.62,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Nhật,Ngôn ngữ,30.0,23.93,D01|(T+V+2*A)*3/4,D01,35.4,40.0,1,2,,ok
+B1,2026,ULIS_7220209,D01,1,23.93,23.93,23.0,0.93,ĐH Ngoại ngữ – ĐHQGHN,Ngôn ngữ Nhật,Ngôn ngữ,30.0,23.0,D01|(T+V+2*A)*3/4,D01,23.93,30.0,0,2,,ok
+B1,2022,UMP_7720101,B00,1,28.2,28.2,27.55,0.65,ĐH Y Dược TP.HCM,Y khoa,Sức khỏe,30.0,27.55,B00|T+H+S,B00,28.2,30.0,0,0,,ok
+B1,2023,UMP_7720101,B00,1,27.55,27.55,27.34,0.21,ĐH Y Dược TP.HCM,Y khoa,Sức khỏe,30.0,27.34,B00|T+H+S,B00,27.55,30.0,0,0,,ok
+B1,2024,UMP_7720101,B00,1,27.34,27.34,27.8,-0.46,ĐH Y Dược TP.HCM,Y khoa,Sức khỏe,30.0,27.8,B00|T+H+S,B00,27.34,30.0,0,0,,ok
+B1,2025,UMP_7720101,B00,1,27.8,27.8,27.34,0.46,ĐH Y Dược TP.HCM,Y khoa,Sức khỏe,30.0,27.34,B00|T+H+S,B00,27.8,30.0,0,2,,ok
+B1,2026,UMP_7720101,B00,1,27.34,27.34,27.95,-0.61,ĐH Y Dược TP.HCM,Y khoa,Sức khỏe,30.0,27.95,B00|T+H+S,B00,27.34,30.0,0,2,,ok
+B1,2022,UMP_7720301,B00,1,24.1,24.1,20.3,3.8,ĐH Y Dược TP.HCM,Điều dưỡng,Sức khỏe,30.0,20.3,B00|T+H+S,B00,24.1,30.0,0,0,,ok
+B1,2023,UMP_7720301,B00,1,20.3,20.3,23.15,-2.85,ĐH Y Dược TP.HCM,Điều dưỡng,Sức khỏe,30.0,23.15,B00|T+H+S,B00,20.3,30.0,0,0,,ok
+B1,2024,UMP_7720301,B00,1,23.15,23.15,24.03,-0.88,ĐH Y Dược TP.HCM,Điều dưỡng,Sức khỏe,30.0,24.03,B00|T+H+S,B00,23.15,30.0,0,0,,ok
+B1,2025,UMP_7720301,B00,1,24.03,24.03,20.15,3.88,ĐH Y Dược TP.HCM,Điều dưỡng,Sức khỏe,30.0,20.15,B00|T+H+S,B00,24.03,30.0,0,2,,ok
+B1,2026,UMP_7720301,B00,1,20.15,20.15,22.25,-2.1,ĐH Y Dược TP.HCM,Điều dưỡng,Sức khỏe,30.0,22.25,B00|T+H+S,B00,20.15,30.0,0,2,,ok
+B1,2026,UMP_7720301,D07,0,20.15,20.15,20.75,-0.6,ĐH Y Dược TP.HCM,Điều dưỡng,Sức khỏe,30.0,20.75,D07|T+H+A,B00,20.15,30.0,0,2,-1.50 so với B00,fallback_main_prev
+B1,2022,UMP_7720501,B00,1,27.65,27.65,27.0,0.65,ĐH Y Dược TP.HCM,Răng hàm mặt,Sức khỏe,30.0,27.0,B00|T+H+S,B00,27.65,30.0,0,0,,ok
+B1,2023,UMP_7720501,B00,1,27.0,27.0,26.96,0.04,ĐH Y Dược TP.HCM,Răng hàm mặt,Sức khỏe,30.0,26.96,B00|T+H+S,B00,27.0,30.0,0,0,,ok
+B1,2024,UMP_7720501,B00,1,26.96,26.96,27.35,-0.39,ĐH Y Dược TP.HCM,Răng hàm mặt,Sức khỏe,30.0,27.35,B00|T+H+S,B00,26.96,30.0,0,0,,ok
+B1,2025,UMP_7720501,B00,1,27.35,27.35,26.45,0.9,ĐH Y Dược TP.HCM,Răng hàm mặt,Sức khỏe,30.0,26.45,B00|T+H+S,B00,27.35,30.0,0,2,,ok
+B1,2026,UMP_7720501,B00,1,26.45,26.45,27.11,-0.66,ĐH Y Dược TP.HCM,Răng hàm mặt,Sức khỏe,30.0,27.11,B00|T+H+S,B00,26.45,30.0,0,2,,ok
