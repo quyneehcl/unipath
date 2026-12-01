@@ -381,6 +381,18 @@ several times. Report them only as a side table, if at all.
 | All methods incl. Ridge/Hybrid (RQ3) | 2024–2026 | 108 |
 
 2022 rows are training data for Hybrid only. Every method must be scored on exactly these rows.
+Take the list of test rows from `forecasts_pm.csv` and join every method to it
+(do not filter by `status`: PM and the baselines use different status names):
+
+```python
+pm = pd.read_csv("data/processed/forecasts_pm.csv")
+keys = ["year", "program_id", "combo"]
+test = pm.loc[(pm.is_main == 1) & pm.year.between(2023, 2026),
+              keys + ["p_actual_clamped"]]                      # 144 rows (108 for 2024–2026)
+fc = pd.concat([pm, pd.read_csv("data/processed/forecasts_baseline.csv")])
+scored = test.merge(fc.drop(columns="p_actual_clamped"), on=keys)
+assert (scored.groupby("method").size() == len(test)).all()     # same rows for every method
+```
 
 **3. Robustness checks** (Methodology 6.6): drop `flag_cert == 2`; drop the 6 composite-score
 rows of 2026 (`year == 2026` and university HCMUS or SPKT).
@@ -415,6 +427,13 @@ top10     = p_to_score(t, 0.1)                          # ΔTop10: same way
 - Do not train on `formula_change == 1` rows; keep them in the test set and report them separately.
 - Bootstrap: resample by `program_id`. RQ2 combo size: `N` in `percentile_tables.parquet`.
 
-**6. Still to decide (step 6):** whether percentile metrics leave out the 2 main rows with
-`p_actual_clamped == 1` (HCMUE and HNUE Ngữ văn C00 2026, cutoffs above the top exam score,
-most likely because of priority points). MAE on the 30-point scale keeps them.
+**6. Percentile metrics leave out the 2 clamped rows (decided 1/12).** `MAE_p` is computed
+without the 2 main rows with `p_actual_clamped == 1` (HCMUE and HNUE Ngữ văn C00 2026: the
+cutoffs are above the top exam score, most likely because of priority points), for every method:
+n = 142 for 2023–2026, 106 for 2024–2026. Reason: both the actual cutoff and the forecasts sit at
+the top of the table, so `p_err` is about 0 even when the forecast is 2 points off (PM),
+which would reward every method for free. MAE and Within ±0.5 keep all rows (144 / 108).
+Leaving them out changes MAE_p by under 0.001 and does not change the ranking.
+```python
+mae_p = scored[scored.p_actual_clamped == 0].groupby("method").p_err.apply(lambda v: v.abs().mean())
+```
