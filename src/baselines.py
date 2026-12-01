@@ -38,13 +38,6 @@ DEFAULT_OUT = PROCESSED / "forecasts_baseline.csv"
 DEFAULT_MISSING = PROCESSED / "baseline_missing_prev.csv"
 
 METHOD_YEARS = {"B1": range(2022, 2027), "B2": range(2023, 2027)}
-ROWS_PER_YEAR = {
-    "B1": {2022: 37, 2023: 37, 2024: 36, 2025: 57, 2026: 40},
-    "B2": {2023: 37, 2024: 36, 2025: 57, 2026: 40},
-}
-MAIN_PER_YEAR = 36
-EXPECTED_MAIN = {"B1": 180, "B2": 144}
-
 # Column order of data/processed/forecasts_pm.csv (starts with `method`).
 COLS = [
     "method", "year", "program_id", "university", "program_name", "field", "combo",
@@ -333,17 +326,21 @@ def check(fc: pd.DataFrame, pm: pd.DataFrame) -> None:
                          "dist_id", "p_actual", "p_actual_clamped"]
                  ].drop_duplicates(keys)
 
-    for method in METHOD_YEARS:
+    # Expected coverage comes from forecasts_pm.csv (same target rows as PM),
+    # so adding or dropping PM rows does not break --check.
+    for method, years in METHOD_YEARS.items():
         sub = fc[fc["method"] == method]
+        pm_years = pm[pm["year"].isin(years)]
+        expected = pm_years.groupby("year").size().to_dict()
         counts = sub.groupby("year").size().to_dict()
-        if counts != ROWS_PER_YEAR[method]:
+        if counts != expected:
             raise AssertionError(
-                f"{method} row counts {counts}, expected {ROWS_PER_YEAR[method]}")
-        main = sub[sub["is_main"] == 1]
-        if (not (main.groupby("year").size() == MAIN_PER_YEAR).all()
-                or len(main) != EXPECTED_MAIN[method]):
-            raise AssertionError(f"{method} main rows {len(main)}, expected "
-                                 f"{EXPECTED_MAIN[method]} ({MAIN_PER_YEAR} per year)")
+                f"{method} row counts {counts}, expected {expected} (from PM)")
+        exp_main = pm_years[pm_years["is_main"] == 1].groupby("year").size().to_dict()
+        got_main = sub[sub["is_main"] == 1].groupby("year").size().to_dict()
+        if got_main != exp_main:
+            raise AssertionError(
+                f"{method} main rows {got_main}, expected {exp_main} (from PM)")
 
         m = sub.merge(pm_rows, on=keys, suffixes=("", "_pm"), validate="one_to_one")
         if len(m) != len(sub):
