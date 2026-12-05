@@ -208,6 +208,12 @@ def build_features(pm: pd.DataFrame, tables: dict | None = None,
     return f[FEATURE_COLUMNS + FIELD_COLS + ["prev_year", "dist_id", "prev_dist_id"]].reset_index(drop=True)
 
 
+def train_mask(feat: pd.DataFrame, t: int) -> pd.Series:
+    """Training rows for test year t: FIRST_TRAIN_YEAR..t-1, main rows, no formula change."""
+    return (feat["year"].between(FIRST_TRAIN_YEAR, t - 1)
+            & (feat["is_main"] == 1) & (feat["formula_change"] == 0))
+
+
 def rolling_fit_predict(feat: pd.DataFrame, X_cols: list[str], y_col: str,
                         base_col: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Expanding-window Ridge for t in TEST_YEARS.
@@ -215,12 +221,39 @@ def rolling_fit_predict(feat: pd.DataFrame, X_cols: list[str], y_col: str,
     Train: FIRST_TRAIN_YEAR <= year <= t-1, is_main == 1, formula_change == 0.
     Test : every row of year t (main and non-main).
     Pipeline(StandardScaler, Ridge) + GridSearchCV over ALPHAS with LeaveOneGroupOut
-    (groups = year), scoring = neg_mean_absolute_error.
+    (groups = year, so the scaler is re-fit inside every fold), scoring = neg MAE.
     pred_30 = base_col + y_hat.
     Returns (predictions: year, program_id, combo, pred_30;
-             coefs: test_year, alpha, one column per feature).
+             coefs: test_year, n_train, alpha, cv_mae, intercept, one column per feature
+             (coefficients on standardised features)).
     """
-    raise NotImplementedError
+    from sklearn.linear_model import Ridge
+    from sklearn.model_selection import GridSearchCV, LeaveOneGroupOut
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    keys = ["year", "program_id", "combo"]
+    preds, coefs = [], []
+    for t in TEST_YEARS:
+        tr = feat[train_mask(feat, t)]
+        te = feat[feat["year"] == t]
+        assert tr[X_cols + [y_col]].notna().all().all(), f"{t}: NaN in training data"
+        assert te[X_cols + [base_col]].notna().all().all(), f"{t}: NaN in test features"
+
+        pipe = Pipeline([("sc", StandardScaler()), ("r", Ridge())])
+        gs = GridSearchCV(pipe, {"r__alpha": ALPHAS}, cv=LeaveOneGroupOut(),
+                          scoring="neg_mean_absolute_error")
+        gs.fit(tr[X_cols], tr[y_col], groups=tr["year"])
+
+        out = te[keys].copy()
+        out["pred_30"] = te[base_col].to_numpy() + gs.predict(te[X_cols])
+        preds.append(out)
+
+        r = gs.best_estimator_.named_steps["r"]
+        coefs.append({"test_year": t, "n_train": len(tr),
+                      "alpha": gs.best_params_["r__alpha"], "cv_mae": -gs.best_score_,
+                      "intercept": r.intercept_, **dict(zip(X_cols, r.coef_))})
+    return pd.concat(preds, ignore_index=True), pd.DataFrame(coefs)
 
 
 # ---------------------------------------------------------------------------
