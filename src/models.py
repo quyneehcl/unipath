@@ -62,27 +62,84 @@ OUT_COLUMNS = [
 # Hải Ngọc
 # ---------------------------------------------------------------------------
 def dist_stats(tables_path: Path = DEFAULT_TABLES) -> pd.DataFrame:
-    """Median and top-10% score of every distribution, on its ORIGINAL scale.
+    t = pd.read_parquet(tables_path)
+    rows = []
+    for (y, d), g in t.groupby(["year", "dist_id"]):
+        g = g.sort_values("p_upper")
+        p, s = g["p_upper"].to_numpy(float), g["score"].to_numpy(float)
+        rows.append({"year": y, "dist_id": d,
+                     "median": np.interp(0.5, p, s),
+                     "top10": np.interp(0.1, p, s)})
+    return pd.DataFrame(rows)
 
-    For each (year, dist_id): sort by p_upper ascending, then
-      median = np.interp(0.5, p_upper, score), top10 = np.interp(0.1, p_upper, score).
-    Returns columns: year, dist_id, median, top10.
-    (Conversion to the 30-point scale happens in build_features, using scale / prev_scale.)
-    """
-    raise NotImplementedError
 
+from pm import Dist  # hoặc src.pm
 
-def add_eval_cols(fc: pd.DataFrame, tables: dict) -> pd.DataFrame:
-    """From pred_30 add pred (= pred_30 * scale / 30, rounded to 2 dp), err_30, p_pred,
-    p_actual, p_err, clamped, p_actual_clamped – same definitions as 5a. Year t's
-    distribution is looked up via dist_id."""
-    raise NotImplementedError
+def add_eval_cols(fc, tables):
+    out = fc.copy()
+    pred, p_pred, p_act, clamp, act_clamp = [], [], [], [], []
+    for r in out.itertuples(index=False):
+        d = tables[(r.year, r.dist_id)]
+        pr = round(r.pred_30 * r.scale / 30, 2)
+        pp, c1 = d.score_to_p(pr)
+        pa, c2 = d.score_to_p(r.cutoff)
+        pred.append(pr); p_pred.append(pp); p_act.append(pa)
+        clamp.append(int(c1)); act_clamp.append(int(c2))
+    out["pred"] = pred
+    out["p_pred"] = np.round(p_pred, 6)
+    out["p_actual"] = np.round(p_act, 6)
+    out["p_err"] = out["p_pred"] - out["p_actual"]
+    out["err_30"] = out["pred_30"] - out["actual_30"]
+    out["clamped"] = clamp
+    out["p_actual_clamped"] = act_clamp
+    return out
 
 
 def check(fc: pd.DataFrame, pm: pd.DataFrame) -> None:
-    """108 main rows for 2024–2026 per method, matching the is_main == 1 rows of
-    forecasts_pm.csv on (year, program_id, combo); no NaN in METRICS."""
-    raise NotImplementedError
+    """Kiểm tra forecasts_ml.csv: 108 dòng chính 2024–2026 mỗi method, khớp PM,
+    không NaN, dấu err_30 và p_err đúng."""
+    keys = ["year", "program_id", "combo"]
+    metrics = ["pred_30", "actual_30", "err_30", "p_err"]
+    tol = 1e-3
+
+    pm_main = pm.loc[(pm["is_main"] == 1) & pm["year"].isin(TEST_YEARS),
+                     keys + ["actual_30"]]
+    if len(pm_main) != 108:
+        raise AssertionError(f"PM có {len(pm_main)} dòng chính 2024–2026, kỳ vọng 108")
+        
+    for method, sub in fc.groupby("method"):
+        main = sub[(sub["is_main"] == 1) & sub["year"].isin(TEST_YEARS)]
+
+        if len(main) != 108:
+            raise AssertionError(f"{method}: {len(main)} dòng chính, kỳ vọng 108")
+        if main.duplicated(keys).any():
+            raise AssertionError(f"{method}: trùng (year, program_id, combo)")
+
+        m = main.merge(pm_main, on=keys, suffixes=("", "_pm"),
+                       how="outer", indicator=True, validate="one_to_one")
+        if not (m["_merge"] == "both").all():
+            raise AssertionError(f"{method}: dòng chính không khớp forecasts_pm.csv")
+        if (m["actual_30"] - m["actual_30_pm"]).abs().max() > tol:
+            raise AssertionError(f"{method}: actual_30 khác forecasts_pm.csv")
+
+        if main[metrics].isna().any().any():
+            missing = main[metrics].isna().sum()
+            raise AssertionError(f"{method}: NaN ở\n{missing[missing > 0]}")
+
+        if (main["err_30"] - (main["pred_30"] - main["actual_30"])).abs().max() > tol:
+            raise AssertionError(f"{method}: err_30 != pred_30 - actual_30")
+
+        # p_upper giảm khi điểm tăng: pred > cutoff thì p_err < 0 và ngược lại.
+        # Bỏ qua dòng bị clamp, vì khi đó p không còn phản ánh đúng điểm.
+        ok = (main["clamped"] == 0) & (main["p_actual_clamped"] == 0)
+        above = ok & (main["pred"] > main["cutoff"])
+        below = ok & (main["pred"] < main["cutoff"])
+        if (main.loc[above, "p_err"] > 1e-9).any():
+            raise AssertionError(f"{method}: pred > cutoff nhưng p_err > 0")
+        if (main.loc[below, "p_err"] < -1e-9).any():
+            raise AssertionError(f"{method}: pred < cutoff nhưng p_err < 0")
+
+    print("check: tất cả kiểm tra đạt")
 
 
 # ---------------------------------------------------------------------------
