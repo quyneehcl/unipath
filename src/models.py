@@ -73,8 +73,6 @@ def dist_stats(tables_path: Path = DEFAULT_TABLES) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-from pm import Dist  # hoặc src.pm
-
 def add_eval_cols(fc, tables):
     out = fc.copy()
     pred, p_pred, p_act, clamp, act_clamp = [], [], [], [], []
