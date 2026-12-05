@@ -73,8 +73,6 @@ def dist_stats(tables_path: Path = DEFAULT_TABLES) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-from pm import Dist  # hoặc src.pm
-
 def add_eval_cols(fc, tables):
     out = fc.copy()
     pred, p_pred, p_act, clamp, act_clamp = [], [], [], [], []
@@ -145,17 +143,69 @@ def check(fc: pd.DataFrame, pm: pd.DataFrame) -> None:
 # ---------------------------------------------------------------------------
 # Quyên
 # ---------------------------------------------------------------------------
-def build_features(pm: pd.DataFrame, tables: dict, stats: pd.DataFrame | None = None) -> pd.DataFrame:
-    """One row per forecasts_pm.csv row (2022–2026), columns FEATURE_COLUMNS + field_*.
+FIELD_CODES = {  # one-hot column suffixes (ASCII, fixed set so every year has the same columns)
+    "CNTT": "cntt", "Kỹ thuật": "ky_thuat", "Kinh doanh": "kinh_doanh",
+    "Sư phạm": "su_pham", "Sức khỏe": "suc_khoe", "Ngôn ngữ": "ngon_ngu",
+}
+FIELD_COLS = [f"field_{c}" for c in FIELD_CODES.values()]
+
+
+def _p_of(tables: dict, year: int, dist_id: str, c: float) -> float:
+    """p_upper of score c in (year, dist_id), linear interpolation (decision 23/11)."""
+    return tables[(int(year), str(dist_id))].score_to_p(float(c))[0]
+
+
+def build_features(pm: pd.DataFrame, tables: dict | None = None,
+                   stats: pd.DataFrame | None = None) -> pd.DataFrame:
+    """One row per forecasts_pm.csv row (2022–2026), columns FEATURE_COLUMNS + FIELD_COLS.
 
     C_prev_30  = prev_cutoff * 30 / prev_scale
-    p_prev     = from forecasts_pm.csv (re-computed once with np.interp on prev_dist_id to verify)
+    p_prev     = from forecasts_pm.csv; if `tables` is given it is re-computed with np.interp on
+                 (prev_year, prev_dist_id) and must match (same row PM used, incl. ok_combo_switch)
     pm_pred_30 = pred_30 (PM);  C_30 = actual_30
     dC_30      = C_30 - C_prev_30;  e_pm_30 = C_30 - pm_pred_30
-    dMedian    = median(dist_id) * 30 / scale - median(prev_dist_id) * 30 / prev_scale
+    dMedian    = median(year, dist_id) * 30 / scale - median(prev_year, prev_dist_id) * 30 / prev_scale
     dTop10     = same with top10.  Both NaN until `stats` (dist_stats output) is passed.
     """
-    raise NotImplementedError
+    need = ["year", "program_id", "combo", "is_main", "field", "scale", "formula_change",
+            "prev_year", "prev_cutoff", "prev_scale", "p_prev", "pred_30", "actual_30",
+            "dist_id", "prev_dist_id"]
+    missing = set(need) - set(pm.columns)
+    assert not missing, f"forecasts_pm.csv missing columns {missing}"
+    unknown = set(pm["field"]) - set(FIELD_CODES)
+    assert not unknown, f"unknown field values {unknown}"
+
+    f = pm[need].copy()
+    f["C_prev_30"] = f["prev_cutoff"] * 30 / f["prev_scale"]
+    f["pm_pred_30"] = f["pred_30"]
+    f["C_30"] = f["actual_30"]
+    f["dC_30"] = f["C_30"] - f["C_prev_30"]
+    f["e_pm_30"] = f["C_30"] - f["pm_pred_30"]
+
+    if tables is not None:
+        p_check = np.array([_p_of(tables, y, d, c) for y, d, c in
+                            zip(f["prev_year"], f["prev_dist_id"], f["prev_cutoff"])])
+        diff = np.abs(p_check - f["p_prev"].to_numpy())
+        assert diff.max() < 1e-6, f"p_prev mismatch, max diff {diff.max():.2e}"
+
+    for name, code in FIELD_CODES.items():
+        f[f"field_{code}"] = (f["field"] == name).astype(int)
+
+    if stats is None:
+        f["dMedian"] = np.nan
+        f["dTop10"] = np.nan
+    else:
+        st = stats[["year", "dist_id", "median", "top10"]]
+        cur = f[["year", "dist_id"]].merge(st, on=["year", "dist_id"], how="left")
+        prev = f[["prev_year", "prev_dist_id"]].merge(
+            st.rename(columns={"year": "prev_year", "dist_id": "prev_dist_id"}),
+            on=["prev_year", "prev_dist_id"], how="left")
+        for col, out in [("median", "dMedian"), ("top10", "dTop10")]:
+            f[out] = (cur[col].to_numpy() * 30 / f["scale"].to_numpy()
+                      - prev[col].to_numpy() * 30 / f["prev_scale"].to_numpy())
+        assert f[["dMedian", "dTop10"]].notna().all().all(), "dist_stats missing some (year, dist_id)"
+
+    return f[FEATURE_COLUMNS + FIELD_COLS + ["prev_year", "dist_id", "prev_dist_id"]].reset_index(drop=True)
 
 
 def rolling_fit_predict(feat: pd.DataFrame, X_cols: list[str], y_col: str,
@@ -192,8 +242,7 @@ def main(argv=None):
 
     tables = load_tables(args.tables)
     feat = build_features(pm, tables, dist_stats(args.tables))
-    field_cols = [c for c in feat.columns if c.startswith("field_")]
-    x_ridge = X_BASE + field_cols
+    x_ridge = X_BASE + FIELD_COLS
 
     ridge, coef_r = rolling_fit_predict(feat, x_ridge, "dC_30", "C_prev_30")
     hybrid, coef_h = rolling_fit_predict(feat, x_ridge + ["pm_pred_30"], "e_pm_30", "pm_pred_30")
