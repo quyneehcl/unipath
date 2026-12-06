@@ -268,9 +268,9 @@ def main(argv=None):
     ap.add_argument("--check", action="store_true", help="only validate an existing --out file")
     args = ap.parse_args(argv)
 
-    pm = pd.read_csv(args.pm)
+    pm = pd.read_csv(args.pm, encoding="utf-8-sig")
     if args.check:
-        check(pd.read_csv(args.out), pm)
+        check(pd.read_csv(args.out, encoding="utf-8-sig"), pm)
         return
 
     tables = load_tables(args.tables)
@@ -279,8 +279,42 @@ def main(argv=None):
 
     ridge, coef_r = rolling_fit_predict(feat, x_ridge, "dC_30", "C_prev_30")
     hybrid, coef_h = rolling_fit_predict(feat, x_ridge + ["pm_pred_30"], "e_pm_30", "pm_pred_30")
-    # TODO (Hải Ngọc): tag method, merge PM metadata, add_eval_cols, check, write args.out / args.coefs
-    raise NotImplementedError
+
+    keys = ["year", "program_id", "combo"]
+    meta_cols = ["university", "program_name", "field", "scale", "cutoff", "dist_id",
+                 "is_main", "formula_change", "flag_cert", "combo_offset", "actual_30"]
+    meta = pm.loc[pm["year"].isin(TEST_YEARS), keys + meta_cols]
+
+    frames = []
+    for method, preds in (("Ridge", ridge), ("Hybrid", hybrid)):
+        f = preds.merge(meta, on=keys, how="left", validate="one_to_one")
+        if f[meta_cols].isna().any().any():
+            raise AssertionError(f"{method}: thiếu metadata sau khi ghép với forecasts_pm.csv")
+        f.insert(0, "method", method)
+        f["status"] = "ok"
+        frames.append(add_eval_cols(f, tables))
+
+    out = pd.concat(frames, ignore_index=True).reindex(columns=OUT_COLUMNS)
+    out = out.sort_values(["method", "year", "program_id", "combo"],
+                          ascending=[False, True, True, True], kind="stable").reset_index(drop=True)
+
+    check(out, pm)
+
+    coefs = pd.concat([coef_r.assign(method="Ridge"), coef_h.assign(method="Hybrid")],
+                      ignore_index=True)
+    coefs = coefs[["method"] + [c for c in coefs.columns if c != "method"]]
+
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.coefs.parent.mkdir(parents=True, exist_ok=True)
+    out.to_csv(args.out, index=False, encoding="utf-8-sig")
+    coefs.to_csv(args.coefs, index=False, encoding="utf-8-sig")
+
+    print(f"wrote {args.out} ({len(out)} rows)")
+    print(f"wrote {args.coefs} ({len(coefs)} rows)")
+    main_rows = out[out["is_main"] == 1]
+    print("MAE (30-pt, main rows) by method and year:")
+    print(main_rows.groupby(["method", "year"])["err_30"]
+          .apply(lambda e: round(e.abs().mean(), 3)).unstack().to_string())
 
 
 if __name__ == "__main__":
