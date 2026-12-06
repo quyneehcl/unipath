@@ -362,6 +362,53 @@ python src/baselines.py --check
 
 ---
 
+
+## Step 5b: Ridge and Hybrid Ridge (`src/models.py`)
+
+```bash
+python src/models.py           # step 5b, writes forecasts_ml.csv and ml_coefs.csv
+python src/models.py --check   # validate an existing forecasts_ml.csv
+```
+
+**Output**
+
+| File | Rows | Content |
+|---|---|---|
+| `data/processed/forecasts_ml.csv` | 266 | Ridge and Hybrid forecasts for 2024–2026. Per method: 108 main rows (`is_main = 1`) and 25 non-main rows (`is_main = 0`). |
+| `reports/ml_coefs.csv` | 6 | One row per method and test year: `n_train`, `alpha`, `cv_mae`, `intercept`, and one coefficient per feature (on standardised features). |
+
+`forecasts_ml.csv` uses the same shared columns as `forecasts_pm.csv` and `forecasts_baseline.csv`
+(`method, year, program_id, combo, is_main, pred, pred_30, actual_30, err_30, p_err`), so step 6
+can stack the three files with `pd.concat`.
+
+**Methods**
+
+- **Ridge** predicts the change in the 30-point cutoff, `dC_30 = C_t − C_{t−1}`.
+- **Hybrid** predicts the error of PM, `e_pm_30 = C_t − pred_30(PM)`, so it learns a correction to PM.
+
+Features (10): `C_prev_30`, `p_prev`, `dMedian`, `dTop10`, and six field dummies. Hybrid adds `pm_pred_30`.
+
+**Training rule.** For test year t, train on 2022 to t−1, main rows only, excluding
+`formula_change == 1`. This drops 4 training rows (ULIS 2025 ×3, UET_CN8 2022).
+
+**Fitting.** `Pipeline(StandardScaler, Ridge)` with `GridSearchCV` over `alpha` in
+`logspace(−3, 3, 13)`, using leave-one-year-out CV on the training years only. The test set is
+not used to choose `alpha`.
+
+**Notes**
+
+- `status` is `ok` or `clamped` (`clamped == 1`: forecast outside the year's percentile table).
+  PM uses `ok` and `ok_combo_switch`, so do not filter the files on `status` together.
+- OU 2026 (`D01`, `D14`) has `formula_change == 1` and is in the test set; report it separately.
+- Non-main rows are descriptive only: their cutoffs are set from the main row, so they are not
+  independent observations. Use `is_main == 1` for every statistic.
+- For test year 2024 there are only two training years (2022–2023), so two leave-one-year-out
+  folds with about 36 main rows each. The selected `alpha` varies with a sample this small, so
+  the coefficients are unstable and 2024 results should be read with caution.
+
+---
+
+
 ## Rules for the next steps (5b, 6, 7)
 
 **1. Count main rows only.** Results use `is_main == 1` (36 rows per year).
