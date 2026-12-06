@@ -291,8 +291,9 @@ def main(argv=None):
         if f[meta_cols].isna().any().any():
             raise AssertionError(f"{method}: thiếu metadata sau khi ghép với forecasts_pm.csv")
         f.insert(0, "method", method)
-        f["status"] = "ok"
-        frames.append(add_eval_cols(f, tables))
+        f = add_eval_cols(f, tables)
+        f["status"] = np.where(f["clamped"] == 1, "clamped", "ok")
+        frames.append(f)
 
     out = pd.concat(frames, ignore_index=True).reindex(columns=OUT_COLUMNS)
     out = out.sort_values(["method", "year", "program_id", "combo"],
