@@ -423,7 +423,7 @@ pred, pred_30, actual_30, err_30, p_err`), so step 6 can stack the three files.
 
 - `status` is `ok` or `clamped` (`clamped == 1`: forecast outside the year's percentile table).
   PM uses `ok` and `ok_combo_switch`, so do not filter the three files on `status` together.
-- OU 2026 (`D01`, `D14`) has `formula_change == 1` and is in the test set; report it separately.
+- OU 2026 (OU_7220204 and OU_7220209, both `D01`) have `formula_change == 1` and are in the test set; report them separately.
 
 ---
 

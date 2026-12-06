@@ -84,6 +84,8 @@ def add_eval_cols(fc, tables):
         pred.append(pr); p_pred.append(pp); p_act.append(pa)
         clamp.append(int(c1)); act_clamp.append(int(c2))
     out["pred"] = pred
+    # pred_30 from the rounded pred, as in pm.py / baselines.py, so err_30 and p_err use the same forecast
+    out["pred_30"] = out["pred"] * 30 / out["scale"]
     out["p_pred"] = np.round(p_pred, 6)
     out["p_actual"] = np.round(p_act, 6)
     out["p_err"] = out["p_pred"] - out["p_actual"]
