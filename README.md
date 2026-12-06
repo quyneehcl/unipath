@@ -365,6 +365,68 @@ python src/baselines.py --check
 ```
 
 ---
+## Step 5b: Ridge and Hybrid Ridge (`src/models.py`)
+
+```bash
+python src/models.py           # ~10 s, writes forecasts_ml.csv and ml_coefs.csv
+python src/models.py --check   # validate an existing forecasts_ml.csv
+```
+
+**The idea:** two learned corrections to the forecast, both fitted on past years only, with an
+expanding training window. Ridge predicts how much the cutoff will move. Hybrid starts from the PM
+forecast and predicts how much PM will miss.
+
+- **Ridge** predicts the change in the 30-point cutoff, `dC_30 = C_t − C_{t−1}`, and forecasts
+  `pred_30 = C_{t−1} + dC_30_hat`.
+- **Hybrid** predicts the PM error, `e_pm_30 = C_t − pred_30(PM)`, and forecasts
+  `pred_30 = pred_30(PM) + e_pm_30_hat`. It learns only a correction to PM.
+
+**Features (10):** `C_prev_30`, `p_prev`, `dMedian`, `dTop10` (change in the median and top-10%
+score between the two distributions, on the 30-point scale), and six field dummies. Hybrid adds
+`pm_pred_30`.
+
+**Training rule.** For test year t, train on 2022 to t−1, main rows only (`is_main == 1`),
+excluding rows with `formula_change == 1`. This drops 4 training rows (ULIS 2025 ×3, UET_CN8 2022).
+Training sizes are 71, 107 and 140 rows for test years 2024, 2025 and 2026.
+
+**Fitting.** `Pipeline(StandardScaler, Ridge)` with `GridSearchCV` over `alpha` in
+`logspace(−3, 3, 13)`, using leave-one-year-out CV on the training years only. The test set is
+never used to choose `alpha`.
+
+**Output**
+
+`data/processed/forecasts_ml.csv`: 266 rows, 133 per method (108 main + 25 non-main). Columns
+match `forecasts_pm.csv` and `forecasts_baseline.csv` (`method, year, program_id, combo, is_main,
+pred, pred_30, actual_30, err_30, p_err`), so step 6 can stack the three files.
+
+`reports/ml_coefs.csv`: 6 rows, one per method and test year, with `n_train`, `alpha`, `cv_mae`,
+`intercept`, and one coefficient per feature (on standardised features).
+
+**Limitations**
+
+- **Alpha sits on the grid edge in 2024 and 2025.** For both methods the CV selects `alpha = 1000`,
+  the upper end of the grid. Ridge 2026 selects `alpha = 0.001`, the lower end. Hybrid 2026 selects
+  `alpha = 1.0`, inside the grid. Edge choices mean the CV curve did not show a clear optimum.
+- **In 2024 and 2025 the models are close to a constant shift.** With `alpha = 1000`, every feature
+  coefficient is below 0.05 in absolute value. The forecast is then approximately the baseline
+  (`C_prev_30` for Ridge, `pm_pred_30` for Hybrid) plus the training intercept. The Hybrid intercepts
+  are negative (−0.31 in 2024, −0.26 in 2025), so the correction is a downward shift of PM.
+- **In 2026 the coefficients are large and not individually interpretable.** `C_prev_30` and
+  `p_prev` are strongly correlated, so their separate coefficients (e.g. 0.82 and 1.03 for Ridge)
+  should not be read as the importance of each feature.
+- **Small training samples.** The 2024 test year has two training years (2022–2023), so two
+  leave-one-year-out folds with about 36 main rows each. Results for 2024 should be read with caution.
+- **Non-main rows are descriptive only.** Their cutoffs are set from the main row, so they are not
+  independent observations. Use `is_main == 1` for every statistic.
+
+**Notes**
+
+- `status` is `ok` or `clamped` (`clamped == 1`: forecast outside the year's percentile table).
+  PM uses `ok` and `ok_combo_switch`, so do not filter the three files on `status` together.
+- OU 2026 (`D01`, `D14`) has `formula_change == 1` and is in the test set; report it separately.
+
+---
+
 
 ## Rules for the next steps (5b, 6, 7)
 
