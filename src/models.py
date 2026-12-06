@@ -283,12 +283,14 @@ def main(argv=None):
     keys = ["year", "program_id", "combo"]
     meta_cols = ["university", "program_name", "field", "scale", "cutoff", "dist_id",
                  "is_main", "formula_change", "flag_cert", "combo_offset", "actual_30"]
-    meta = pm.loc[pm["year"].isin(TEST_YEARS), keys + meta_cols]
+    required = [c for c in meta_cols if c != "combo_offset"]  # combo_offset trống ở dòng chính
+    meta = pm.loc[pm["year"].isin(TEST_YEARS), keys + meta_cols].copy()
+    meta["combo_offset"] = meta["combo_offset"].fillna("")
 
     frames = []
     for method, preds in (("Ridge", ridge), ("Hybrid", hybrid)):
         f = preds.merge(meta, on=keys, how="left", validate="one_to_one")
-        if f[meta_cols].isna().any().any():
+        if f[required].isna().any().any():
             raise AssertionError(f"{method}: thiếu metadata sau khi ghép với forecasts_pm.csv")
         f.insert(0, "method", method)
         f = add_eval_cols(f, tables)
