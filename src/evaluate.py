@@ -249,25 +249,134 @@ def check(res: pd.DataFrame) -> None:
 #   - "drop_flag_cert2":   flag_cert != 2
 #   - "drop_composite2026": not (year == 2026 and university is HCMUS or SPKT)  (6 rows)
 # Descriptive only (summarize, no bootstrap; analysis = "descriptive"):
-#   - flag_cert == 0 / 1 / 2;  formula_change == 1 (OU 2026 ×2)
+#   - flag_cert == 0 / 1 / 2; formula_change == 1 (ULIS 2025 ×3, OU 2026 ×2)
 # Sensitivity: PM from forecasts_pm_keep_ct2006.csv vs main PM (analysis = "sensitivity").
-SUBSETS: dict = {}
-DESCRIPTIVE: dict = {}
+SUBSETS = {
+    "drop_flag_cert2": lambda scored: scored["flag_cert"] != 2,
+    "drop_composite2026": lambda scored: ~(
+        scored["year"].eq(2026) & scored["program_id"].str.startswith(("HCMUS_", "SPKT_"))
+    ),
+}
+DESCRIPTIVE = {
+    "flag_cert0": lambda scored: scored["flag_cert"] == 0,
+    "flag_cert1": lambda scored: scored["flag_cert"] == 1,
+    "flag_cert2": lambda scored: scored["flag_cert"] == 2,
+    "formula_change1": lambda scored: scored["formula_change"] == 1,
+}
 
 
 def run_subsets(fc: pd.DataFrame, n_boot: int, seed: int) -> pd.DataFrame:
-    """TODO (Thảo Linh): robustness + descriptive subsets + keep_ct2006 sensitivity."""
-    return pd.DataFrame(columns=RESULT_COLUMNS)
+    """Run robustness, descriptive, and ct2006 sensitivity analyses on both test sets."""
+    parts = []
+    for test_set in TEST_SETS:
+        scored = load_scored(test_set, fc)
+        for name, mask_fn in SUBSETS.items():
+            subset = scored.loc[mask_fn(scored)].copy()
+            parts.append(summarize(subset, test_set, analysis="robustness", subset=name))
+            parts.append(bootstrap(subset, test_set, n_boot, seed,
+                                   analysis="robustness", subset=name))
+        for name, mask_fn in DESCRIPTIVE.items():
+            subset = scored.loc[mask_fn(scored)].copy()
+            parts.append(summarize(subset, test_set, analysis="descriptive", subset=name))
+
+    alt_path = PROCESSED / "forecasts_pm_keep_ct2006.csv"
+    alt_pm = pd.read_csv(alt_path, encoding="utf-8-sig")
+    missing = set(fc.columns) - set(alt_pm.columns)
+    assert not missing, f"{alt_path.name} missing columns {missing}"
+    sensitivity_fc = pd.concat(
+        [fc.loc[fc["method"] != "PM"], alt_pm[fc.columns]], ignore_index=True
+    )
+    for test_set in TEST_SETS:
+        scored = load_scored(test_set, sensitivity_fc)
+        pm_only = scored.loc[scored["method"] == "PM"]
+        parts.append(summarize(pm_only, test_set, analysis="sensitivity",
+                               subset="keep_ct2006"))
+    return pd.concat(parts, ignore_index=True).reindex(columns=RESULT_COLUMNS)
 
 
 def by_field(fc: pd.DataFrame) -> pd.DataFrame:
-    """TODO (Thảo Linh): summarize() per field (field = field name), descriptive, no bootstrap."""
-    return pd.DataFrame(columns=RESULT_COLUMNS)
+    """Summarize each field separately for both test sets; field subsets are descriptive only."""
+    parts = []
+    for test_set in TEST_SETS:
+        scored = load_scored(test_set, fc)
+        for field in sorted(scored["field"].dropna().unique()):
+            field_rows = scored.loc[scored["field"] == field]
+            parts.append(summarize(field_rows, test_set, analysis="by_field",
+                                   subset="all", field=field))
+    return pd.concat(parts, ignore_index=True).reindex(columns=RESULT_COLUMNS)
 
 
 def make_figures(res: pd.DataFrame, fc: pd.DataFrame, out_dir: Path = FIGURES) -> None:
-    """TODO (Thảo Linh): MAE by test year per method; forest plot of diff_MAE CIs;
-    boxplot of err_30 per method; MAE by field. Save PNGs to reports/figures/."""
+    """Save yearly MAE, diff-MAE CIs, error distributions, and field MAE plots."""
+    import matplotlib.pyplot as plt
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    yearly = res.loc[
+        (res["analysis"] == "main") & (res["subset"] == "all")
+        & (res["metric"] == "MAE") & (res["year"] != "all")
+        & (res["field"] == "all")
+    ]
+    fig, ax = plt.subplots(figsize=(8, 5))
+    for method in METHODS:
+        test_set = "RQ1" if method in ("B1", "B2", "PM") else "RQ3"
+        points = yearly.loc[
+            (yearly["test_set"] == test_set) & (yearly["method"] == method)
+        ].sort_values("year")
+        if not points.empty:
+            ax.plot(points["year"], points["value"], marker="o", label=method)
+    ax.set(title="MAE by test year", xlabel="Test year", ylabel="MAE (30-point scale)")
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(out_dir / "mae_by_year.png", dpi=150)
+    plt.close(fig)
+
+    forest = res.loc[
+        (res["analysis"] == "main") & (res["subset"] == "all")
+        & (res["metric"] == "diff_MAE") & (res["year"] == "all")
+        & (res["field"] == "all")
+    ].copy()
+    forest = forest.sort_values(["test_set", "method"]).reset_index(drop=True)
+    fig, ax = plt.subplots(figsize=(9, max(4, 0.45 * len(forest))))
+    y = np.arange(len(forest))
+    ax.errorbar(
+        forest["value"], y,
+        xerr=[forest["value"] - forest["ci_lo"], forest["ci_hi"] - forest["value"]],
+        fmt="o", capsize=3,
+    )
+    ax.axvline(0, color="black", linewidth=1, linestyle="--")
+    ax.set_yticks(y, [f"{r.test_set}: {r.method}" for r in forest.itertuples()])
+    ax.set(title="Paired bootstrap CI for difference in MAE",
+           xlabel="Difference in MAE (first method − second method)")
+    fig.tight_layout()
+    fig.savefig(out_dir / "forest_diff_mae.png", dpi=150)
+    plt.close(fig)
+
+    scored = load_scored("RQ3", fc)
+    fig, ax = plt.subplots(figsize=(8, 5))
+    methods = [str(m) for m in scored["method"].cat.categories]
+    errors = [scored.loc[scored["method"] == method, "err_30"].to_numpy()
+              for method in methods]
+    ax.boxplot(errors, tick_labels=methods)
+    ax.axhline(0, color="black", linewidth=1, linestyle="--")
+    ax.set(title="Forecast errors by method (RQ3)", ylabel="err_30 (predicted − actual)")
+    fig.tight_layout()
+    fig.savefig(out_dir / "err_30_by_method.png", dpi=150)
+    plt.close(fig)
+
+    by_field_rows = res.loc[
+        (res["analysis"] == "by_field") & (res["subset"] == "all")
+        & (res["test_set"] == "RQ3") & (res["metric"] == "MAE")
+        & (res["year"] == "all") & (res["period"] == "2024-2026")
+    ]
+    field_mae = by_field_rows.pivot(index="field", columns="method", values="value")
+    fig, ax = plt.subplots(figsize=(10, 5))
+    field_mae.reindex(columns=METHODS).plot(kind="bar", ax=ax)
+    ax.set(title="MAE by field (RQ3)", xlabel="Field", ylabel="MAE (30-point scale)")
+    ax.legend(title="Method")
+    fig.tight_layout()
+    fig.savefig(out_dir / "mae_by_field.png", dpi=150)
+    plt.close(fig)
 
 
 # ---------------------------------------------------------------------------
