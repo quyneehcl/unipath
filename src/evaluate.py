@@ -187,9 +187,110 @@ def bootstrap(scored: pd.DataFrame, test_set: str, n_boot: int = N_BOOT, seed: i
     return out
 
 
+N_COMPOSITE_2026 = 6  # HCMUS ×3 + SPKT ×3 main rows in 2026 (README rule 3)
+
+
+def _check_block(m: pd.DataFrame, label: str, methods: list, pairs: list, with_ci: bool,
+                 n_rows: int | None = None, n_p: int | None = None) -> int:
+    """One block of results (one analysis × subset × test set × field, whole test period).
+    Exactly one point row per method × metric, one n for all methods; with_ci: one MAE CI row per
+    method and exactly `pairs` diff_MAE rows, consistent with the point MAE; else no CI rows.
+    n_rows / n_p: expected n (MAE_p n defaults to n_rows - 2 .. n_rows). Returns n_rows."""
+    pts = m[~m["_ci"]]
+    assert len(pts), f"{label}: no rows"
+    cnt = pts.groupby(["method", "metric"]).size()
+    want = pd.MultiIndex.from_product([methods, METRICS], names=["method", "metric"])
+    assert cnt.index.isin(want).all(), f"{label}: unexpected point rows {list(cnt.index.difference(want))}"
+    assert cnt.reindex(want).eq(1).all(), \
+        f"{label}: need one point row per method × metric, got\n{cnt.reindex(want).to_string()}"
+    n_main = pts.loc[pts["metric"] != "MAE_p", "n"].astype(int)
+    assert n_main.nunique() == 1, f"{label}: methods/metrics have different n {sorted(n_main.unique())}"
+    n = int(n_main.iloc[0])
+    if n_rows is not None:
+        assert n == n_rows, f"{label}: n = {n}, expected {n_rows}"
+    n_pp = pts.loc[pts["metric"] == "MAE_p", "n"].astype(int)
+    if n_p is not None:
+        assert (n_pp == n_p).all(), f"{label}: MAE_p n {sorted(n_pp.unique())}, expected {n_p}"
+    else:
+        assert n_pp.between(n - 2, n).all(), f"{label}: MAE_p n {sorted(n_pp.unique())} vs n = {n}"
+
+    cis = m[m["_ci"]]
+    if not with_ci:
+        assert cis.empty, f"{label}: has {len(cis)} CI rows, expected none (descriptive)"
+        return n
+    mae_ci = cis[cis["metric"] == "MAE"]
+    c = mae_ci["method"].value_counts()
+    assert sorted(c.index) == sorted(methods) and (c == 1).all(), \
+        f"{label}: need one MAE CI row per method, got {c.to_dict()}"
+    assert (mae_ci["n"].astype(int) == n).all(), f"{label}: wrong n on MAE CI rows"
+    pt_mae = pts[pts["metric"] == "MAE"].set_index("method")["value"]
+    assert np.allclose(mae_ci.set_index("method")["value"].reindex(methods),
+                       pt_mae.reindex(methods), atol=1e-6), f"{label}: MAE CI rows disagree with point MAE"
+    d = cis[cis["metric"] == "diff_MAE"]
+    assert not d.duplicated("method").any(), f"{label}: duplicate diff_MAE rows"
+    assert (d["n"].astype(int) == n).all(), f"{label}: wrong n on diff_MAE rows"
+    want_pairs = [f"{x} - {y}" for x, y in pairs]
+    assert sorted(d["method"]) == sorted(want_pairs), \
+        f"{label}: diff_MAE pairs {sorted(d['method'])}, expected {sorted(want_pairs)}"
+    for x, y in pairs:
+        v = d.loc[d["method"] == f"{x} - {y}", "value"].iloc[0]
+        assert abs(v - (pt_mae[x] - pt_mae[y])) < 1e-5, f"{label}: {x} - {y} != MAE difference"
+    assert set(cis["metric"]) <= {"MAE", "diff_MAE"}, f"{label}: unexpected CI metrics"
+    return n
+
+
+def _check_breakdown(full: pd.DataFrame, label: str, methods: list, first: int, last: int,
+                     n: int) -> None:
+    """Per-year and period-split rows of one block (all rows of the block, any year / period).
+    Each year present: one point row per method × metric, one n, no CI rows; years lie in
+    first..last and their n add up to the block's n. Each period split inside the test set has
+    rows iff its years have rows, with n = the sum over those years. No other periods."""
+    whole = f"{first}-{last}"
+    yr = full[(full["year"] != "all")]
+    assert (yr["period"] == whole).all(), f"{label}: year rows with period != {whole}"
+    assert not yr["_ci"].any(), f"{label}: CI rows on per-year results"
+    years = yr["year"].astype(int)
+    assert years.between(first, last).all(), f"{label}: years outside {whole}"
+    want = pd.MultiIndex.from_product([methods, METRICS], names=["method", "metric"])
+    n_year = {}
+    for y, g in yr.groupby(years):
+        cnt = g.groupby(["method", "metric"]).size()
+        assert cnt.index.isin(want).all() and cnt.reindex(want).eq(1).all(), \
+            f"{label} {y}: need one row per method × metric"
+        nn = g.loc[g["metric"] != "MAE_p", "n"].astype(int)
+        assert nn.nunique() == 1, f"{label} {y}: different n across methods/metrics"
+        n_year[int(y)] = int(nn.iloc[0])
+        assert g.loc[g["metric"] == "MAE_p", "n"].astype(int).between(n_year[y] - 2, n_year[y]).all(), \
+            f"{label} {y}: MAE_p n out of range"
+    assert sum(n_year.values()) == n, \
+        f"{label}: per-year n add up to {sum(n_year.values())}, expected {n} (years {sorted(n_year)})"
+
+    agg = full[full["year"] == "all"]
+    periods = {whole}
+    for a, b in PERIOD_SPLITS:
+        lo, hi = max(a, first), min(b, last)
+        if lo > hi or (lo, hi) == (first, last):
+            continue
+        per = f"{lo}-{hi}"
+        periods.add(per)
+        g = agg[agg["period"] == per]
+        exp = sum(v for y, v in n_year.items() if lo <= y <= hi)
+        if exp == 0:
+            assert g.empty, f"{label} {per}: rows but no test rows in those years"
+            continue
+        assert not g["_ci"].any(), f"{label} {per}: CI rows on period split"
+        cnt = g.groupby(["method", "metric"]).size()
+        assert cnt.index.isin(want).all() and cnt.reindex(want).eq(1).all(), \
+            f"{label} {per}: need one row per method × metric"
+        nn = g.loc[g["metric"] != "MAE_p", "n"].astype(int)
+        assert (nn == exp).all(), f"{label} {per}: n {sorted(nn.unique())}, expected {exp}"
+    assert set(agg["period"]) <= periods, f"{label}: unexpected periods {set(agg['period']) - periods}"
+
+
 def check(res: pd.DataFrame) -> None:
-    """results.csv, main analysis of each test set: exactly one point row per method × metric with
-    the right n, exactly one MAE CI row per method, exactly the expected diff_MAE pairs, valid CIs."""
+    """Validate a full results.csv: valid CIs everywhere, and for each test set every block of
+    results is present and complete (main, robustness, descriptive, sensitivity, by_field), with
+    n consistent across blocks (subsets add up to the main test set)."""
     assert list(res.columns) == RESULT_COLUMNS, f"columns {list(res.columns)}"
     assert res["value"].notna().all(), "NaN in value"
     res = res.reset_index(drop=True).assign(year=res["year"].astype(str).to_numpy())
@@ -203,40 +304,53 @@ def check(res: pd.DataFrame) -> None:
     sig = ((d_all["ci_hi"] < 0) | (d_all["ci_lo"] > 0)).astype(int)
     assert (sig == d_all["significant"].astype(int)).all(), "significant does not match the CI"
 
+    known = {"main": {"all"}, "robustness": set(SUBSETS), "descriptive": set(DESCRIPTIVE),
+             "sensitivity": {"keep_ct2006"}, "by_field": {"all"}}
+    got = set(zip(res["analysis"], res["subset"]))
+    extra = got - {(a, s) for a, subs in known.items() for s in subs}
+    assert not extra, f"unexpected (analysis, subset) blocks {sorted(extra)}"
+
     for ts, (first, last, methods, pairs) in TEST_SETS.items():
-        m = res[(res["analysis"] == "main") & (res["subset"] == "all") & (res["test_set"] == ts)
-                & (res["year"] == "all") & (res["field"] == "all")
-                & (res["period"] == f"{first}-{last}")]
-        n_rows = 144 if ts == "RQ1" else 108
-        n_p = n_rows - 2  # MAE_p leaves out the 2 p_actual_clamped rows (HCMUE, HNUE 2026)
+        rts = res[res["test_set"] == ts]
+        whole = rts[(rts["year"] == "all") & (rts["period"] == f"{first}-{last}")]
 
-        pts = m[~m["_ci"]]
-        cnt = pts.groupby(["method", "metric"]).size()
-        want = pd.MultiIndex.from_product([methods, METRICS], names=["method", "metric"])
-        assert cnt.index.isin(want).all(), f"{ts}: unexpected point rows {list(cnt.index.difference(want))}"
-        assert cnt.reindex(want).eq(1).all(), \
-            f"{ts}: need one point row per method × metric, got\n{cnt.reindex(want).to_string()}"
-        n_exp = np.where(pts["metric"] == "MAE_p", n_p, n_rows)
-        assert (pts["n"].astype(int).to_numpy() == n_exp).all(), f"{ts}: wrong n on point rows"
+        def block(analysis, subset, field="all"):
+            """Whole-period rows of one block; also checks its per-year / period-split rows."""
+            full = rts[(rts["analysis"] == analysis) & (rts["subset"] == subset)
+                       & (rts["field"] == field)]
+            ms = ["PM"] if analysis == "sensitivity" else methods
+            b = full[(full["year"] == "all") & (full["period"] == f"{first}-{last}")]
+            pending.append((full, f"{ts} {analysis}/{subset}/{field}", ms, b))
+            return b
 
-        mae_ci = m[(m["metric"] == "MAE") & m["_ci"]]
-        cnt = mae_ci["method"].value_counts()
-        assert sorted(cnt.index) == sorted(methods) and (cnt == 1).all(), \
-            f"{ts}: need one MAE CI row per method, got {cnt.to_dict()}"
-        assert (mae_ci["n"].astype(int) == n_rows).all(), f"{ts}: wrong n on MAE CI rows"
-        pt_mae = pts[pts["metric"] == "MAE"].set_index("method")["value"]
-        assert np.allclose(mae_ci.set_index("method")["value"].reindex(methods),
-                           pt_mae.reindex(methods), atol=1e-6), f"{ts}: MAE CI rows disagree with point MAE"
+        pending = []
 
-        d = m[m["metric"] == "diff_MAE"]
-        assert not d.duplicated("method").any(), f"{ts}: duplicate diff_MAE rows"
-        assert (d["n"].astype(int) == n_rows).all(), f"{ts}: wrong n on diff_MAE rows"
-        want_pairs = [f"{x} - {y}" for x, y in pairs]
-        assert sorted(d["method"]) == sorted(want_pairs), \
-            f"{ts}: diff_MAE pairs {sorted(d['method'])}, expected {sorted(want_pairs)}"
-        for x, y in pairs:
-            v = d.loc[d["method"] == f"{x} - {y}", "value"].iloc[0]
-            assert abs(v - (pt_mae[x] - pt_mae[y])) < 1e-5, f"{ts}: {x} - {y} != MAE difference"
+        n_main = 144 if ts == "RQ1" else 108
+        # MAE_p leaves out the 2 p_actual_clamped rows (HCMUE, HNUE 2026)
+        _check_block(block("main", "all"), f"{ts} main", methods, pairs, True, n_main, n_main - 2)
+
+        n_sub = {s: _check_block(block("robustness", s), f"{ts} robustness/{s}", methods, pairs, True)
+                 for s in SUBSETS}
+        n_desc = {s: _check_block(block("descriptive", s), f"{ts} descriptive/{s}", methods, [], False)
+                  for s in DESCRIPTIVE}
+        _check_block(block("sensitivity", "keep_ct2006"), f"{ts} sensitivity/keep_ct2006",
+                     ["PM"], [], False, n_main, n_main - 2)
+
+        assert n_sub["drop_flag_cert2"] + n_desc["flag_cert2"] == n_main, \
+            f"{ts}: drop_flag_cert2 + flag_cert2 rows != {n_main}"
+        assert sum(n_desc[f"flag_cert{k}"] for k in (0, 1, 2)) == n_main, \
+            f"{ts}: flag_cert 0/1/2 rows do not add up to {n_main}"
+        assert n_sub["drop_composite2026"] == n_main - N_COMPOSITE_2026, \
+            f"{ts}: drop_composite2026 n = {n_sub['drop_composite2026']}, expected {n_main - N_COMPOSITE_2026}"
+
+        fields = sorted(set(whole.loc[whole["analysis"] == "by_field", "field"]) - {"all"})
+        assert fields, f"{ts}: no by_field rows"
+        n_fields = sum(_check_block(block("by_field", "all", f), f"{ts} by_field/{f}", methods, [], False)
+                       for f in fields)
+        assert n_fields == n_main, f"{ts}: by_field rows add up to {n_fields}, expected {n_main}"
+        for full, label, ms, b in pending:
+            n_b = int(b.loc[(b["metric"] == "MAE") & ~b["_ci"], "n"].iloc[0])
+            _check_breakdown(full, label, ms, first, last, n_b)
     print("check: all evaluation checks passed")
 
 
@@ -265,11 +379,12 @@ DESCRIPTIVE = {
 }
 
 
-def run_subsets(fc: pd.DataFrame, n_boot: int, seed: int) -> pd.DataFrame:
+def run_subsets(fc: pd.DataFrame, n_boot: int, seed: int,
+                processed: Path = PROCESSED) -> pd.DataFrame:
     """Run robustness, descriptive, and ct2006 sensitivity analyses on both test sets."""
     parts = []
     for test_set in TEST_SETS:
-        scored = load_scored(test_set, fc)
+        scored = load_scored(test_set, fc, processed)
         for name, mask_fn in SUBSETS.items():
             subset = scored.loc[mask_fn(scored)].copy()
             parts.append(summarize(subset, test_set, analysis="robustness", subset=name))
@@ -279,7 +394,7 @@ def run_subsets(fc: pd.DataFrame, n_boot: int, seed: int) -> pd.DataFrame:
             subset = scored.loc[mask_fn(scored)].copy()
             parts.append(summarize(subset, test_set, analysis="descriptive", subset=name))
 
-    alt_path = PROCESSED / "forecasts_pm_keep_ct2006.csv"
+    alt_path = processed / "forecasts_pm_keep_ct2006.csv"
     alt_pm = pd.read_csv(alt_path, encoding="utf-8-sig")
     missing = set(fc.columns) - set(alt_pm.columns)
     assert not missing, f"{alt_path.name} missing columns {missing}"
@@ -287,18 +402,18 @@ def run_subsets(fc: pd.DataFrame, n_boot: int, seed: int) -> pd.DataFrame:
         [fc.loc[fc["method"] != "PM"], alt_pm[fc.columns]], ignore_index=True
     )
     for test_set in TEST_SETS:
-        scored = load_scored(test_set, sensitivity_fc)
+        scored = load_scored(test_set, sensitivity_fc, processed)
         pm_only = scored.loc[scored["method"] == "PM"]
         parts.append(summarize(pm_only, test_set, analysis="sensitivity",
                                subset="keep_ct2006"))
     return pd.concat(parts, ignore_index=True).reindex(columns=RESULT_COLUMNS)
 
 
-def by_field(fc: pd.DataFrame) -> pd.DataFrame:
+def by_field(fc: pd.DataFrame, processed: Path = PROCESSED) -> pd.DataFrame:
     """Summarize each field separately for both test sets; field subsets are descriptive only."""
     parts = []
     for test_set in TEST_SETS:
-        scored = load_scored(test_set, fc)
+        scored = load_scored(test_set, fc, processed)
         for field in sorted(scored["field"].dropna().unique()):
             field_rows = scored.loc[scored["field"] == field]
             parts.append(summarize(field_rows, test_set, analysis="by_field",
@@ -306,7 +421,8 @@ def by_field(fc: pd.DataFrame) -> pd.DataFrame:
     return pd.concat(parts, ignore_index=True).reindex(columns=RESULT_COLUMNS)
 
 
-def make_figures(res: pd.DataFrame, fc: pd.DataFrame, out_dir: Path = FIGURES) -> None:
+def make_figures(res: pd.DataFrame, fc: pd.DataFrame, out_dir: Path = FIGURES,
+                 processed: Path = PROCESSED) -> None:
     """Save yearly MAE, diff-MAE CIs, error distributions, and field MAE plots."""
     import matplotlib.pyplot as plt
 
@@ -352,7 +468,7 @@ def make_figures(res: pd.DataFrame, fc: pd.DataFrame, out_dir: Path = FIGURES) -
     fig.savefig(out_dir / "forest_diff_mae.png", dpi=150)
     plt.close(fig)
 
-    scored = load_scored("RQ3", fc)
+    scored = load_scored("RQ3", fc, processed)
     fig, ax = plt.subplots(figsize=(8, 5))
     methods = [str(m) for m in scored["method"].cat.categories]
     errors = [scored.loc[scored["method"] == method, "err_30"].to_numpy()
@@ -404,7 +520,8 @@ def main(argv=None):
         print(f"{ts}: {scored.groupby('method', observed=True).size().iloc[0]} rows per method, "
               f"{boot.attrs['n_clusters']} programs (clusters)")
         parts += [summarize(scored, ts), boot]
-    parts += [run_subsets(fc, args.n_boot, args.seed), by_field(fc)]
+    parts += [run_subsets(fc, args.n_boot, args.seed, args.processed),
+              by_field(fc, args.processed)]
 
     res = pd.concat([p for p in parts if len(p)], ignore_index=True)
     res["year"] = res["year"].astype(str)
@@ -415,7 +532,7 @@ def main(argv=None):
     res.to_csv(args.out, index=False, encoding="utf-8-sig")
     print(f"wrote {args.out} ({len(res)} rows)")
     if not args.no_figures:
-        make_figures(res, fc)
+        make_figures(res, fc, processed=args.processed)
 
     # console summary
     for ts in TEST_SETS:
