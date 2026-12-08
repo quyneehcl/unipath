@@ -489,6 +489,63 @@ top10     = p_to_score(t, 0.1)                          # ΔTop10: same way
 - Do not train on `formula_change == 1` rows; keep them in the test set and report them separately.
 - Bootstrap: resample by `program_id`. RQ2 combo size: `N` in `percentile_tables.parquet`.
 
+## Step 6: Evaluation (`src/evaluate.py`)
+
+Install the requirements, then run the evaluation. The shorter bootstrap is useful while
+developing; the default run uses 2,000 resamples. Both commands write `reports/results.csv`
+and the PNGs under `reports/figures/`.
+
+```bash
+pip install -r requirements.txt
+python src/evaluate.py --n-boot 200
+python src/evaluate.py
+python src/evaluate.py --check
+```
+
+The evaluation scores main rows only. RQ1 covers 2023–2026 for B1, B2, and PM (144 rows);
+RQ3 covers 2024–2026 for all five methods (108 rows). Bootstrap confidence intervals use paired
+cluster resampling by `program_id`.
+
+### `reports/results.csv`
+
+Each row is one result for an analysis, test set, subset, period/year/field, method, and metric.
+The columns are:
+
+| Column | Meaning |
+|---|---|
+| `analysis` | `main`, `robustness`, `descriptive`, `sensitivity`, or `by_field` |
+| `test_set` | `RQ1` or `RQ3` |
+| `subset` | `all` or the subset label listed below |
+| `period` | Overall test years or a test-period split |
+| `year` | A specific test year, or `all` for an aggregate |
+| `field` | A field name for `by_field`; otherwise `all` |
+| `method` | Forecast method; for `diff_MAE`, the compared pair as `A - B` |
+| `metric` | `MAE`, `within05`, `MAE_p`, `bias`, or `diff_MAE` |
+| `value` | Metric estimate; `within05` is a proportion and `diff_MAE` is first method minus second |
+| `ci_lo`, `ci_hi` | Bootstrap confidence interval bounds (empty for point-only rows) |
+| `significant` | `1` when a `diff_MAE` interval excludes zero, otherwise `0` |
+| `n` | Number of scored rows contributing to the estimate |
+
+`MAE` is the mean absolute error on the 30-point scale; `within05` is the proportion with
+absolute error at most 0.5; `MAE_p` is mean absolute percentile error excluding clamped actual
+percentiles; and `bias` is mean `err_30` (forecast minus actual). A negative `diff_MAE` favors
+the first method.
+
+### Subsets and figures
+
+- `robustness`: `drop_flag_cert2` excludes rows with `flag_cert == 2`;
+  `drop_composite2026` excludes the six 2026 HCMUS/SPKT composite rows. Both include point
+  summaries and bootstrap intervals.
+- `descriptive`: `flag_cert0`, `flag_cert1`, `flag_cert2`, and `formula_change1` (all
+  `formula_change == 1` rows; ULIS 2025 ×3 and OU 2026 ×2 in these test sets) have summaries
+  only, with no bootstrap.
+- `sensitivity`: `keep_ct2006` reports PM using `forecasts_pm_keep_ct2006.csv` for comparison
+  with the main PM rows. These summaries have no bootstrap.
+- `by_field`: descriptive summaries for each field, without bootstrap.
+
+The script saves `mae_by_year.png`, `forest_diff_mae.png`, `err_30_by_method.png`, and
+`mae_by_field.png` in `reports/figures/`.
+
 **6. Percentile metrics leave out the 2 clamped rows (decided 1/12).** `MAE_p` is computed
 without the 2 main rows with `p_actual_clamped == 1` (HCMUE and HNUE Ngữ văn C00 2026: the
 cutoffs are above the top exam score, most likely because of priority points), for every method:
