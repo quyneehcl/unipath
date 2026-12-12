@@ -9,8 +9,15 @@ Bước 7b – RQ2: Cải cách năm 2025 ảnh hưởng thế nào đến dự 
   rq2_combo_stats.csv     – N, điểm TB, top 10% (thang 30) của mỗi dist_id × năm      (phân tích 1)
   rq2_rows.csv            – từng dòng dự báo B1/PM kèm thước đo thay đổi tổ hợp      (để vẽ scatter)
   rq2_mae_by_year.csv     – MAE, within05, bias theo năm × method + PM−B1 kèm CI     (phân tích 2)
-  rq2_by_combo_2025.csv   – MAE, bias theo nhóm tổ hợp × method, năm 2025             (phân tích 3)
-  rq2_regression.csv      – hồi quy abs_err ~ abs_dlogN theo method × năm (+ bỏ B00)  (phân tích 3)
+  rq2_by_combo.csv        – MAE, bias theo năm × tổ hợp × method (mỗi tổ hợp 1 điểm)  (phân tích 3)
+  rq2_regression.csv      – đường thẳng MAE ~ |ΔlogN| trên các điểm tổ hợp, theo
+                            method × năm (+ năm 2025 bỏ B00); chỉ mô tả, không p-value (phân tích 3)
+  figures/rq2_err_vs_dlogN.png – MAE theo |ΔlogN|, mỗi điểm 1 tổ hợp, panel theo năm
+
+Vì sao hồi quy ở mức tổ hợp (sửa 12/12): |ΔlogN| là thuộc tính của tổ hợp, mọi ngành
+cùng tổ hợp chung một giá trị. 36 dòng chính chỉ thuộc 4 tổ hợp (A00, B00, C00, D01),
+nên chỉ có 4 điểm thông tin. Hồi quy trên 36 dòng cho cùng hệ số dốc nhưng p-value
+coi 36 dòng là độc lập nên quá nhỏ. Vì vậy chỉ báo cáo hệ số dốc (mô tả) và bản bỏ B00.
 
 Chạy từ thư mục gốc repo:  python src/rq2_reform.py
 """
@@ -18,11 +25,14 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy import stats
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[1]
 PROC = ROOT / "data" / "processed"
 OUT = ROOT / "reports"
+FIG = OUT / "figures"
 METHODS = ["B1", "PM"]
 TEST_YEARS = range(2023, 2027)
 N_BOOT = 5000
@@ -39,7 +49,7 @@ def dist_stats(g: pd.DataFrame) -> pd.Series:
 
 
 def build_combo_stats(pt: pd.DataFrame, fc: pd.DataFrame) -> pd.DataFrame:
-    st = pt.groupby(["year", "dist_id"]).apply(dist_stats).reset_index()
+    st = pt.groupby(["year", "dist_id"])[["score", "n_eq"]].apply(dist_stats).reset_index()
     scale = fc[["dist_id", "year", "scale"]].drop_duplicates(["dist_id", "year"])
     st = st.merge(scale, on=["dist_id", "year"], how="left")
     st["scale"] = st["scale"].fillna(30)          # dist_id không xuất hiện trong forecasts: mặc định thang 30
@@ -96,27 +106,53 @@ def mae_by_year(rows: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
-# ---------- 4. Theo nhóm tổ hợp năm 2025 ----------
-def by_combo_2025(rows: pd.DataFrame) -> pd.DataFrame:
-    g = rows[rows["year"] == 2025].groupby(["combo_group", "method"])
+# ---------- 4. Theo tổ hợp: mỗi tổ hợp × năm × method là 1 điểm ----------
+def by_combo(rows: pd.DataFrame) -> pd.DataFrame:
+    # abs_dlogN, d_mean, d_top10 giống nhau trong cùng tổ hợp × năm (thuộc tính của tổ hợp)
+    g = rows.groupby(["year", "combo_group", "method"])
     return g.agg(n=("abs_err", "size"), abs_dlogN=("abs_dlogN", "mean"), d_mean=("d_mean", "mean"),
                  d_top10=("d_top10", "mean"), MAE=("abs_err", "mean"), bias=("err_30", "mean")).reset_index()
 
 
-# ---------- 5. Hồi quy abs_err ~ abs_dlogN ----------
-def regressions(rows: pd.DataFrame) -> pd.DataFrame:
+# ---------- 5. Đường thẳng MAE ~ |ΔlogN| trên các điểm tổ hợp (chỉ mô tả) ----------
+def regressions(bc: pd.DataFrame) -> pd.DataFrame:
     out = []
 
     def fit(g, **tags):
-        r = stats.linregress(g["abs_dlogN"], g["abs_err"])
-        out.append({**tags, "n": len(g), "n_groups": g["abs_dlogN"].round(4).nunique(),
-                    "slope": r.slope, "se": r.stderr, "p": r.pvalue, "intercept": r.intercept, "r": r.rvalue})
+        # trọng số theo số ngành: cho đúng hệ số dốc của hồi quy trên từng dòng ngành
+        slope, intercept = np.polyfit(g["abs_dlogN"], g["MAE"], 1, w=np.sqrt(g["n"]))
+        out.append({**tags, "n_rows": int(g["n"].sum()), "n_groups": len(g),
+                    "slope": slope, "intercept": intercept})
 
-    for (m, y), g in rows.groupby(["method", "year"]):
+    for (m, y), g in bc.groupby(["method", "year"]):
         fit(g, sample="all", method=m, year=y)
-    for m, g in rows[(rows["year"] == 2025) & (rows["combo_group"] != "B00")].groupby("method"):
+    for m, g in bc[(bc["year"] == 2025) & (bc["combo_group"] != "B00")].groupby("method"):
         fit(g, sample="2025_drop_B00", method=m, year=2025)
     return pd.DataFrame(out)
+
+
+# ---------- 6. Hình: MAE theo |ΔlogN|, mỗi điểm 1 tổ hợp ----------
+def plot_err_vs_dlogN(bc: pd.DataFrame, path: Path) -> None:
+    years = sorted(bc["year"].unique())
+    fig, axes = plt.subplots(1, len(years), figsize=(4 * len(years), 3.8), sharey=True)
+    colors = {"B1": "#7f7f7f", "PM": "#1f77b4"}
+    for ax, y in zip(axes, years):
+        for m in METHODS:
+            d = bc[(bc["year"] == y) & (bc["method"] == m)]
+            ax.scatter(d["abs_dlogN"], d["MAE"], s=d["n"] * 12, color=colors[m], alpha=0.75,
+                       label=m, edgecolor="white")
+            for _, r in d.iterrows():
+                ax.annotate(r["combo_group"], (r["abs_dlogN"], r["MAE"]), fontsize=8,
+                            xytext=(4, 3), textcoords="offset points", color=colors[m])
+        ax.set_title(str(y))
+        ax.set_xlabel("|ΔlogN| của tổ hợp")
+        ax.grid(alpha=0.3)
+    axes[0].set_ylabel("MAE (thang 30)")
+    axes[0].legend(title="Method (cỡ điểm = số ngành)", fontsize=8, title_fontsize=8)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
 
 
 def main():
@@ -126,21 +162,24 @@ def main():
 
     st = build_combo_stats(pt, pd.concat([pm, bl]))
     rows = build_rows(st, pm, bl)
+    bc = by_combo(rows)
     tables = {
         "rq2_combo_stats.csv": st,
         "rq2_rows.csv": rows,
         "rq2_mae_by_year.csv": mae_by_year(rows),
-        "rq2_by_combo_2025.csv": by_combo_2025(rows),
-        "rq2_regression.csv": regressions(rows),
+        "rq2_by_combo.csv": bc,
+        "rq2_regression.csv": regressions(bc),
     }
     OUT.mkdir(exist_ok=True)
     for name, t in tables.items():
         t.to_csv(OUT / name, index=False)
         print(f"Đã ghi reports/{name} ({len(t)} dòng)")
+    plot_err_vs_dlogN(bc, FIG / "rq2_err_vs_dlogN.png")
+    print("Đã ghi reports/figures/rq2_err_vs_dlogN.png")
 
     print("\nMAE theo năm:")
     print(tables["rq2_mae_by_year.csv"].round(3).to_string(index=False))
-    print("\nHồi quy năm 2025:")
+    print("\nHệ số dốc MAE ~ |ΔlogN| năm 2025 (mức tổ hợp, chỉ mô tả):")
     r = tables["rq2_regression.csv"]
     print(r[r["year"] == 2025].round(3).to_string(index=False))
 
