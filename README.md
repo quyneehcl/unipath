@@ -556,3 +556,14 @@ Leaving them out changes MAE_p by under 0.001 and does not change the ranking.
 ```python
 mae_p = scored[scored.p_actual_clamped == 0].groupby("method").p_err.apply(lambda v: v.abs().mean())
 ```
+
+**7. RQ2 regression uses one point per combo (decided 12/12).** Within each test year, the 36
+main rows cover only four combos (A00: 20 programs, D01: 8, B00: 6, C00: 2), and programs within
+a combo share the same |Δlog N|. A weighted fit on the four combo-level MAEs reproduces the
+row-level slope, with program counts as weights (passed to `np.polyfit` as `w = sqrt(n)`,
+because `polyfit` weights the residuals before squaring them). We report descriptive slopes
+without p-values and repeat the 2025 fit without B00 to show how much the slope depends on that
+combo. We interpret the 2025 slopes only: in 2023, 2024 and 2026 the span of |Δlog N| across
+the four combos is below 0.05 (`x_range` in `reports/rq2_regression.csv`), so the slope swings
+with small changes in MAE (e.g. −29.3 for B1 in 2024). Without B00 the 2025 span is only 0.19,
+so that slope is unstable too.

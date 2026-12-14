@@ -10,7 +10,7 @@ Bước 7b – RQ2: Cải cách năm 2025 ảnh hưởng thế nào đến dự 
   rq2_rows.csv            – từng dòng dự báo B1/PM kèm thước đo thay đổi tổ hợp      (để vẽ scatter)
   rq2_mae_by_year.csv     – MAE, within05, bias theo năm × method + PM−B1 kèm CI     (phân tích 2)
   rq2_by_combo.csv        – MAE, bias theo năm × tổ hợp × method (mỗi tổ hợp 1 điểm)  (phân tích 3)
-  rq2_regression.csv      – đường thẳng MAE ~ |ΔlogN| trên các điểm tổ hợp, theo
+  rq2_regression.csv      – đường thẳng MAE ~ |ΔlogN| trên các điểm tổ hợp (+ x_range), theo
                             method × năm (+ năm 2025 bỏ B00); chỉ mô tả, không p-value (phân tích 3)
   figures/rq2_err_vs_dlogN.png – MAE theo |ΔlogN|, mỗi điểm 1 tổ hợp, panel theo năm
 
@@ -21,6 +21,7 @@ coi 36 dòng là độc lập nên quá nhỏ. Vì vậy chỉ báo cáo hệ s�
 
 Chạy từ thư mục gốc repo:  python src/rq2_reform.py
 """
+import re
 from pathlib import Path
 
 import numpy as np
@@ -48,11 +49,22 @@ def dist_stats(g: pd.DataFrame) -> pd.Series:
     return pd.Series({"N": n, "mean": (w * s).sum() / n, "top10": top10})
 
 
+def formula_scale(dist_id: str) -> float:
+    """Thang điểm của công thức: thay mọi môn bằng 10 (cùng cách kiểm tra ở bước 2a).
+    Vd. 'D01|T+V+2*A' -> 40, 'A00|(2*T+L+H)*3/4' -> 30."""
+    expr = re.sub(r"[A-Za-z]+", "10", dist_id.split("|", 1)[1])
+    if not re.fullmatch(r"[0-9+\-*/(). ]+", expr):
+        raise ValueError(f"Công thức lạ: {dist_id}")
+    return float(eval(expr))
+
+
 def build_combo_stats(pt: pd.DataFrame, fc: pd.DataFrame) -> pd.DataFrame:
     st = pt.groupby(["year", "dist_id"])[["score", "n_eq"]].apply(dist_stats).reset_index()
-    scale = fc[["dist_id", "year", "scale"]].drop_duplicates(["dist_id", "year"])
-    st = st.merge(scale, on=["dist_id", "year"], how="left")
-    st["scale"] = st["scale"].fillna(30)          # dist_id không xuất hiện trong forecasts: mặc định thang 30
+    # Sửa 14/12: trước đây dist_id không có trong forecasts bị mặc định thang 30, sai với
+    # các công thức thang 40 (D01|T+V+2*A 2021, D04, D06, D14, D78, D90). Nay suy thang từ công thức.
+    st["scale"] = st["dist_id"].map(formula_scale)
+    chk = fc[["dist_id", "year", "scale"]].drop_duplicates(["dist_id", "year"]).merge(st, on=["dist_id", "year"])
+    assert (chk["scale_x"] == chk["scale_y"]).all(), "Thang suy từ công thức lệch với forecasts"
     st["mean_30"] = st["mean"] * 30 / st["scale"]
     st["top10_30"] = st["top10"] * 30 / st["scale"]
     st["combo"] = st["dist_id"].str.split("|").str[0]
@@ -121,7 +133,9 @@ def regressions(bc: pd.DataFrame) -> pd.DataFrame:
     def fit(g, **tags):
         # trọng số theo số ngành: cho đúng hệ số dốc của hồi quy trên từng dòng ngành
         slope, intercept = np.polyfit(g["abs_dlogN"], g["MAE"], 1, w=np.sqrt(g["n"]))
+        # x_range: độ rộng |ΔlogN| giữa các tổ hợp; nhỏ (< 0.05) thì hệ số dốc rất nhạy, không diễn giải
         out.append({**tags, "n_rows": int(g["n"].sum()), "n_groups": len(g),
+                    "x_range": g["abs_dlogN"].max() - g["abs_dlogN"].min(),
                     "slope": slope, "intercept": intercept})
 
     for (m, y), g in bc.groupby(["method", "year"]):
