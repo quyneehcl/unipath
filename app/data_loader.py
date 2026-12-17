@@ -63,8 +63,21 @@ class DataError(Exception):
 # ---------------------------------------------------------------------------
 # loading (cached)
 # ---------------------------------------------------------------------------
-@st.cache_data(show_spinner=False)
+def _export_stamp() -> int:
+    """Changes whenever the export is re-run (metadata.json is rewritten last on every export).
+    Passed to the cached loaders so a new export invalidates the cache without a restart."""
+    try:
+        return (DATA_DIR / "metadata.json").stat().st_mtime_ns
+    except FileNotFoundError:
+        return 0
+
+
 def load_metadata() -> dict:
+    return _load_metadata(_export_stamp())
+
+
+@st.cache_data(show_spinner=False)
+def _load_metadata(stamp: int) -> dict:
     path = DATA_DIR / "metadata.json"
     if not path.exists():
         raise DataError("metadata.json", "missing – run `python src/export_app.py` first")
@@ -80,9 +93,14 @@ def load_metadata() -> dict:
     return meta
 
 
-@st.cache_data(show_spinner=False)
 def load(name: str) -> pd.DataFrame:
-    """Load one data/app/ file, check columns and the row count recorded in metadata.json."""
+    """Load one data/app/ file, check columns and the row count recorded in metadata.json.
+    Cached per export: re-running export_app.py invalidates the cache."""
+    return _load(name, _export_stamp())
+
+
+@st.cache_data(show_spinner=False)
+def _load(name: str, stamp: int) -> pd.DataFrame:
     if name not in SCHEMAS:
         raise DataError(name, "not a file listed in requirements section 2.2")
     path = DATA_DIR / name
@@ -330,6 +348,11 @@ def point_table(view: pd.DataFrame, methods: list[str]) -> pd.DataFrame:
     """Point estimates (ci_lo empty) as method × metric, with n per metric kept separately.
     Raises DataError if methods in the view have different n for a metric (F6 blocker)."""
     pts = view[view["ci_lo"].isna() & view["method"].isin(methods)]
+    dup = pts[pts.duplicated(["method", "metric"], keep=False)]
+    if not dup.empty:  # a filter left open would otherwise be hidden by aggfunc="first"
+        raise DataError("results.csv",
+                        "several point rows per (method, metric) – a filter is missing: "
+                        f"{dup[['method', 'metric']].drop_duplicates().values.tolist()}")
     val = pts.pivot_table(index="method", columns="metric", values="value", aggfunc="first")
     n = pts.pivot_table(index="method", columns="metric", values="n", aggfunc="first")
     for metric in n.columns:
