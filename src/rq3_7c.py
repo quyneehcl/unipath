@@ -10,6 +10,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
+FIGURES = REPORTS / "figures"
 
 # 1. Bảng so sánh RQ3 (main, toàn bộ 2024–2026)
 r = pd.read_csv(REPORTS / "results.csv", encoding="utf-8-sig", dtype={"year": str})
@@ -38,5 +39,5 @@ ax.set_ylabel("Feature")
 ax.set_title("Feature contribution in Ridge and Hybrid models")
 ax.legend(title="Method")
 fig.tight_layout()
-fig.savefig(REPORTS / "fig_rq3_coef.png", dpi=200)
-print("Wrote fig_rq3_coef.png")
+fig.savefig(FIGURES / "rq3_coef_importance.png", dpi=200)
+print("Wrote reports/figures/rq3_coef_importance.png")

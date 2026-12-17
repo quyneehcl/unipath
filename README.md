@@ -3,7 +3,7 @@
 Forecasting Vietnamese university admission cutoffs (điểm chuẩn) from national
 THPT exam scores using **percentile mapping**. DATA2010, Group 6, VinUni.
 
-_Progress log, last updated 27 Nov 2026 (steps 1–5a done)._
+_Progress log, last updated 17 Dec 2026 (steps 1–7 done; step 8 app and the report are not in this repo yet)._
 
 | Step | Status | Script | Output |
 |---|---|---|---|
@@ -12,6 +12,12 @@ _Progress log, last updated 27 Nov 2026 (steps 1–5a done)._
 | 3. Percentile tables | Done | `src/build_percentiles.py` | `data/processed/percentile_tables.parquet`, `dist_map.csv`, `reports/check_percentiles.csv` |
 | 4. Percentile mapping | Done | `src/pm.py` | `data/processed/forecasts_pm.csv` |
 | 5a. Baseline methods | Done | `src/baselines.py` | `data/processed/forecasts_baseline.csv` (B1 + B2) |
+| 5b. Ridge, Hybrid Ridge | Done | `src/models.py` | `data/processed/forecasts_ml.csv`, `reports/ml_coefs.csv` |
+| 6. Evaluation | Done | `src/evaluate.py` | `reports/results.csv`, `reports/figures/*.png` |
+| 7a. RQ1 | Done | `notebooks/7a_rq1.ipynb` | `reports/figures/rq1_*.png` |
+| 7b. RQ2 | Done | `src/rq2_reform.py`, `notebooks/7b_rq2.ipynb` | `reports/rq2_*.csv`, `reports/figures/rq2_*.png` |
+| 7c. RQ3 | Done | `src/rq3_7c.py`, `notebooks/7c_rq3.ipynb` | `reports/rq3_*.csv`, `reports/figures/rq3_*.png` |
+| 8. Streamlit app | Not started | `app/` | |
 
 ---
 
@@ -24,6 +30,11 @@ python src/clean_scores.py             # ~2–3 min, needs the raw score files (
 python src/build_percentiles.py        # ~2–3 min, step 3
 python src/pm.py                       # ~5 s, step 4
 python src/baselines.py --check        # ~5 s, step 5a (B1 + B2)
+python src/models.py                   # ~10 s, step 5b (Ridge, Hybrid)
+python src/evaluate.py --check         # ~1 min, step 6 (2,000 bootstrap resamples)
+python src/rq2_reform.py               # ~5 s, step 7b
+python src/rq3_7c.py                   # ~2 s, step 7c tables and coefficient figure
+jupyter nbconvert --to notebook --execute --inplace notebooks/7a_rq1.ipynb notebooks/7b_rq2.ipynb notebooks/7c_rq3.ipynb
 ```
 
 Raw score files are not in git. Download them from the `sdgedfegw/du-lieu-diem-thi`
@@ -567,3 +578,21 @@ combo. We interpret the 2025 slopes only: in 2023, 2024 and 2026 the span of |Δ
 the four combos is below 0.05 (`x_range` in `reports/rq2_regression.csv`), so the slope swings
 with small changes in MAE (e.g. −29.3 for B1 in 2024). Without B00 the 2025 span is only 0.19,
 so that slope is unstable too.
+
+## Step 7: Answers to the research questions (notebooks)
+
+Run the notebooks from the repo root or from `notebooks/`; each reads only files in
+`reports/` and `data/processed/`, and is saved with its outputs. Main rows only.
+
+| | Notebook | Headline (MAE on the 30-point scale, 95% paired cluster bootstrap CI) |
+|---|---|---|
+| RQ1 | `7a_rq1.ipynb` | 2023–2026, n = 144: PM 0.814, B2 0.833, B1 0.875. PM − B1 = −0.060 [−0.166, 0.046], PM − B2 = −0.019 [−0.133, 0.096]: PM is not shown to be more accurate. Its lead comes mostly from the 5 `formula_change = 1` rows and from programs whose percentile is stable. |
+| RQ2 | `7b_rq2.ipynb` | PM MAE peaks in 2025 (0.984) and falls in 2026 (0.891); B1 keeps rising (0.994 → 1.056). Combo-level slope of MAE on \|Δlog N\| in 2025 is descriptive only (4 combos, sign flips without B00). |
+| RQ3 | `7c_rq3.ipynb` | 2024–2026, n = 108: Hybrid 0.841, PM 0.852, B2 0.898, B1 0.925, Ridge 0.965. Hybrid − PM = −0.011 [−0.073, 0.050] (not shown); Ridge − Hybrid = +0.124 [0.001, 0.233] (Hybrid better than Ridge, fragile). |
+
+`src/rq3_7c.py` writes `reports/rq3_summary.csv`, `rq3_coefs_by_year.csv`,
+`rq3_coef_importance.csv` and `reports/figures/rq3_coef_importance.png`; the 7c notebook checks
+its coefficient table against `rq3_coef_importance.csv` and writes `rq3_summary_table.csv` and
+`reports/figures/rq3_mae_by_year_all_methods.png`. In `results.csv`, the formula-change and
+robustness blocks appear for more than one `period` and with both point and bootstrap rows, so
+always filter on `period` and, for point estimates, `ci_lo.isna()`.
