@@ -31,7 +31,8 @@ python src/build_percentiles.py        # ~2–3 min, step 3
 python src/pm.py                       # ~5 s, step 4
 python src/baselines.py --check        # ~5 s, step 5a (B1 + B2)
 python src/models.py                   # ~10 s, step 5b (Ridge, Hybrid)
-python src/evaluate.py --check         # ~1 min, step 6 (2,000 bootstrap resamples)
+python src/evaluate.py                 # ~2 s, step 6: writes reports/results.csv and figures (2,000 bootstrap resamples)
+python src/evaluate.py --check         # validates an existing reports/results.csv only
 python src/rq2_reform.py               # ~5 s, step 7b
 python src/rq3_7c.py                   # ~2 s, step 7c tables and coefficient figure
 jupyter nbconvert --to notebook --execute --inplace notebooks/7a_rq1.ipynb notebooks/7b_rq2.ipynb notebooks/7c_rq3.ipynb
@@ -591,7 +592,7 @@ Run the notebooks from the repo root or from `notebooks/`; each reads only files
 |---|---|---|
 | RQ1 | `7a_rq1.ipynb` | 2023–2026, n = 144: PM 0.814, B2 0.833, B1 0.875. PM − B1 = −0.060 [−0.166, 0.046], PM − B2 = −0.019 [−0.133, 0.096]: PM is not shown to be more accurate. Its lead comes mostly from the 5 `formula_change = 1` rows and from programs whose percentile is stable. |
 | RQ2 | `7b_rq2.ipynb` | PM MAE peaks in 2025 (0.984) and falls in 2026 (0.891); B1 keeps rising (0.994 → 1.056). Combo-level slope of MAE on \|Δlog N\| in 2025 is descriptive only (4 combos, sign flips without B00). |
-| RQ3 | `7c_rq3.ipynb` | 2024–2026, n = 108: Hybrid 0.841, PM 0.852, B2 0.898, B1 0.925, Ridge 0.965. Hybrid − PM = −0.011 [−0.073, 0.050] (not shown); Ridge − Hybrid = +0.124 [0.001, 0.233] (Hybrid better than Ridge, fragile). |
+| RQ3 | `7c_rq3.ipynb` | 2024–2026, n = 108: Hybrid 0.841, PM 0.852, B2 0.898, B1 0.925, Ridge 0.965. Hybrid − PM = −0.011 [−0.073, 0.050] (not shown); Ridge − Hybrid = +0.124: [0.001, 0.233] with programs as clusters, [−0.050, 0.263] with universities, so Hybrid's advantage over Ridge is sensitive to the clustering level. |
 
 `src/rq3_7c.py` writes `reports/rq3_summary.csv`, `rq3_coefs_by_year.csv`,
 `rq3_coef_importance.csv` and `reports/figures/rq3_coef_importance.png`; the 7c notebook checks
