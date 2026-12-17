@@ -159,10 +159,10 @@ def plot_err_vs_dlogN(bc: pd.DataFrame, path: Path) -> None:
                 ax.annotate(r["combo_group"], (r["abs_dlogN"], r["MAE"]), fontsize=8,
                             xytext=(4, 3), textcoords="offset points", color=colors[m])
         ax.set_title(str(y))
-        ax.set_xlabel("|ΔlogN| của tổ hợp")
+        ax.set_xlabel("|ΔlogN| of the combination")
         ax.grid(alpha=0.3)
-    axes[0].set_ylabel("MAE (thang 30)")
-    axes[0].legend(title="Method (cỡ điểm = số ngành)", fontsize=8, title_fontsize=8)
+    axes[0].set_ylabel("MAE (30-point scale)")
+    axes[0].legend(title="Method (point size = programs)", fontsize=8, title_fontsize=8)
     fig.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=150)
