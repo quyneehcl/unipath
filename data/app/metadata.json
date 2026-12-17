@@ -1,0 +1,23 @@
+{
+  "commit": "ee06f476eb5a92d3c0bf1a5d0acbb2df1372816c",
+  "dirty": true,
+  "exported_at": "2026-12-17T10:06:35+00:00",
+  "pipeline_check": "passed",
+  "years": [
+    2023,
+    2026
+  ],
+  "n_rows": {
+    "forecasts.parquet": 776,
+    "cutoffs.parquet": 247,
+    "percentile_tables.parquet": 45151,
+    "results.csv": 2816,
+    "rq2_mae_by_year.csv": 12,
+    "rq2_by_combo.csv": 32,
+    "rq2_regression.csv": 10,
+    "rq2_rows.csv": 288,
+    "rq2_combo_stats.csv": 201,
+    "rq3_summary.csv": 70,
+    "rq3_coef_importance.csv": 11
+  }
+}
