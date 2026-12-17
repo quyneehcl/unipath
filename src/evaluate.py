@@ -20,6 +20,9 @@ Rules (README "Rules for the next steps", Methodology 5.5 / 6):
   - err_30 = pred_30 - actual_30, so bias > 0 means the method forecasts too high.
   - Bootstrap: paired cluster bootstrap by program_id, the same resamples for every method.
     A difference "A - B" < 0 means A has the lower MAE; `significant` = CI excludes 0.
+  - Sensitivity (added 17/12, review): the same bootstrap with universities as clusters
+    (12 clusters, 3 programs each), analysis = "sensitivity", subset = "cluster_university".
+    Point estimates equal the main rows; only the CIs change.
 """
 from __future__ import annotations
 
@@ -144,17 +147,24 @@ def summarize(scored: pd.DataFrame, test_set: str, analysis: str = "main",
 
 
 def bootstrap(scored: pd.DataFrame, test_set: str, n_boot: int = N_BOOT, seed: int = SEED,
-              analysis: str = "main", subset: str = "all", level: float = 0.95) -> pd.DataFrame:
-    """Paired cluster bootstrap by program_id (Methodology 6.4).
+              analysis: str = "main", subset: str = "all", level: float = 0.95,
+              cluster: str = "program_id") -> pd.DataFrame:
+    """Paired cluster bootstrap by program_id (Methodology 6.4); cluster="university" resamples
+    whole universities instead (sensitivity check, 17/12).
 
-    Each resample draws len(programs) programs with replacement and keeps all their rows; the same
+    Each resample draws len(clusters) clusters with replacement and keeps all their rows; the same
     draw is used for every method. Returns CI rows for each method's MAE (metric "MAE") and for
     each pair in TEST_SETS (metric "diff_MAE", method "A - B", value = point estimate)."""
     first, last, methods, pairs = TEST_SETS[test_set]
     ae = (scored.assign(ae=scored["err_30"].abs())
           .pivot(index=KEYS, columns="method", values="ae")[methods])  # pivot fails on duplicates
     assert ae.notna().all().all(), f"{test_set}: missing forecasts in bootstrap matrix"
-    prog = ae.index.get_level_values("program_id")
+    if cluster == "program_id":
+        prog = ae.index.get_level_values("program_id")
+    else:
+        prog = (scored.drop_duplicates(KEYS).set_index(KEYS)[cluster]
+                .reindex(ae.index).to_numpy())
+        assert pd.notna(prog).all(), f"{test_set}: missing {cluster} for some test rows"
     codes, programs = pd.factorize(prog)
     C = len(programs)
     sums = np.zeros((C, len(methods)))
@@ -305,7 +315,7 @@ def check(res: pd.DataFrame) -> None:
     assert (sig == d_all["significant"].astype(int)).all(), "significant does not match the CI"
 
     known = {"main": {"all"}, "robustness": set(SUBSETS), "descriptive": set(DESCRIPTIVE),
-             "sensitivity": {"keep_ct2006"}, "by_field": {"all"}}
+             "sensitivity": {"keep_ct2006", "cluster_university"}, "by_field": {"all"}}
     got = set(zip(res["analysis"], res["subset"]))
     extra = got - {(a, s) for a, subs in known.items() for s in subs}
     assert not extra, f"unexpected (analysis, subset) blocks {sorted(extra)}"
@@ -318,7 +328,7 @@ def check(res: pd.DataFrame) -> None:
             """Whole-period rows of one block; also checks its per-year / period-split rows."""
             full = rts[(rts["analysis"] == analysis) & (rts["subset"] == subset)
                        & (rts["field"] == field)]
-            ms = ["PM"] if analysis == "sensitivity" else methods
+            ms = ["PM"] if subset == "keep_ct2006" else methods
             b = full[(full["year"] == "all") & (full["period"] == f"{first}-{last}")]
             pending.append((full, f"{ts} {analysis}/{subset}/{field}", ms, b))
             return b
@@ -335,6 +345,8 @@ def check(res: pd.DataFrame) -> None:
                   for s in DESCRIPTIVE}
         _check_block(block("sensitivity", "keep_ct2006"), f"{ts} sensitivity/keep_ct2006",
                      ["PM"], [], False, n_main, n_main - 2)
+        _check_block(block("sensitivity", "cluster_university"),
+                     f"{ts} sensitivity/cluster_university", methods, pairs, True, n_main, n_main - 2)
 
         assert n_sub["drop_flag_cert2"] + n_desc["flag_cert2"] == n_main, \
             f"{ts}: drop_flag_cert2 + flag_cert2 rows != {n_main}"
@@ -406,6 +418,15 @@ def run_subsets(fc: pd.DataFrame, n_boot: int, seed: int,
         pm_only = scored.loc[scored["method"] == "PM"]
         parts.append(summarize(pm_only, test_set, analysis="sensitivity",
                                subset="keep_ct2006"))
+
+    # Sensitivity (17/12): universities as bootstrap clusters instead of programs
+    for test_set in TEST_SETS:
+        scored = load_scored(test_set, fc, processed)
+        boot = bootstrap(scored, test_set, n_boot, seed, analysis="sensitivity",
+                         subset="cluster_university", cluster="university")
+        assert boot.attrs["n_clusters"] == 12, f"{test_set}: {boot.attrs['n_clusters']} universities"
+        parts.append(summarize(scored, test_set, analysis="sensitivity", subset="cluster_university"))
+        parts.append(boot)
     return pd.concat(parts, ignore_index=True).reindex(columns=RESULT_COLUMNS)
 
 

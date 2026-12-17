@@ -551,7 +551,10 @@ the first method.
   `formula_change == 1` rows; ULIS 2025 ×3 and OU 2026 ×2 in these test sets) have summaries
   only, with no bootstrap.
 - `sensitivity`: `keep_ct2006` reports PM using `forecasts_pm_keep_ct2006.csv` for comparison
-  with the main PM rows. These summaries have no bootstrap.
+  with the main PM rows (no bootstrap). `cluster_university` (added 17/12) repeats the main
+  analysis with the 12 universities as bootstrap clusters instead of the 36 programs; point
+  estimates equal the main rows, only the CIs change. Ridge − Hybrid is significant with
+  programs as clusters ([0.001, 0.233]) but not with universities ([−0.050, 0.263]).
 - `by_field`: descriptive summaries for each field, without bootstrap.
 
 The script saves `mae_by_year.png`, `forest_diff_mae.png`, `err_30_by_method.png`, and
