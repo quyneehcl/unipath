@@ -134,6 +134,11 @@ def build_cutoffs(fc: pd.DataFrame) -> pd.DataFrame:
     assert not c.duplicated(["year", "program_id", "combo_main"]).any(), "duplicate cutoff rows"
     assert c["source_url"].notna().all(), "cutoff rows without source_url"
 
+    # All methods must agree on the actual cutoff of a row before one copy is kept per row.
+    n_actual = fc.groupby(ROW_KEY)["actual_30"].agg(lambda s: s.round(9).nunique())
+    bad = n_actual[n_actual > 1]
+    assert bad.empty, f"methods disagree on actual_30 for {len(bad)} rows, e.g. {list(bad.index[:5])}"
+
     # Every forecast's actual cutoff must be found in cutoffs and agree (no silent drop).
     m = fc[ROW_KEY + ["actual_30"]].drop_duplicates(ROW_KEY).merge(
         c[["year", "program_id", "combo_main", "cutoff_30"]],

@@ -45,20 +45,33 @@ def build_warnings(rows: pd.DataFrame) -> list[RowWarning]:
             "Certificates converted into the English score → PM may forecast too low for "
             "combinations with English."))
     if _flag(rows, "flag_cert", 2):
+        # Neutral on purpose: in the data, PM on these rows is above the actual cutoff more
+        # often than below (bias > 0), so no direction is claimed.
         out.append(RowWarning("flag_cert2",
-            "The cutoff includes certificate bonus points → PM tends to forecast too low."))
+            "The cutoff includes certificate bonus points, but the score distribution uses exam "
+            "scores only, so the cutoff and the distribution are not on the same basis. Errors on "
+            "this row may differ from rows without bonus points."))
     if _flag(rows, "flag_composite"):
         out.append(RowWarning("composite",
             "2026 composite admission score, not an exam score only. Dropped in the robustness check."))
     if _flag(rows, "p_actual_clamped"):
-        out.append(RowWarning("p_actual_clamped",
-            "The cutoff is above the highest score in the distribution. Excluded from MAE_p, "
-            "kept in MAE and within ±0.5."))
+        if _flag(rows, "is_main", 1):
+            text = ("The cutoff is above the highest score in the distribution. Excluded from "
+                    "MAE_p, kept in MAE and within ±0.5.")
+        else:  # non-main rows are in no metric at all (see the non-main warning)
+            text = ("The cutoff is above the highest score in the distribution, so its "
+                    "percentile is only the edge of the table.")
+        out.append(RowWarning("p_actual_clamped", text))
     if "clamped" in rows.columns:
-        clamped = [m for m in METHODS if m in set(rows.loc[rows["clamped"] == 1, "method"])]
-        for m in clamped:
-            out.append(RowWarning(f"clamped_{m}",
-                f"{m}'s forecast is outside the range of the percentile table."))
+        hit = rows[rows["clamped"] == 1].set_index("method")
+        for m in [m for m in METHODS if m in hit.index]:
+            if m == "PM":
+                text = (f"PM's forecast ({hit.loc[m, 'pred']:.2f}) is capped at the edge of "
+                        "this year's percentile table: last year's percentile lies beyond the "
+                        "range this year's table covers, so PM cannot map it exactly.")
+            else:
+                text = f"{m}'s forecast is outside the range of the percentile table."
+            out.append(RowWarning(f"clamped_{m}", text))
     if "status" in rows.columns and rows["status"].isin(FALLBACK_STATUSES).any():
         who = [m for m in METHODS
                if m in set(rows.loc[rows["status"].isin(FALLBACK_STATUSES), "method"])]
