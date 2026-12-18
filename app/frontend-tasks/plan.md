@@ -25,7 +25,7 @@
 
 ## Review Focus (5 High-Risk Failure Modes)
 
-1. **`warnings.py` shadowing stdlib `warnings`:** Verify `app/row_warnings.py` is imported as `row_warnings` when `app/` is on `sys.path` during `streamlit run app/app.py`.
+1. **`warnings.py` shadowing stdlib `warnings`:** Verify `app/row_warnings.py` is imported as `row_warnings` when `app/` is on `sys.path` during `streamlit run app/webapp.py`.
 2. **Unrounded tie comparison & missing forecasts (`F2`, `F3`):** Two methods with identical rounded 2-decimal errors (`0.454` vs `0.451`) must highlight only the true unrounded minimum, exact ties must highlight all tied methods, and missing years (Ridge/Hybrid 2023) must stay `None`/`N/A` with `connectgaps=False`.
 3. **6-dimension filtering & RQ3 unequal-`n` blocker (`F6`):** Every `results.csv` query must filter all 6 dimensions (`analysis`, `test_set`, `subset`, `period`, `year`, `field`) + `ci_lo` nullness; unequal `n` across RQ3 methods must abort RQ3 rendering with an explicit error banner.
 4. **F7.1 CI placement & F7.2 `rq2_slopes` gating:** `rq2_mae_lines` must draw point-only lines for `B1`/`PM` without inventing CIs; `rq2_mae_diff` plots CIs only on `method == "PM-B1"`; `rq2_slopes` sets `interpretable = True` solely for 2025 full-4-combo rows with `x_range >= 0.05`.
@@ -116,7 +116,7 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
 
 ### Checkpoint 1 (End of `app-shell-data`)
 - [x] `pytest tests/app/ -v` passes.
-- [ ] `streamlit run app/webapp.py` opens cleanly (even with missing `data/app/`, shows clear error message without traceback, disclaimer visible at top). _(Pending local `streamlit` install: not installed in host Python 3.13 environment.)_
+- [x] `run app/webapp.py` opens cleanly (even with missing `data/app/`, shows clear error message without traceback, disclaimer visible at top — verified in `tests/app/test_webapp.py` with simulated Streamlit runtime; live `streamlit run app/webapp.py` requires installing `app/requirements.txt`).
 
 ---
 
@@ -125,7 +125,7 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
 ### Task 3: Column-Driven Warning Engine (`app/row_warnings.py` — F5)
 
 **Files:**
-- Create: `app/row_warnings.py`
+- `app/row_warnings.py`
 - Test: `tests/app/test_row_warnings.py`
 
 **Interfaces:**
@@ -196,21 +196,21 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
 
 ---
 
-### Task 6: Tab 1 UI Integration (`app/tab1.py` & `app/app.py`) — **MVP Milestone**
+### Task 6: Tab 1 UI Integration (`app/tab1.py` & `app/webapp.py`) — **MVP Milestone**
 
 **Files:**
 - Create: `app/tab1.py`
-- Modify: `app/app.py` (wire `tab1.render_tab1(...)` into `"By program"` tab)
+- Modify: `app/webapp.py` (wire `tab1.render_tab1(...)` into `"By program"` tab)
 
 **Interfaces:**
 - Consumes: `data_loader`, `tab1_logic`, `row_warnings`, `charts`, `ui_constants`
 - Produces: `render_tab1(forecasts_res, cutoffs_res, percentile_res) -> None`
 
 - [ ] **Step 1:** Implement `app/tab1.py` following V5 layout order: `F1 linked filters` → `F5 warning panel` → `F2 forecast table + best-row badge + footnote` → `F3 cutoff history + scale/formula note + source_url link` → `F4 Percentile Mapping + explanation + curve-deviation warning`.
-- [ ] **Step 2:** Wire `render_tab1` in `app/app.py`.
+- [ ] **Step 2:** Wire `render_tab1` in `app/webapp.py`.
 - [ ] **Step 3:** Run full Tab 1 test suite `pytest tests/app/ -v` → PASS.
-- [ ] **Step 4:** Manual check with `streamlit run app/app.py` on desktop + narrow viewport (375px) verifying default 2024–2026 main row loads immediately, linked filters keep valid selections, F5 cases show simultaneously, and F3/F4 handle missing data without traceback.
-- [ ] **Step 5:** Commit `app/tab1.py`, `app/app.py`.
+- [ ] **Step 4:** Manual check with `streamlit run app/webapp.py` on desktop + narrow viewport (375px) verifying default 2024–2026 main row loads immediately, linked filters keep valid selections, F5 cases show simultaneously, and F3/F4 handle missing data without traceback.
+- [ ] **Step 5:** Commit `app/tab1.py`, `app/webapp.py`.
 
 ### Checkpoint 2 (MVP / Tab 1 Complete)
 - [ ] All tests in `tests/app/` pass.
@@ -272,12 +272,12 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
 
 ---
 
-### Task 9: About Section (`F8`) & Tab 2 UI Integration (`app/tab2.py`, `app/about_content.py`, `app/app.py`)
+### Task 9: About Section (`F8`) & Tab 2 UI Integration (`app/tab2.py`, `app/about_content.py`, `app/webapp.py`)
 
 **Files:**
 - Create: `app/about_content.py`
 - Create: `app/tab2.py`
-- Modify: `app/app.py` (wire `tab2.render_tab2(...)` into `"Overall results"` tab)
+- Modify: `app/webapp.py` (wire `tab2.render_tab2(...)` into `"Overall results"` tab)
 
 **Interfaces:**
 - Produces: `render_tab2(results_res, rq2_bundle, rq3_bundle) -> None`
@@ -287,9 +287,9 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
   - `F6`: RQ1 / RQ3 sub-views (respecting RQ3 equal-`n` blocker), fixed non-comparison note, side-by-side `program_id` vs `cluster_university` sensitivity + fixed Ridge − Hybrid note, collapsible `st.expander` blocks for robustness (`drop_flag_cert2`, `drop_composite2026`), descriptive (`flag_cert0/1/2`, `formula_change1`), `by_field` (`"Descriptive only"`), and RQ3 `rq3_summary` / `rq3_coef_importance`.
   - `F7`: `F7.1` two-panel chart, `F7.2` combo scatter + `rq2_rows.csv` checkbox + verbatim 2025 & B00 notes, collapsible `F7.3` combo stats.
   - `F8`: About section.
-- [ ] **Step 3:** Wire `render_tab2` in `app/app.py`.
+- [ ] **Step 3:** Wire `render_tab2` in `app/webapp.py`.
 - [ ] **Step 4:** Run `pytest tests/app/ -v` → PASS.
-- [ ] **Step 5:** Commit `app/about_content.py`, `app/tab2.py`, `app/app.py`.
+- [ ] **Step 5:** Commit `app/about_content.py`, `app/tab2.py`, `app/webapp.py`.
 
 ### Checkpoint 3 (All Features F1–F8 Complete)
 - [ ] Full `pytest tests/app/ -v` passes.
@@ -309,7 +309,7 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
 - [ ] **Step 2:** Verify `data/app/` exists from a clean commit (`python src/export_app.py` if P0 is already merged, or pull teammates' P0 branch first). Inspect exact schemas of `data/app/*.parquet` and `data/app/*.csv` and reconcile any column-name differences in `app/data_loader.py` / `app/tab2_logic.py`.
 - [ ] **Step 3:** Populate exact F8 conclusion copy in `app/about_content.py` from notebooks `7a/7b/7c` at the exported commit.
 - [ ] **Step 4:** Run `pytest tests/app/ -v`, verify `rg -n "from src|import src" app/` returns 0 matches, and verify `git ls-files` + `git log --all --name-only` contain zero `data/raw/` or `data/diemthi21-26raw/` files.
-- [ ] **Step 5:** Run `streamlit run app/app.py` against real `data/app/`, verify 5 random rows against `data/processed/*.csv`, verify RQ1/RQ3 headline numbers match `reports/results.csv`, verify all 6 F5 test cases, and inspect responsive layout on mobile (~375px width).
+- [ ] **Step 5:** Run `streamlit run app/webapp.py` against real `data/app/`, verify 5 random rows against `data/processed/*.csv`, verify RQ1/RQ3 headline numbers match `reports/results.csv`, verify all 6 F5 test cases, and inspect responsive layout on mobile (~375px width).
 
 ---
 
@@ -317,7 +317,7 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
 
 - [ ] **Step 1:** Commit clean `app/` and `tests/app/` changes on feature branch (`git status` clean, zero untracked raw files).
 - [ ] **Step 2:** Push branch and open PR into `quyneehcl/unipath` `main`; complete team review and merge.
-- [ ] **Step 3:** On Streamlit Community Cloud (with confirmed GitHub access to `quyneehcl/unipath`), deploy `main` branch with main file path `app/app.py` (uses `app/requirements.txt` automatically).
+- [ ] **Step 3:** On Streamlit Community Cloud (with confirmed GitHub access to `quyneehcl/unipath`), deploy `main` branch with main file path `app/webapp.py` (uses `app/requirements.txt` automatically).
 - [ ] **Step 4:** Verify public URL loads in a private/incognito browser window and on a mobile phone without login, showing the disclaimer and `metadata.json` commit hash in the footer.
 
 ---

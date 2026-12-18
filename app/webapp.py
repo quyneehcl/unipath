@@ -6,29 +6,30 @@ import html
 
 import streamlit as st
 
-import data_loader
-from ui_constants import DISCLAIMER_TEXT
+try:
+    from app import data_loader
+    from app.ui_constants import DISCLAIMER_TEXT
+except ModuleNotFoundError:  # when Streamlit puts app/ on sys.path
+    import data_loader  # type: ignore[no-redef]
+    from ui_constants import DISCLAIMER_TEXT  # type: ignore[no-redef]
 
 try:
-    import tab1
-except ModuleNotFoundError:
-    tab1 = None  # type: ignore[assignment]
+    from app import tab1  # type: ignore[attr-defined]
+except (ImportError, ModuleNotFoundError):
+    try:
+        import tab1  # type: ignore[no-redef]
+    except ModuleNotFoundError:
+        tab1 = None  # type: ignore[assignment]
 
 try:
-    import tab2
-except ModuleNotFoundError:
-    tab2 = None  # type: ignore[assignment]
+    from app import tab2  # type: ignore[attr-defined]
+except (ImportError, ModuleNotFoundError):
+    try:
+        import tab2  # type: ignore[no-redef]
+    except ModuleNotFoundError:
+        tab2 = None  # type: ignore[assignment]
 
-st.set_page_config(
-    page_title="UniPath Vietnam — Cutoff Backtest Explorer",
-    page_icon="📊",
-    layout="wide",
-    initial_sidebar_state="collapsed",
-)
-
-# Clean minimalist CSS (warm cream / terracotta / teal accents, mobile-friendly)
-st.markdown(
-    """
+_PAGE_CSS = """
     <style>
       .block-container {
         padding-top: 1.5rem;
@@ -76,9 +77,17 @@ st.markdown(
         .unipath-disclaimer { font-size: 0.88rem; padding: 0.6rem 0.8rem; }
       }
     </style>
-    """,
-    unsafe_allow_html=True,
-)
+"""
+
+
+def _configure_page() -> None:
+    st.set_page_config(
+        page_title="UniPath Vietnam — Cutoff Backtest Explorer",
+        page_icon="📊",
+        layout="wide",
+        initial_sidebar_state="collapsed",
+    )
+    st.markdown(_PAGE_CSS, unsafe_allow_html=True)
 
 
 def _render_header() -> None:
@@ -121,6 +130,7 @@ def _render_footer(meta_res: data_loader.LoadResult) -> None:
 
 
 def main() -> None:
+    _configure_page()
     _render_header()
     meta_res = data_loader.load_metadata()
 
