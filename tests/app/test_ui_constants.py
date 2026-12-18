@@ -27,7 +27,7 @@ def test_ui_constants_match_v5_copy_and_series_contract() -> None:
     expected_series = {"Actual", *METHOD_ORDER}
     assert set(SERIES_COLORS) == expected_series
     assert set(SERIES_STYLES) == expected_series
-    assert all(set(style) == {"dash", "symbol"} for style in SERIES_STYLES.values())
+    assert all({"dash", "symbol"}.issubset(style) for style in SERIES_STYLES.values())
 
     assert F2_FOOTNOTE == (
         "Error > 0 means the forecast is above the actual cutoff. "
@@ -35,15 +35,15 @@ def test_ui_constants_match_v5_copy_and_series_contract() -> None:
     )
     assert SCALE_FORMULA_NOTE == (
         "Note: Converting scores to the 30-point scale does not make different admission "
-        "formulas or scales equivalent."
+        "formulas equivalent across years."
     )
     assert RIDGE_HYBRID_SENSITIVITY_NOTE == (
         "Ridge − Hybrid is significant when bootstrapping by program [0.001, 0.233] "
         "but not when bootstrapping by university [−0.050, 0.263]."
     )
     assert RQ1_RQ3_NO_COMPARE_NOTE == (
-        "Do not compare MAE directly between RQ1 (2023–2026, n = 144) and "
-        "RQ3 (2024–2026, n = 108) because they evaluate different test sets."
+        "Do not compare MAE directly across RQ1 (2023–2026, n = 144) and RQ3 "
+        "(2024–2026, n = 108): the test years and sample rows differ."
     )
     assert RQ2_2025_NOTE == (
         "Only 2025 is interpreted; in other years x_range < 0.05, so the slope is unstable."

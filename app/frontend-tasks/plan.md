@@ -2,17 +2,17 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use `subagent-driven-development` or `executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build and verify the read-only Streamlit frontend (`app/`) for UniPath Vietnam Step 8 (V5 spec), testable standalone against synthetic fixtures and ready to merge cleanly into `quyneehcl/unipath`.
+**Goal:** Build and verify the read-only Streamlit frontend (`app/`) for UniPath Vietnam Step 8 (V5 spec), preserving completed Tasks 1–2 while hardening schema verification, `AppTest` integration coverage, CI/privacy guards, and mobile UX, ready to merge cleanly into `quyneehcl/unipath`.
 
-**Architecture:** Three decoupled frontend modules matching `spec/capability-map.md`: `app-shell-data` (data loading, schema guards, shell, constants), `tab1-program-explorer` (`F1–F5` per-program backtest & PM walkthrough), and `tab2-overall-results` (`F6–F8` RQ1/RQ2/RQ3 aggregate evaluation & about). Pure data/logic helpers stay free of `st.*` calls so `pytest` verifies every contract offline before Streamlit UI integration.
+**Architecture:** Three decoupled frontend modules matching `spec/capability-map.md`: `app-shell-data` (data loading, schema/categorical guards, shell, constants), `tab1-program-explorer` (`F1–F5` per-program backtest & PM walkthrough), and `tab2-overall-results` (`F6–F8` RQ1/RQ2/RQ3 aggregate evaluation & about). Pure data/logic helpers stay free of `st.*` calls so `pytest` verifies every contract offline before Streamlit UI integration (`streamlit.testing.v1.AppTest`).
 
 **Tech Stack:** Python 3.11+, Streamlit, Pandas, PyArrow, Plotly (pinned in `app/requirements.txt`), Pytest (dev only).
 
 **Specs:**
-- [spec/capability-map.md](../spec/capability-map.md)
-- [spec/SPEC-app-shell-data.md](../spec/SPEC-app-shell-data.md)
-- [spec/SPEC-tab1-program-explorer.md](../spec/SPEC-tab1-program-explorer.md)
-- [spec/SPEC-tab2-overall-results.md](../spec/SPEC-tab2-overall-results.md)
+- [spec/capability-map.md](../frontend-spec/capability-map.md)
+- [spec/SPEC-app-shell-data.md](../frontend-spec/SPEC-app-shell-data.md)
+- [spec/SPEC-tab1-program-explorer.md](../frontend-spec/SPEC-tab1-program-explorer.md)
+- [spec/SPEC-tab2-overall-results.md](../frontend-spec/SPEC-tab2-overall-results.md)
 
 ## Global Constraints (V5)
 
@@ -27,7 +27,7 @@
 
 1. **`warnings.py` shadowing stdlib `warnings`:** Verify `app/row_warnings.py` is imported as `row_warnings` when `app/` is on `sys.path` during `streamlit run app/webapp.py`.
 2. **Unrounded tie comparison & missing forecasts (`F2`, `F3`):** Two methods with identical rounded 2-decimal errors (`0.454` vs `0.451`) must highlight only the true unrounded minimum, exact ties must highlight all tied methods, and missing years (Ridge/Hybrid 2023) must stay `None`/`N/A` with `connectgaps=False`.
-3. **6-dimension filtering & RQ3 unequal-`n` blocker (`F6`):** Every `results.csv` query must filter all 6 dimensions (`analysis`, `test_set`, `subset`, `period`, `year`, `field`) + `ci_lo` nullness; unequal `n` across RQ3 methods must abort RQ3 rendering with an explicit error banner.
+3. **6-dimension filtering & per-metric RQ3 unequal-`n` blocker (`F6`):** Every `results.csv` query must filter all 6 dimensions (`analysis`, `test_set`, `subset`, `period`, `year`, `field`) + `ci_lo` nullness; unequal `n` across RQ3 methods **per metric** (including any method missing a row for a metric) must abort RQ3 rendering with an explicit error banner.
 4. **F7.1 CI placement & F7.2 `rq2_slopes` gating:** `rq2_mae_lines` must draw point-only lines for `B1`/`PM` without inventing CIs; `rq2_mae_diff` plots CIs only on `method == "PM-B1"`; `rq2_slopes` sets `interpretable = True` solely for 2025 full-4-combo rows with `x_range >= 0.05`.
 5. **Graceful degradation (`N7`) & privacy (`N1`):** Missing or column-corrupted files in `data/app/` must display exact file/column diagnostics for the affected widget without crashing the app, and `app/` must contain zero `src` imports or `data/raw` references.
 
@@ -36,24 +36,24 @@
 ## Dependency Graph & Build Phases
 
 ```text
-Phase 0 (Repo/Fixtures Prep)
+Phase 1: app-shell-data [Tasks 1–2]  (Done)
    │
    ▼
-Phase 1: app-shell-data [Tasks 1–2]  (P1 foundation)
+Task 2.5: P0 Real-Data Schema Reconciliation Gate
    │
    ├───────────────────────────┐
    ▼                           ▼
 Phase 2: tab1-program-explorer Phase 3: tab2-overall-results
-  [Tasks 3–6: F1, F5, F2, F3, F4]  [Tasks 7–9: F6, F7, F8]
+  [Tasks 3–6: F1–F5 + AppTest]     [Tasks 7–9: F6–F8 + AppTest]
    │                           │
    └───────────┬───────────────┘
                ▼
-Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
+Phase 4: CI, Golden Cases, Mobile Polish & Streamlit Cloud Deploy [Tasks 10–11]
 ```
 
 ---
 
-## Phase 1: `app-shell-data` (P1 Foundation)
+## Phase 1: `app-shell-data` (P1 Foundation — Preserved)
 
 ### Task 1: Environment, Shared UI Constants & Synthetic Test Fixtures
 
@@ -72,8 +72,8 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
 - Produces in `tests/app/conftest.py`:
   - `sample_data_app(tmp_path)` fixture creating valid `forecasts.parquet`, `cutoffs.parquet`, `percentile_tables.parquet`, `results.csv`, `rq2_*.csv`, `rq3_*.csv`, `metadata.json` covering all 6 F5 test cases, RQ1/RQ3 rows, and F7.1/F7.2 cases.
 
-- [x] **Step 1:** `app/requirements.txt` already pins `streamlit`, `pandas`, `pyarrow`, and `plotly`; the installed host has mismatched/missing versions, so retain the existing project pins.
-- [x] **Step 2:** Write failing smoke test in `tests/app/test_ui_constants.py` checking `DISCLAIMER_TEXT` verbatim match, all 5 `METHOD_ORDER` entries + `Actual` present in `SERIES_COLORS` and `SERIES_STYLES`, and all required V5 verbatim notes exist.
+- [x] **Step 1:** `app/requirements.txt` pins `streamlit`, `pandas`, `pyarrow`, and `plotly`; retain existing project pins.
+- [x] **Step 2:** Write failing smoke test in `tests/app/test_ui_constants.py`.
 - [x] **Step 3:** Run `pytest tests/app/test_ui_constants.py -v` → FAIL.
 - [x] **Step 4:** Implement `app/ui_constants.py` and `tests/app/conftest.py`.
 - [x] **Step 5:** Run `pytest tests/app/test_ui_constants.py -v` → PASS.
@@ -84,9 +84,10 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
 ### Task 2: Read-Only Data Loader, Schema/Key Validator & App Shell (`app/data_loader.py`, `app/webapp.py`)
 
 **Files:**
+- Update: `app/data_loader.py`
 - Create: `app/webapp.py`
 - Update: `app/README.md`
-- Test: `tests/app/test_data_loader.py`
+- Test: `tests/app/test_data_loader.py`, `tests/app/test_webapp.py`
 
 **Interfaces:**
 - Consumes: `app/ui_constants.py`
@@ -102,21 +103,47 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
   - `load_rq2_bundle() -> dict[str, LoadResult]`
   - `load_rq3_bundle() -> dict[str, LoadResult]`
 
-- [x] **Step 1:** Write failing tests in `tests/app/test_data_loader.py`:
-  - `test_missing_file_returns_named_error`
-  - `test_missing_column_returns_file_and_column_names`
-  - `test_duplicate_forecast_key_rejected`
-  - `test_row_forecasts_filters_exact_key_in_method_order`
-  - `test_no_src_imports_in_app`
+- [x] **Step 1:** Write failing tests in `tests/app/test_data_loader.py`.
 - [x] **Step 2:** Run `pytest tests/app/test_data_loader.py -v` → FAIL.
-- [x] **Step 3:** Implement `app/data_loader.py` (pure helper functions + thin `@st.cache_data` wrappers) and `app/webapp.py` shell (page config, Header + `DISCLAIMER_TEXT`, 2 tabs `By program` & `Overall results`, Footer reading `commit` & `exported_at` from `load_metadata()`).
+- [x] **Step 3:** Implement `app/data_loader.py` (pure helpers with LRU caching keyed by export metadata and each file's modification time) and `app/webapp.py` Streamlit shell (page config, Header + `DISCLAIMER_TEXT`, 2 tabs `By program` & `Overall results`, Footer reading `commit` & `exported_at` from `load_metadata()`).
 - [x] **Step 4:** Run `pytest tests/app/test_data_loader.py -v` → PASS.
-- [x] **Step 5:** Write `app/README.md` (local run command & Streamlit Cloud entry path `app/webapp.py` + `app/requirements.txt` note).
+- [x] **Step 5:** Update `app/README.md` (local run command & Streamlit Cloud entry path `app/webapp.py` + `app/requirements.txt` note).
 - [x] **Step 6:** Commit `app/data_loader.py`, `app/webapp.py`, `app/README.md`, `tests/app/test_data_loader.py`.
 
 ### Checkpoint 1 (End of `app-shell-data`)
-- [x] `pytest tests/app/ -v` passes.
-- [x] `run app/webapp.py` opens cleanly (even with missing `data/app/`, shows clear error message without traceback, disclaimer visible at top — verified in `tests/app/test_webapp.py` with simulated Streamlit runtime; live `streamlit run app/webapp.py` requires installing `app/requirements.txt`).
+- [x] `python -m pytest tests/app/ -v` passes, including `tests/app/test_webapp.py` using `streamlit.testing.v1.AppTest`.
+- [x] Open the web app from the repository root in PowerShell (do not use VS Code's **Run Code** button or run `python app\webapp.py`):
+  ```powershell
+  .\.venv\Scripts\python.exe -m pip install -r .\app\requirements.txt
+  .\.venv\Scripts\python.exe -m streamlit run .\app\webapp.py
+  ```
+- [x] The app opens with or without `data/app/` exports; missing or invalid files show clear diagnostics without a traceback, and the disclaimer remains visible.
+- [x] VS Code/Pylance uses `C:\unipath\.venv\Scripts\python.exe`, which has the pinned Streamlit dependency installed.
+
+---
+
+### Task 2.5 (P0 Gate): Real-Data Schema Reconciliation & Categorical Validation
+
+> **Why here:** Moves real-schema inspection from Task 10 to immediately after Checkpoint 1 so Phases 2–3 (`tab1_logic`, `tab2_logic`, `charts`) and synthetic fixtures (`conftest.py`) match the exact `data/app/` files without rework.
+
+**Reconciled Real `data/app/` Schemas (Verified against exported `data/app/`):**
+- `forecasts.parquet` `(776, 34)`: includes `p_shift`, `formula_change_any`; `combo_offset` is nullable `str`; `status` ∈ `{"clamped", "fallback_main_prev", "ok", "ok_combo_switch"}`; `method` ∈ `{"B1", "B2", "Hybrid", "PM", "Ridge"}`.
+- `cutoffs.parquet` `(247, 18)`: includes `field`, `formula`, `formula_change_any`, `flag_cert`, `combo_offset`, `note`.
+- `percentile_tables.parquet` `(45151, 7)`: `['year', 'dist_id', 'score', 'n_ge', 'n_eq', 'p_upper', 'N']`.
+- `results.csv` `(2816, 13)` & `rq3_summary.csv` `(70, 13)`: `analysis` ∈ `{'by_field', 'descriptive', 'main', 'robustness', 'sensitivity'}`; `subset` includes `'keep_ct2006'`; `metric` ∈ `{'MAE', 'MAE_p', 'bias', 'diff_MAE', 'within05'}`.
+- `rq2_by_combo.csv` `(32, 9)`: includes `d_mean`, `d_top10`.
+- `rq2_rows.csv` `(288, 23)`: includes `university`, `program_name`, `field`, `err_30`, `prev_dist_id`, `N_t`, `mean_t`, `top10_t`, `N_prev`, `mean_prev`, `top10_prev`, `dlogN`, `d_mean`, `d_top10`, `dist_id`.
+- `rq2_mae_by_year.csv` `(12, 9)`, `rq2_regression.csv` `(10, 8)`, `rq2_combo_stats.csv` `(201, 7)`, `rq3_coef_importance.csv` `(11, 2)`.
+
+**Files:**
+- Modify: `app/data_loader.py` (reconcile `SCHEMAS`, add per-file `mtime_ns` into cache key alongside `metadata.json` stamp, add non-blocking categorical checks)
+- Modify: `tests/app/conftest.py` (align synthetic fixtures to exact reconciled columns and dtypes, including `combo_offset` as string/None)
+- Modify: `tests/app/test_data_loader.py` (test per-file `mtime_ns` invalidation & non-blocking categorical warnings while keeping `p_actual_clamped == 1` valid)
+
+- [ ] **Step 1:** Update `SCHEMAS` in `app/data_loader.py` to match the reconciled `data/app/` columns and include per-file `mtime_ns` in `_load` cache arguments so local file updates always invalidate cache cleanly.
+- [ ] **Step 2:** Add optional non-blocking categorical validation (`validate_categories`) in `app/data_loader.py` checking `method` and `status` sets (emitting warning diagnostics without modifying data, and explicitly treating `p_actual_clamped == 1` / boundary scores as valid).
+- [ ] **Step 3:** Align `tests/app/conftest.py` synthetic exports to exact reconciled columns and dtypes (`combo_offset: str | None`, `rq2_by_combo` 9 cols, `rq2_rows` 23 cols, `cutoffs` 18 cols, `percentile_tables` 7 cols).
+- [ ] **Step 4:** Run `pytest tests/app/ -v` → PASS, and commit Task 2.5.
 
 ---
 
@@ -125,27 +152,25 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
 ### Task 3: Column-Driven Warning Engine (`app/row_warnings.py` — F5)
 
 **Files:**
-- `app/row_warnings.py`
-- Test: `tests/app/test_row_warnings.py`
+- Verify/Update: `app/row_warnings.py` (already exists in repo; verify `RowWarning` / `combo_offset` string formatting)
+- Create: `tests/app/test_row_warnings.py`
 
 **Interfaces:**
 - Consumes: `data_loader.row_forecasts(...) -> pd.DataFrame`
 - Produces in `app/row_warnings.py`:
-  - `WarningItem(code: str, level: str, message: str)`
-  - `build_warnings(row_df: pd.DataFrame) -> list[WarningItem]` (called as `row_warnings.build_warnings(data_loader.row_forecasts(...))`)
+  - `RowWarning(code: str, text: str)` (alias/match `WarningItem` contract cleanly)
+  - `build_warnings(rows: pd.DataFrame) -> list[RowWarning]` (called as `row_warnings.build_warnings(data_loader.row_forecasts(...))`)
 
-- [ ] **Step 1:** Write failing tests in `tests/app/test_row_warnings.py` covering all 8 rules and the 6 V5 test cases:
+- [ ] **Step 1:** Write failing/comprehensive tests in `tests/app/test_row_warnings.py` covering all 8 rules and the 6 V5 test cases:
   - `flag_composite == 1` (e.g., HCMUS/SPKT 2026)
-  - `p_actual_clamped == 1` (e.g., HCMUE/HNUE C00 2026)
+  - `p_actual_clamped == 1` (e.g., HCMUE/HNUE C00 2026, main vs non-main message)
   - `formula_change == 1` (e.g., ULIS 2025, OU 2026)
   - `status == "ok_combo_switch"` (e.g., SPKT 2025 C01) and `fallback_main_prev`
   - `clamped == 1` listing exact clamped method names (e.g., `HCMUS_7480101_TT` 2025 B08)
-  - `is_main == 0` with `combo_offset`, `flag_cert == 1`, `flag_cert == 2`, and simultaneous multi-warning combination
+  - `is_main == 0` with `combo_offset` (string dtype), `flag_cert == 1`, `flag_cert == 2`, and simultaneous multi-warning combination
   - Verify importing `row_warnings` works when `app/` is prepended to `sys.path` and stdlib `warnings` remains unshadowed.
-- [ ] **Step 2:** Run `pytest tests/app/test_row_warnings.py -v` → FAIL.
-- [ ] **Step 3:** Implement `app/row_warnings.py` reading strictly from DataFrame columns (zero university name checks).
-- [ ] **Step 4:** Run `pytest tests/app/test_row_warnings.py -v` → PASS.
-- [ ] **Step 5:** Commit `app/row_warnings.py`, `tests/app/test_row_warnings.py`.
+- [ ] **Step 2:** Run `pytest tests/app/test_row_warnings.py -v` and resolve any gaps in `app/row_warnings.py`.
+- [ ] **Step 3:** Commit `app/row_warnings.py` (if updated), `tests/app/test_row_warnings.py`.
 
 ---
 
@@ -159,11 +184,11 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
 - Consumes: `METHOD_ORDER`, `data_loader.row_forecasts`
 - Produces in `app/tab1_logic.py`:
   - `pick_default_selection(forecasts_df: pd.DataFrame) -> tuple[str, str, str, int]` (returns default `(university, program_id, combo, year)` for an `is_main == 1` row in `2024–2026` with all 5 methods valid)
-  - `get_filter_options(forecasts_df: pd.DataFrame, *, university: str | None, program_id: str | None, combo: str | None, year: int | None) -> dict` (cascades valid options, sorts `is_main == 1` combo first, tags non-main `" (non-main)"`, preserves valid prior choices)
+  - `get_filter_options(forecasts_df: pd.DataFrame, *, university: str | None, program_id: str | None, combo: str | None, year: int | None) -> dict` (cascades valid options, sorts `is_main == 1` combo first, tags non-main `" (non-main)"`, preserves valid prior choices, returns empty flag if 0 matches)
   - `find_best_methods(row_df: pd.DataFrame) -> set[str]` (unrounded `abs_err_30` minimum, returning all tied methods or empty set if none valid)
   - `format_forecast_table(row_df: pd.DataFrame, *, year: int) -> tuple[pd.DataFrame, set[str], int | None]` (5 rows in `METHOD_ORDER`, `N/A` + reason for Ridge/Hybrid 2023 and non-main 2023–2024, 2-decimal score formatting, original `scale`)
 
-- [ ] **Step 1:** Write failing tests in `tests/app/test_tab1_logic.py` for default selection, cascading filter preservation/reset, `" (non-main)"` labeling, unrounded tie-breaking (`0.451` vs `0.454` + exact tie), and `N/A` reasons.
+- [ ] **Step 1:** Write failing tests in `tests/app/test_tab1_logic.py` for default selection, cascading filter preservation/reset, empty filter state, `" (non-main)"` labeling, unrounded tie-breaking (`0.451` vs `0.454` + exact tie), and `N/A` reasons.
 - [ ] **Step 2:** Run `pytest tests/app/test_tab1_logic.py -v` → FAIL.
 - [ ] **Step 3:** Implement `app/tab1_logic.py`.
 - [ ] **Step 4:** Run `pytest tests/app/test_tab1_logic.py -v` → PASS.
@@ -196,31 +221,39 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
 
 ---
 
-### Task 6: Tab 1 UI Integration (`app/tab1.py` & `app/webapp.py`) — **MVP Milestone**
+### Task 6: Tab 1 UI Integration & `AppTest` (`app/tab1.py` & `app/webapp.py`) — **MVP Milestone**
 
 **Files:**
 - Create: `app/tab1.py`
-- Modify: `app/webapp.py` (wire `tab1.render_tab1(...)` into `"By program"` tab)
+- Modify: `app/webapp.py` (wire `tab1.render_tab1(...)` into `"By program"` tab + `st.spinner` during parquet loading)
+- Create: `tests/app/test_tab1_apptest.py` (`streamlit.testing.v1.AppTest` integration suite)
 
 **Interfaces:**
 - Consumes: `data_loader`, `tab1_logic`, `row_warnings`, `charts`, `ui_constants`
 - Produces: `render_tab1(forecasts_res, cutoffs_res, percentile_res) -> None`
 
 - [ ] **Step 1:** Implement `app/tab1.py` following V5 layout order: `F1 linked filters` → `F5 warning panel` → `F2 forecast table + best-row badge + footnote` → `F3 cutoff history + scale/formula note + source_url link` → `F4 Percentile Mapping + explanation + curve-deviation warning`.
+  - **`st.session_state` wiring:** Store/read `"tab1_university"`, `"tab1_program_id"`, `"tab1_combo"`, `"tab1_year"` via `st.session_state`, updating state immediately after `get_filter_options` cascade so valid prior choices persist and invalid downstream choices reset cleanly.
+  - **Empty & loading states:** Render `"No matching programs"` info banner when filters yield 0 rows; wrap initial file loads in `st.spinner("Loading backtest data...")`.
+  - **Mobile UX:** Render F2 table with horizontal scroll (`st.dataframe(..., use_container_width=True)` or `.unipath-table-scroll { overflow-x: auto; }`) instead of squishing columns, and tune F4 chart height/margins for 375px screens.
 - [ ] **Step 2:** Wire `render_tab1` in `app/webapp.py`.
-- [ ] **Step 3:** Run full Tab 1 test suite `pytest tests/app/ -v` → PASS.
-- [ ] **Step 4:** Manual check with `streamlit run app/webapp.py` on desktop + narrow viewport (375px) verifying default 2024–2026 main row loads immediately, linked filters keep valid selections, F5 cases show simultaneously, and F3/F4 handle missing data without traceback.
-- [ ] **Step 5:** Commit `app/tab1.py`, `app/webapp.py`.
+- [ ] **Step 3:** Add `streamlit.testing.v1.AppTest` integration tests in `tests/app/test_tab1_apptest.py` on synthetic fixtures:
+  - App runs without exception with full data, `DISCLAIMER_TEXT` appears at top, and `plotly_chart` elements are emitted.
+  - Missing file / missing column renders exact file/column error without traceback.
+  - Changing a `selectbox` in F1 updates child options validly without error.
+  - *(Documented scope limit: `AppTest` verifies the Streamlit element tree, interactions, and presence of `plotly_chart`; Plotly trace/axis/gap correctness remains verified by `tests/app/test_tab1_charts.py` on `go.Figure`.)*
+- [ ] **Step 4:** Run `pytest tests/app/ -v` → PASS, and verify `streamlit run app/webapp.py` in `.venv` on desktop + 375px viewport.
+- [ ] **Step 5:** Commit `app/tab1.py`, `app/webapp.py`, `tests/app/test_tab1_apptest.py`.
 
 ### Checkpoint 2 (MVP / Tab 1 Complete)
-- [ ] All tests in `tests/app/` pass.
-- [ ] Tab 1 satisfies AC2 items for F1, F2, F3, F4, F5 and N7 error resilience.
+- [ ] All unit + `AppTest` Tab 1 tests in `tests/app/` pass.
+- [ ] Tab 1 satisfies AC2 items for F1–F5 and N7 error resilience.
 
 ---
 
 ## Phase 3: `tab2-overall-results` (`F6–F8`)
 
-### Task 7: RQ1/RQ3 Summary, Blocker Guard & Forest Plot (`app/tab2_logic.py`, `app/charts.py` — F6)
+### Task 7: RQ1/RQ3 Summary, Per-Metric Equal-`n` Blocker & Forest Plot (`app/tab2_logic.py`, `app/charts.py` — F6)
 
 **Files:**
 - Create: `app/tab2_logic.py`
@@ -230,13 +263,13 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
 **Interfaces:**
 - Produces in `app/tab2_logic.py`:
   - `filter_results(results_df: pd.DataFrame, *, analysis: str, test_set: str, subset: str, period: str, year: str | int = "all", field: str = "all") -> pd.DataFrame`
-  - `check_rq3_equal_n(rq3_df: pd.DataFrame) -> str | None` (returns blocker message if methods have unequal `n` on a metric, else `None`)
+  - `check_rq3_equal_n(rq3_df: pd.DataFrame, *, methods: tuple[str, ...] = METHOD_ORDER) -> str | None` (checks `n` **per metric** across all 5 methods; if any method has a differing `n` OR is missing a row for that metric, returns explicit blocker message to abort RQ3 rendering, else `None`)
   - `build_eval_table(df: pd.DataFrame, *, methods: tuple[str, ...]) -> pd.DataFrame` (formats `MAE`, `within05` as `%`, `MAE_p`, `bias` with separate `n` per metric)
   - `extract_diff_ci(df: pd.DataFrame) -> pd.DataFrame` (rows with `ci_lo` present for main `program_id` cluster vs `cluster_university` sensitivity)
 - Produces in `app/charts.py`:
   - `build_forest_plot(main_ci_df: pd.DataFrame, sens_ci_df: pd.DataFrame | None = None) -> go.Figure` (plots `diff_MAE` + `[ci_lo, ci_hi]` + `0` line + `significant == 1` marker shape & color)
 
-- [ ] **Step 1:** Write failing tests in `tests/app/test_tab2_logic.py` for 6-dimension filtering, `RQ3` unequal-`n` blocker, separate `n` display (`144` vs `142`), `within05` `%` formatting, and forest plot trace construction.
+- [ ] **Step 1:** Write failing tests in `tests/app/test_tab2_logic.py` for 6-dimension filtering, `RQ3` per-metric equal-`n` blocker (both `n=107` vs `108` and missing method row for a metric), separate `n` display (`144` vs `142`), `within05` `%` formatting, and forest plot trace construction.
 - [ ] **Step 2:** Run `pytest tests/app/test_tab2_logic.py -v` → FAIL.
 - [ ] **Step 3:** Implement F6 helpers in `app/tab2_logic.py` and `build_forest_plot` in `app/charts.py`.
 - [ ] **Step 4:** Run `pytest tests/app/test_tab2_logic.py -v` → PASS.
@@ -255,7 +288,7 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
 - Produces in `app/tab2_logic.py`:
   - `rq2_mae_lines(rq2_mae_df: pd.DataFrame, results_df: pd.DataFrame | None = None, *, include_ml: bool = False) -> pd.DataFrame` (point values only for `B1`/`PM` 2023–2026; optional `Ridge`/`Hybrid` 2024–2026 from `results.csv`)
   - `rq2_mae_diff(rq2_mae_df: pd.DataFrame) -> pd.DataFrame` (filters `method == "PM-B1"` with `ci_lo`, `ci_hi`)
-  - `rq2_slopes(rq2_reg_df: pd.DataFrame) -> pd.DataFrame` (adds boolean `interpretable`: `True` ONLY when `year == 2025`, full 4-combo sample, and `x_range >= 0.05`)
+  - `rq2_slopes(rq2_reg_df: pd.DataFrame) -> pd.DataFrame` (adds boolean `interpretable`: `True` ONLY when `year == 2025`, `sample == "all"` full 4-combo sample, and `x_range >= 0.05`)
 - Produces in `app/charts.py`:
   - `build_rq2_mae_chart(lines_df: pd.DataFrame, diff_df: pd.DataFrame) -> go.Figure` (2-row subplot: top point-only MAE lines, bottom `PM − B1` diff with bootstrap CI error bars + zero reference line)
   - `build_rq2_combo_scatter(combo_df: pd.DataFrame, slopes_df: pd.DataFrame, rows_df: pd.DataFrame | None = None, *, show_rows: bool = False) -> go.Figure` (1 panel per year, point size = `n`, regression lines from `rq2_regression.csv`, interpretable vs descriptive styling, optional faded `rq2_rows.csv` overlay)
@@ -272,53 +305,79 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
 
 ---
 
-### Task 9: About Section (`F8`) & Tab 2 UI Integration (`app/tab2.py`, `app/about_content.py`, `app/webapp.py`)
+### Task 9: About + Glossary (`F8`), Tab 2 UI Integration & `AppTest` (`app/tab2.py`, `app/about_content.py`, `app/webapp.py`)
 
 **Files:**
 - Create: `app/about_content.py`
 - Create: `app/tab2.py`
 - Modify: `app/webapp.py` (wire `tab2.render_tab2(...)` into `"Overall results"` tab)
+- Create: `tests/app/test_tab2_apptest.py` (`streamlit.testing.v1.AppTest` integration suite)
 
 **Interfaces:**
 - Produces: `render_tab2(results_res, rq2_bundle, rq3_bundle) -> None`
 
-- [ ] **Step 1:** Draft `app/about_content.py` covering project goal, 3 RQs, 5-method overview, backtest scope/limitations, and notebook `7a/7b/7c` conclusions section (verified against exported commit before final merge).
+- [ ] **Step 1:** Draft `app/about_content.py` covering project goal, 3 RQs, 5-method overview, backtest scope/limitations, notebook `7a/7b/7c` conclusions section, and a **static Glossary** (`MAE`, `within ±0.5`, `MAE_p`, `bias`, `PM`, `CI`, `p_upper`, `|ΔlogN|`).
 - [ ] **Step 2:** Implement `app/tab2.py`:
-  - `F6`: RQ1 / RQ3 sub-views (respecting RQ3 equal-`n` blocker), fixed non-comparison note, side-by-side `program_id` vs `cluster_university` sensitivity + fixed Ridge − Hybrid note, collapsible `st.expander` blocks for robustness (`drop_flag_cert2`, `drop_composite2026`), descriptive (`flag_cert0/1/2`, `formula_change1`), `by_field` (`"Descriptive only"`), and RQ3 `rq3_summary` / `rq3_coef_importance`.
+  - `F6`: RQ1 / RQ3 sub-views (respecting per-metric RQ3 equal-`n` blocker), fixed non-comparison note, side-by-side `program_id` vs `cluster_university` sensitivity + fixed Ridge − Hybrid note, collapsible `st.expander` blocks for robustness (`drop_flag_cert2`, `drop_composite2026`), descriptive (`flag_cert0/1/2`, `formula_change1`), `by_field` (`"Descriptive only"`), and RQ3 `rq3_summary` / `rq3_coef_importance`.
   - `F7`: `F7.1` two-panel chart, `F7.2` combo scatter + `rq2_rows.csv` checkbox + verbatim 2025 & B00 notes, collapsible `F7.3` combo stats.
-  - `F8`: About section.
+  - `F8`: About + Glossary section.
+  - **Empty, loading & mobile states:** `st.spinner` when loading, explicit empty states if a filtered view has 0 rows, horizontal scroll tables, and tuned chart height/margins for F7.2 on 375px screens.
 - [ ] **Step 3:** Wire `render_tab2` in `app/webapp.py`.
-- [ ] **Step 4:** Run `pytest tests/app/ -v` → PASS.
-- [ ] **Step 5:** Commit `app/about_content.py`, `app/tab2.py`, `app/webapp.py`.
+- [ ] **Step 4:** Add `streamlit.testing.v1.AppTest` integration tests in `tests/app/test_tab2_apptest.py`:
+  - Full synthetic data runs cleanly with `DISCLAIMER_TEXT` and `plotly_chart` outputs.
+  - Missing `results.csv` / `rq2_*.csv` or missing columns render named error banners without traceback.
+  - Unequal-`n` in RQ3 renders the RQ3 blocker error without crashing RQ1 or F7.
+- [ ] **Step 5:** Run `pytest tests/app/ -v` → PASS, and commit `app/about_content.py`, `app/tab2.py`, `app/webapp.py`, `tests/app/test_tab2_apptest.py`.
 
 ### Checkpoint 3 (All Features F1–F8 Complete)
-- [ ] Full `pytest tests/app/ -v` passes.
+- [ ] Full `pytest tests/app/ -v` passes (unit + Tab 1/Tab 2 `AppTest` integration).
 - [ ] Both tabs work end-to-end on synthetic fixtures with zero `src` imports.
 
 ---
 
-## Phase 4: Integration with `quyneehcl/unipath`, AC1–AC5 Verification & Deployment
+## Phase 4: CI, Golden Cases, Integration with `quyneehcl/unipath` & Deployment
 
-### Task 10: Integrate into `quyneehcl/unipath` & Run Real-Data Acceptance Checks (AC1–AC5)
+### Task 10: CI Workflow, Raw-Data Guard, Golden Cases & Real-Data Acceptance Checks (AC1–AC4)
 
 **Files (in `quyneehcl/unipath`):**
+- Create: `.github/workflows/frontend-ci.yml`
+- Verify: `.gitignore` excludes `data/raw/` and `data/diemthi21-26raw/` (already present; optionally add pre-commit hook check)
 - Add/Update: `app/*`, `tests/app/*` (and `data/app/*` generated by clean `python src/export_app.py`)
 - Do NOT modify: any Step 1–7 file (`src/evaluate.py`, `src/*.py`, `notebooks/*`, `reports/*`)
 
-- [ ] **Step 1:** Sync `quyneehcl/unipath` (`git pull` on `main`), create feature branch (e.g. `feat/streamlit-frontend`), run `python src/evaluate.py --check` (`check: all evaluation checks passed`) and verify V5 section 2.4 matches `src/evaluate.py`.
-- [ ] **Step 2:** Verify `data/app/` exists from a clean commit (`python src/export_app.py` if P0 is already merged, or pull teammates' P0 branch first). Inspect exact schemas of `data/app/*.parquet` and `data/app/*.csv` and reconcile any column-name differences in `app/data_loader.py` / `app/tab2_logic.py`.
+- [ ] **Step 1:** Sync `quyneehcl/unipath` (`git pull` on `main`), run `python src/evaluate.py --check` (`check: all evaluation checks passed`) and verify V5 section 2.4 matches `src/evaluate.py`.
+- [ ] **Step 2:** Create `.github/workflows/frontend-ci.yml` running on PR/push:
+  - `pytest tests/app/ -v`
+  - Static boundary check confirming 0 `from src` / `import src` matches in `app/`
+  - Privacy check confirming `git ls-files` contains zero `data/raw/` or `data/diemthi21-26raw/` files.
 - [ ] **Step 3:** Populate exact F8 conclusion copy in `app/about_content.py` from notebooks `7a/7b/7c` at the exported commit.
-- [ ] **Step 4:** Run `pytest tests/app/ -v`, verify `rg -n "from src|import src" app/` returns 0 matches, and verify `git ls-files` + `git log --all --name-only` contain zero `data/raw/` or `data/diemthi21-26raw/` files.
-- [ ] **Step 5:** Run `streamlit run app/webapp.py` against real `data/app/`, verify 5 random rows against `data/processed/*.csv`, verify RQ1/RQ3 headline numbers match `reports/results.csv`, verify all 6 F5 test cases, and inspect responsive layout on mobile (~375px width).
+- [ ] **Step 4:** Run `pytest tests/app/ -v` and verify **5 fixed Golden Test Cases** against `data/processed/*.csv` + RQ1/RQ3 headlines against `reports/results.csv`:
+  1. Normal `is_main == 1` row with all 5 methods (`2024–2026`)
+  2. Missing-forecast row (`Ridge`/`Hybrid` in `2023`)
+  3. Simultaneous multi-warning row
+  4. `p_actual_clamped == 1` row (`HCMUE`/`HNUE` `C00` `2026`)
+  5. Non-main combo (`is_main == 0`) row
+- [ ] **Step 5:** Run `streamlit run app/webapp.py` against real `data/app/`, verify all 6 F5 test cases and inspect responsive layout on desktop + mobile (~375px width).
 
 ---
 
 ### Task 11: Pull Request Merge & Streamlit Community Cloud Deployment (AC5)
 
-- [ ] **Step 1:** Commit clean `app/` and `tests/app/` changes on feature branch (`git status` clean, zero untracked raw files).
-- [ ] **Step 2:** Push branch and open PR into `quyneehcl/unipath` `main`; complete team review and merge.
+- [ ] **Step 1:** Commit clean `app/`, `tests/app/`, and `.github/workflows/frontend-ci.yml` on feature branch (`git status` clean, zero untracked raw files).
+- [ ] **Step 2:** Push branch and open PR into `quyneehcl/unipath` `main`; verify CI passes, complete team review, and merge without touching Steps 1–7.
 - [ ] **Step 3:** On Streamlit Community Cloud (with confirmed GitHub access to `quyneehcl/unipath`), deploy `main` branch with main file path `app/webapp.py` (uses `app/requirements.txt` automatically).
-- [ ] **Step 4:** Verify public URL loads in a private/incognito browser window and on a mobile phone without login, showing the disclaimer and `metadata.json` commit hash in the footer.
+- [ ] **Step 4:** Verify public URL loads in a private/incognito browser window and on a mobile phone without login, showing `DISCLAIMER_TEXT` and `metadata.json` commit hash in the footer.
+
+---
+
+## Out-of-Scope Backlog (Post-V5 — Do Not Build in F1–F8)
+
+The following items are intentionally outside V5 scope and require explicit spec confirmation before future implementation:
+- `Download Current View` (if ever approved, must export precomputed `data/app/` slices only)
+- `Copy Results`
+- `Method Comparison`
+- `Chart Expand`
+- `Reset Filters` (already covered by default selection + cascade keeping valid choices)
 
 ---
 
@@ -326,13 +385,13 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Real `data/app/*.csv` or `percentile_tables.parquet` column names differ slightly from assumptions | High | Isolate all column names in `app/data_loader.py` & `app/tab2_logic.py` schema maps; verify immediately on Step 2 of Task 10 before PR |
-| `quyneehcl/unipath` already contains partial merged `app/` files from another branch | High | Pull `main` and inspect existing `app/` diff before copying local files; never blindly overwrite `src/export_app.py` or existing tests |
+| Real `data/app/*.csv` or `parquet` schemas differ from earlier spec assumptions | High | **Mitigated early in Task 2.5** by reconciling exact columns/dtypes (`combo_offset: str`, `rq2_by_combo` 9 cols, `rq2_rows` 23 cols) before Phase 2 |
 | `warnings.py` filename shadows Python stdlib `warnings` | High | Enforce `app/row_warnings.py` and test import under Streamlit-style `sys.path` |
-| Side-by-side Plotly subplots (`F4`, `F7.2`) squish on mobile screens | Medium | Tune margins, font sizes, legend orientation (`orientation="h"`), and compact hover/titles during Task 10 mobile check |
+| `AppTest` checks element tree but not Plotly visual rendering | Medium | Keep `go.Figure` trace/axis/gap assertions strict in `tests/app/test_tab1_charts.py` & `test_tab2_logic.py`, plus live browser check in Tasks 6 & 10 |
+| Side-by-side Plotly subplots (`F4`, `F7.2`) or F2 table squish on mobile screens | Medium | Horizontal scroll wrapper for F2 table; tune margins, font sizes, legend orientation (`orientation="h"`), and compact heights during mobile check |
 | Private repo GitHub permissions block Streamlit Cloud deploy | Medium | Confirm deploy account access upfront (N5); report deployment as blocked if access is pending |
 
-## Open Questions (To Verify on Real Repo in Task 10)
-1. Exact column names in `reports/results.csv`, `reports/rq2_*.csv`, `reports/rq3_*.csv`, and `data/app/percentile_tables.parquet`.
-2. Exact wording of final conclusions in notebooks `7a`, `7b`, `7c` and whether repo URL sharing is allowed in `F8`.
-3. Which files (if any) in `app/` are already merged in `quyneehcl/unipath` `main` (since V5 notes *"All three match the merged app code"*).
+## Resolved Open Questions (From Real `data/app/` Inspection)
+1. **Exact schemas in `data/app/`:** Inspected and locked in **Task 2.5** (`results.csv` 13 cols, `rq2_by_combo.csv` 9 cols, `rq2_rows.csv` 23 cols, `rq3_coef_importance.csv` 2 cols + `feature` index, `forecasts.parquet` 34 cols with `combo_offset: str`).
+2. **Existing `app/` files in `quyneehcl/unipath`:** `app/data_loader.py`, `app/row_warnings.py`, `app/README.md`, `app/requirements.txt` (PR #36/#37) plus Task 1–2 files (`app/ui_constants.py`, `app/webapp.py`, `tests/app/*`) are already present and preserved.
+3. **Remaining to verify in Task 10:** Exact wording of final conclusions in notebooks `7a`, `7b`, `7c` and whether repo URL sharing is allowed in `F8`.

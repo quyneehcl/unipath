@@ -9,6 +9,7 @@ page can stop only the feature that needs that file.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 import json
 from pathlib import Path
 
@@ -16,17 +17,8 @@ import numpy as np
 import pandas as pd
 
 try:
-    import streamlit as st
-    _cache_data = st.cache_data
-except ModuleNotFoundError:  # unit-test environment without streamlit
-    def _cache_data(*_args, **_kwargs):  # type: ignore[no-untyped-def]
-        def _decorator(fn):  # type: ignore[no-untyped-def]
-            return fn
-        return _decorator
-
-try:
     from app.ui_constants import METHOD_ORDER
-except ModuleNotFoundError:  # when Streamlit puts app/ on sys.path
+except ModuleNotFoundError:  # when app/ is on sys.path
     from ui_constants import METHOD_ORDER
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "app"
@@ -97,6 +89,13 @@ def _export_stamp(data_dir: Path | None = None) -> int:
         return 0
 
 
+def _file_stamp(path: Path) -> int:
+    try:
+        return path.stat().st_mtime_ns
+    except FileNotFoundError:
+        return 0
+
+
 def _read_metadata() -> dict:
     data_dir = get_data_dir()
     return _load_metadata(str(data_dir), _export_stamp(data_dir))
@@ -109,7 +108,7 @@ def load_metadata() -> LoadResult:
         return LoadResult(data=None, error=str(e))
 
 
-@_cache_data(show_spinner=False)
+@lru_cache(maxsize=16)
 def _load_metadata(data_dir_str: str, stamp: int) -> dict:
     path = Path(data_dir_str) / "metadata.json"
     if not path.exists():
@@ -128,13 +127,13 @@ def _load_metadata(data_dir_str: str, stamp: int) -> dict:
 
 def load(name: str) -> pd.DataFrame:
     """Load one data/app/ file, check columns and the row count recorded in metadata.json.
-    Cached per export: re-running export_app.py invalidates the cache."""
+    Cached per export and file mtime: re-running export_app.py invalidates the cache."""
     data_dir = get_data_dir()
-    return _load(name, str(data_dir), _export_stamp(data_dir))
+    return _load(name, str(data_dir), _export_stamp(data_dir), _file_stamp(data_dir / name))
 
 
-@_cache_data(show_spinner=False)
-def _load(name: str, data_dir_str: str, stamp: int) -> pd.DataFrame:
+@lru_cache(maxsize=32)
+def _load(name: str, data_dir_str: str, stamp: int, file_stamp: int) -> pd.DataFrame:
     if name not in SCHEMAS:
         raise DataError(name, "not a file listed in requirements section 2.2")
     path = Path(data_dir_str) / name

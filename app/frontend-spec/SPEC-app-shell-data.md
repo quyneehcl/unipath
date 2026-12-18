@@ -2,7 +2,7 @@
 
 ## Assumptions
 1. **Charting library:** `plotly` (pinned in `app/requirements.txt`) is selected over Altair because F3 (multi-field tooltips + legend toggle), F4 (side-by-side subplots linked by a shared `p_prev` line), and F6 (forest plot with asymmetric CIs) share one consistent interactive library.
-2. **Streamlit execution root:** The app is run from the repo root via `streamlit run app/app.py`, while `app/data_loader.py` resolves `data/app/` relative to `Path(__file__).resolve().parent.parent / "data" / "app"` so working-directory differences never break path loading.
+2. **Streamlit execution root:** The app is run from the repo root via `streamlit run app/webapp.py`, while `app/data_loader.py` resolves `data/app/` relative to `Path(__file__).resolve().parent.parent / "data" / "app"` so working-directory differences never break path loading.
 3. **Standalone testability:** Until `P0` (`src/export_app.py`) produces real `data/app/` outputs in the `quyneehcl/unipath` repository, frontend unit/integration tests run against deterministic synthetic fixtures matching the V4 data contract.
 
 ## Objective
@@ -24,7 +24,7 @@ Provide the read-only foundation, visual shell, and deployment packaging for the
 ## Commands
 ```powershell
 # Run app locally from repo root
-streamlit run app/app.py
+streamlit run app/webapp.py
 
 # Run frontend unit & contract tests
 pytest tests/app/ -v
@@ -36,8 +36,8 @@ rg -n "from src|import src" app/
 ## Project Structure
 ```text
 app/
-├── app.py               # Page config, header, required disclaimer, 2-tab shell, footer
-├── data_loader.py       # @st.cache_data loaders, schema/metadata validation, DataResult
+├── webapp.py            # Page config, header, required disclaimer, 2-tab shell, footer
+├── data_loader.py       # LRU-cached loaders, schema/metadata validation, LoadResult
 ├── ui_constants.py      # Fixed method order, colors, line/marker styles, copy constants
 ├── requirements.txt     # Minimal pinned runtime deps (streamlit, pandas, pyarrow, plotly)
 └── README.md            # Local run & Streamlit Community Cloud deploy notes
@@ -49,7 +49,7 @@ tests/
 
 ## Code Style
 - Type-annotated public functions returning explicit dataclasses/containers (`LoadResult`) rather than raising uncaught exceptions to Streamlit UI.
-- Pure data loading and validation kept free of `st.*` rendering calls inside helper functions so `pytest` can test them without a running Streamlit server (only thin `@st.cache_data` wrappers call Streamlit caching).
+- Pure data loading and validation stay free of `st.*` rendering calls so `pytest` can test them without a running Streamlit server. File reads use LRU caching keyed by the export metadata and individual file modification times.
 
 ```python
 from dataclasses import dataclass
@@ -92,12 +92,12 @@ def validate_columns(df: pd.DataFrame, required: tuple[str, ...], filename: str)
   - Duplicate `(method, year, program_id, combo)` key in `forecasts.parquet` is flagged cleanly.
   - Static check verifying zero `src` imports in `app/`.
 - **Manual/UI checks:**
-  - `streamlit run app/app.py` renders Header + Disclaimer + 2 Tabs + Footer (`commit`, `exported_at`) cleanly on desktop and mobile widths.
+  - `streamlit run app/webapp.py` renders Header + Disclaimer + 2 Tabs + Footer (`commit`, `exported_at`) cleanly on desktop and mobile widths.
 
 ## Boundaries
 - **Always:**
   - Keep UI text in English while preserving Vietnamese `university` and `program_name` values verbatim from data files.
-  - Decorate every file load function with `@st.cache_data`.
+  - Cache file reads by export metadata and individual file modification times; keep Streamlit rendering out of the data loader.
   - Resolve `data/app/` relative to `app/data_loader.py`.
 - **Ask first:**
   - Adding any Python package outside `streamlit`, `pandas`, `pyarrow`, `plotly`.
@@ -106,10 +106,10 @@ def validate_columns(df: pd.DataFrame, required: tuple[str, ...], filename: str)
   - `import` anything from `src/`.
   - Read `data/raw/`, `data/diemthi21-26raw/`, or `reports/` directly at runtime.
   - Hard-code `commit` hashes, export timestamps, or fallback numeric metrics.
-  - Use root `requirements.txt` for Streamlit Cloud deployment.
+  - Use `app/requirements.txt` for Streamlit Cloud deployment.
 
 ## Success Criteria
-1. Opening `app/app.py` shows title, subtitle, and exact disclaimer `"These are 2023–2026 backtest results, not a forecast for the next admission year."` above the tabs without scrolling.
+1. Running `streamlit run app/webapp.py` shows title and exact disclaimer `"These are 2023–2026 backtest results, not a forecast for the next admission year."` above the tabs without scrolling.
 2. Two top-level tabs exist: `"By program"` and `"Overall results"`.
 3. Footer displays `commit` and `exported_at` read from `data/app/metadata.json` (or explicit missing-metadata warning if absent).
 4. Removing or corrupting any single file in `data/app/` surfaces an error naming that file/column and leaves unaffected sections running.
