@@ -14,7 +14,7 @@ _Progress log, last updated 17 Dec 2026 (steps 1–7 done; step 8 app and the re
 | 5a. Baseline methods | Done | `src/baselines.py` | `data/processed/forecasts_baseline.csv` (B1 + B2) |
 | 5b. Ridge, Hybrid Ridge | Done | `src/models.py` | `data/processed/forecasts_ml.csv`, `reports/ml_coefs.csv` |
 | 6. Evaluation | Done | `src/evaluate.py` | `reports/results.csv`, `reports/figures/*.png` |
-| 7a. RQ1 | Done | `notebooks/7a_rq1.ipynb` | `reports/figures/rq1_*.png` |
+| 7a. RQ1 | Done | `src/rq1.py`, `notebooks/7a_rq1.ipynb` | `reports/rq1_*.csv`, `reports/figures/rq1_*.png` |
 | 7b. RQ2 | Done | `src/rq2_reform.py`, `notebooks/7b_rq2.ipynb` | `reports/rq2_*.csv`, `reports/figures/rq2_*.png` |
 | 7c. RQ3 | Done | `src/rq3_7c.py`, `notebooks/7c_rq3.ipynb` | `reports/rq3_*.csv`, `reports/figures/rq3_*.png` |
 | 8. Streamlit app | Not started | `app/` | |
@@ -33,6 +33,7 @@ python src/baselines.py --check        # ~5 s, step 5a (B1 + B2)
 python src/models.py                   # ~10 s, step 5b (Ridge, Hybrid)
 python src/evaluate.py                 # ~2 s, step 6: writes reports/results.csv and figures (2,000 bootstrap resamples)
 python src/evaluate.py --check         # validates an existing reports/results.csv only
+python src/rq1.py                      # ~3 s, step 7a tables (2,000 bootstrap resamples)
 python src/rq2_reform.py               # ~5 s, step 7b
 python src/rq3_7c.py                   # ~2 s, step 7c tables and coefficient figure
 jupyter nbconvert --to notebook --execute --inplace notebooks/7a_rq1.ipynb notebooks/7b_rq2.ipynb notebooks/7c_rq3.ipynb
@@ -594,6 +595,10 @@ Run the notebooks from the repo root or from `notebooks/`; each reads only files
 | RQ2 | `7b_rq2.ipynb` | PM MAE peaks in 2025 (0.984) and falls in 2026 (0.891); B1 keeps rising (0.994 → 1.056). Combo-level slope of MAE on \|Δlog N\| in 2025 is descriptive only (4 combos, sign flips without B00). |
 | RQ3 | `7c_rq3.ipynb` | 2024–2026, n = 108: Hybrid 0.841, PM 0.852, B2 0.898, B1 0.925, Ridge 0.965. Hybrid − PM = −0.011 [−0.073, 0.050] (not shown); Ridge − Hybrid = +0.124: [0.001, 0.233] with programs as clusters, [−0.050, 0.263] with universities, so Hybrid's advantage over Ridge is sensitive to the clustering level. |
 
+`src/rq1.py` writes the RQ1 tables the 7a notebook reads (the notebook draws the figures):
+`reports/rq1_summary.csv` (RQ1 main rows of `results.csv`), `rq1_head_to_head.csv`,
+`rq1_by_field.csv`, `rq1_robustness.csv` (including the added `drop_formula_change` bootstrap),
+`rq1_stability_rows.csv`, `rq1_stability.csv` and `rq1_stability_rho.csv`.
 `src/rq3_7c.py` writes `reports/rq3_summary.csv`, `rq3_coefs_by_year.csv`,
 `rq3_coef_importance.csv` and `reports/figures/rq3_coef_importance.png`; the 7c notebook checks
 its coefficient table against `rq3_coef_importance.csv` and writes `rq3_summary_table.csv` and

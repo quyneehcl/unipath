@@ -1,0 +1,21 @@
+﻿subset,pre_planned,metric,method,value,ci_lo,ci_hi,significant,n
+main,1,MAE,B1,0.87467,0.714704,1.049393,,144
+main,1,MAE,B2,0.833125,0.679352,1.004501,,144
+main,1,MAE,PM,0.814306,0.701273,0.933596,,144
+main,1,diff_MAE,PM - B1,-0.060365,-0.165779,0.045524,0.0,144
+main,1,diff_MAE,PM - B2,-0.018819,-0.132518,0.095609,0.0,144
+drop_flag_cert2,1,MAE,B1,0.748727,0.625367,0.869146,,108
+drop_flag_cert2,1,MAE,B2,0.74713,0.628276,0.869417,,108
+drop_flag_cert2,1,MAE,PM,0.726019,0.59802,0.857212,,108
+drop_flag_cert2,1,diff_MAE,PM - B1,-0.022708,-0.095571,0.0635,0.0,108
+drop_flag_cert2,1,diff_MAE,PM - B2,-0.021111,-0.112612,0.086322,0.0,108
+drop_composite2026,1,MAE,B1,0.87538,0.7095,1.056651,,138
+drop_composite2026,1,MAE,B2,0.852319,0.693409,1.026965,,138
+drop_composite2026,1,MAE,PM,0.83913,0.72059,0.961758,,138
+drop_composite2026,1,diff_MAE,PM - B1,-0.03625,-0.14532,0.071881,0.0,138
+drop_composite2026,1,diff_MAE,PM - B2,-0.013188,-0.133643,0.107763,0.0,138
+drop_formula_change,0,MAE,B1,0.833255,0.683351,0.994616,,139
+drop_formula_change,0,MAE,B2,0.816906,0.669185,0.975618,,139
+drop_formula_change,0,MAE,PM,0.815252,0.69517,0.937741,,139
+drop_formula_change,0,diff_MAE,PM - B1,-0.018004,-0.113026,0.078414,0.0,139
+drop_formula_change,0,diff_MAE,PM - B2,-0.001655,-0.109451,0.10821,0.0,139
