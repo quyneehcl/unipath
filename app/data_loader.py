@@ -8,12 +8,26 @@ page can stop only the feature that needs that file.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 import json
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import streamlit as st
+
+try:
+    import streamlit as st
+    _cache_data = st.cache_data
+except ModuleNotFoundError:  # unit-test environment without streamlit
+    def _cache_data(*_args, **_kwargs):  # type: ignore[no-untyped-def]
+        def _decorator(fn):  # type: ignore[no-untyped-def]
+            return fn
+        return _decorator
+
+try:
+    from app.ui_constants import METHOD_ORDER
+except ModuleNotFoundError:  # when Streamlit puts app/ on sys.path
+    from ui_constants import METHOD_ORDER
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "app"
 
@@ -60,25 +74,44 @@ class DataError(Exception):
         super().__init__(f"data/app/{file}: {problem}")
 
 
+@dataclass(frozen=True)
+class LoadResult:
+    data: pd.DataFrame | dict | None
+    error: str | None = None
+
+
+def get_data_dir() -> Path:
+    return Path(__file__).resolve().parent.parent / "data" / "app"
+
+
 # ---------------------------------------------------------------------------
 # loading (cached)
 # ---------------------------------------------------------------------------
-def _export_stamp() -> int:
+def _export_stamp(data_dir: Path | None = None) -> int:
     """Changes whenever the export is re-run (metadata.json is rewritten last on every export).
     Passed to the cached loaders so a new export invalidates the cache without a restart."""
+    resolved = data_dir if data_dir is not None else get_data_dir()
     try:
-        return (DATA_DIR / "metadata.json").stat().st_mtime_ns
+        return (resolved / "metadata.json").stat().st_mtime_ns
     except FileNotFoundError:
         return 0
 
 
-def load_metadata() -> dict:
-    return _load_metadata(_export_stamp())
+def _read_metadata() -> dict:
+    data_dir = get_data_dir()
+    return _load_metadata(str(data_dir), _export_stamp(data_dir))
 
 
-@st.cache_data(show_spinner=False)
-def _load_metadata(stamp: int) -> dict:
-    path = DATA_DIR / "metadata.json"
+def load_metadata() -> LoadResult:
+    try:
+        return LoadResult(data=_read_metadata(), error=None)
+    except DataError as e:
+        return LoadResult(data=None, error=str(e))
+
+
+@_cache_data(show_spinner=False)
+def _load_metadata(data_dir_str: str, stamp: int) -> dict:
+    path = Path(data_dir_str) / "metadata.json"
     if not path.exists():
         raise DataError("metadata.json", "missing – run `python src/export_app.py` first")
     try:
@@ -96,14 +129,15 @@ def _load_metadata(stamp: int) -> dict:
 def load(name: str) -> pd.DataFrame:
     """Load one data/app/ file, check columns and the row count recorded in metadata.json.
     Cached per export: re-running export_app.py invalidates the cache."""
-    return _load(name, _export_stamp())
+    data_dir = get_data_dir()
+    return _load(name, str(data_dir), _export_stamp(data_dir))
 
 
-@st.cache_data(show_spinner=False)
-def _load(name: str, stamp: int) -> pd.DataFrame:
+@_cache_data(show_spinner=False)
+def _load(name: str, data_dir_str: str, stamp: int) -> pd.DataFrame:
     if name not in SCHEMAS:
         raise DataError(name, "not a file listed in requirements section 2.2")
-    path = DATA_DIR / name
+    path = Path(data_dir_str) / name
     if not path.exists():
         raise DataError(name, "missing – run `python src/export_app.py`")
     try:
@@ -121,7 +155,11 @@ def _load(name: str, stamp: int) -> pd.DataFrame:
     missing = [c for c in SCHEMAS[name] if c not in df.columns]
     if missing:
         raise DataError(name, f"missing column(s) {', '.join(missing)}")
-    expected = load_metadata()["n_rows"].get(name)
+    if name == "forecasts.parquet":
+        key_cols = ["method", "year", "program_id", "combo"]
+        if df.duplicated(key_cols).any():
+            raise DataError(name, f"duplicate key(s) on ({', '.join(key_cols)})")
+    expected = _load_metadata(data_dir_str, stamp)["n_rows"].get(name)
     if expected is not None and expected != len(df):
         raise DataError(name, f"{len(df)} rows, metadata.json says {expected} – re-run the export")
     return df
@@ -135,9 +173,49 @@ def try_load(name: str) -> tuple[pd.DataFrame | None, str | None]:
         return None, str(e)
 
 
+def _load_result(name: str) -> LoadResult:
+    try:
+        return LoadResult(data=load(name), error=None)
+    except DataError as e:
+        return LoadResult(data=None, error=str(e))
+
+
+def load_forecasts() -> LoadResult:
+    return _load_result("forecasts.parquet")
+
+
+def load_cutoffs() -> LoadResult:
+    return _load_result("cutoffs.parquet")
+
+
+def load_percentile_tables() -> LoadResult:
+    return _load_result("percentile_tables.parquet")
+
+
+def load_results() -> LoadResult:
+    return _load_result("results.csv")
+
+
+def load_rq2_bundle() -> dict[str, LoadResult]:
+    return {
+        "mae_by_year": _load_result("rq2_mae_by_year.csv"),
+        "by_combo": _load_result("rq2_by_combo.csv"),
+        "regression": _load_result("rq2_regression.csv"),
+        "rows": _load_result("rq2_rows.csv"),
+        "combo_stats": _load_result("rq2_combo_stats.csv"),
+    }
+
+
+def load_rq3_bundle() -> dict[str, LoadResult]:
+    return {
+        "summary": _load_result("rq3_summary.csv"),
+        "coef_importance": _load_result("rq3_coef_importance.csv"),
+    }
+
+
 def footer_text() -> str:
     try:
-        meta = load_metadata()
+        meta = _read_metadata()
     except DataError as e:
         return f"⚠ {e}"
     txt = f"Data: commit `{meta['commit'][:10]}` · exported {meta['exported_at']}"
@@ -198,9 +276,26 @@ def default_selection(fc: pd.DataFrame) -> dict:
 # ---------------------------------------------------------------------------
 # F2 – forecast table for one row
 # ---------------------------------------------------------------------------
-def row_forecasts(fc: pd.DataFrame, year: int, program_id: str, combo: str) -> pd.DataFrame:
-    """All methods' rows for one (year, program_id, combo)."""
-    return fc[(fc["year"] == year) & (fc["program_id"] == program_id) & (fc["combo"] == combo)]
+def row_forecasts(
+    forecasts_df: pd.DataFrame,
+    *,
+    year: int,
+    program_id: str,
+    combo: str,
+) -> pd.DataFrame:
+    """All methods' rows for one (year, program_id, combo), ordered by METHOD_ORDER."""
+    mask = (
+        (forecasts_df["year"] == year)
+        & (forecasts_df["program_id"] == program_id)
+        & (forecasts_df["combo"] == combo)
+    )
+    sliced = forecasts_df.loc[mask].copy()
+    order = {m: i for i, m in enumerate(METHOD_ORDER)}
+    return sliced.sort_values(
+        "method",
+        key=lambda s: s.map(lambda m: order.get(m, len(METHOD_ORDER))),
+        kind="stable",
+    ).reset_index(drop=True)
 
 
 def _na_reason(method: str, year: int, is_main: int | None) -> str:
@@ -218,7 +313,7 @@ def forecast_table(fc: pd.DataFrame, year: int, program_id: str, combo: str) -> 
     is_best. Values are the stored ones (not rounded here); `is_best` compares unrounded
     abs_err_30 and marks every method in a tie.
     """
-    rows = row_forecasts(fc, year, program_id, combo).set_index("method")
+    rows = row_forecasts(fc, year=year, program_id=program_id, combo=combo).set_index("method")
     is_main = int(rows["is_main"].iloc[0]) if len(rows) else None
     out = []
     for m in METHODS:
@@ -288,7 +383,7 @@ def needs_scale_note(cutoffs: pd.DataFrame, fc: pd.DataFrame, program_id: str) -
 # F4 – Percentile Mapping inputs
 # ---------------------------------------------------------------------------
 def pm_row(fc: pd.DataFrame, year: int, program_id: str, combo: str) -> pd.Series | None:
-    r = row_forecasts(fc, year, program_id, combo)
+    r = row_forecasts(fc, year=year, program_id=program_id, combo=combo)
     r = r[r["method"] == "PM"]
     return r.iloc[0] if len(r) else None
 

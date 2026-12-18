@@ -81,12 +81,11 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
 
 ---
 
-### Task 2: Read-Only Data Loader, Schema/Key Validator & App Shell (`app/data_loader.py`, `app/app.py`)
+### Task 2: Read-Only Data Loader, Schema/Key Validator & App Shell (`app/data_loader.py`, `app/webapp.py`)
 
 **Files:**
-- Create: `app/data_loader.py`
-- Create: `app/app.py`
-- Create: `app/README.md`
+- Create: `app/webapp.py`
+- Update: `app/README.md`
 - Test: `tests/app/test_data_loader.py`
 
 **Interfaces:**
@@ -103,21 +102,21 @@ Phase 4: Integration, Mobile Polish & Merge to quyneehcl/unipath [Tasks 10–11]
   - `load_rq2_bundle() -> dict[str, LoadResult]`
   - `load_rq3_bundle() -> dict[str, LoadResult]`
 
-- [ ] **Step 1:** Write failing tests in `tests/app/test_data_loader.py`:
+- [x] **Step 1:** Write failing tests in `tests/app/test_data_loader.py`:
   - `test_missing_file_returns_named_error`
   - `test_missing_column_returns_file_and_column_names`
   - `test_duplicate_forecast_key_rejected`
   - `test_row_forecasts_filters_exact_key_in_method_order`
   - `test_no_src_imports_in_app`
-- [ ] **Step 2:** Run `pytest tests/app/test_data_loader.py -v` → FAIL.
-- [ ] **Step 3:** Implement `app/data_loader.py` (pure helper functions + thin `@st.cache_data` wrappers) and `app/app.py` shell (page config, Header + `DISCLAIMER_TEXT`, 2 tabs `By program` & `Overall results`, Footer reading `commit` & `exported_at` from `load_metadata()`).
-- [ ] **Step 4:** Run `pytest tests/app/test_data_loader.py -v` → PASS.
-- [ ] **Step 5:** Write `app/README.md` (local run command & Streamlit Cloud entry path `app/app.py` + `app/requirements.txt` note).
-- [ ] **Step 6:** Commit `app/data_loader.py`, `app/app.py`, `app/README.md`, `tests/app/test_data_loader.py`.
+- [x] **Step 2:** Run `pytest tests/app/test_data_loader.py -v` → FAIL.
+- [x] **Step 3:** Implement `app/data_loader.py` (pure helper functions + thin `@st.cache_data` wrappers) and `app/webapp.py` shell (page config, Header + `DISCLAIMER_TEXT`, 2 tabs `By program` & `Overall results`, Footer reading `commit` & `exported_at` from `load_metadata()`).
+- [x] **Step 4:** Run `pytest tests/app/test_data_loader.py -v` → PASS.
+- [x] **Step 5:** Write `app/README.md` (local run command & Streamlit Cloud entry path `app/webapp.py` + `app/requirements.txt` note).
+- [x] **Step 6:** Commit `app/data_loader.py`, `app/webapp.py`, `app/README.md`, `tests/app/test_data_loader.py`.
 
 ### Checkpoint 1 (End of `app-shell-data`)
-- [ ] `pytest tests/app/ -v` passes.
-- [ ] `streamlit run app/app.py` opens cleanly (even with missing `data/app/`, shows clear error message without traceback, disclaimer visible at top).
+- [x] `pytest tests/app/ -v` passes.
+- [ ] `streamlit run app/webapp.py` opens cleanly (even with missing `data/app/`, shows clear error message without traceback, disclaimer visible at top). _(Pending local `streamlit` install: not installed in host Python 3.13 environment.)_
 
 ---
 
