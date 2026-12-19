@@ -19,8 +19,8 @@ Enable users (evaluators, demo audience, researchers) to inspect any individual 
 
 ## Commands
 ```powershell
-# Run Tab 1 unit tests (filters, warning rules, F2 best-method tie logic, F4 narrative formatting)
-pytest tests/app/test_row_warnings.py tests/app/test_tab1_logic.py -v
+# Run Tab 1 unit tests (warnings, filter/table logic, and chart builders)
+pytest tests/app/test_row_warnings.py tests/app/test_tab1_logic.py tests/app/test_tab1_charts.py -v
 ```
 
 ## Project Structure
@@ -63,7 +63,7 @@ def find_best_methods(rows: pd.DataFrame) -> set[str]:
   1. `is_main == 0` → Non-main combination set from main ± `combo_offset`; not counted in metrics.
   2. `formula_change == 1` → Formula or scale changed from prior year; Ridge/Hybrid not trained on this row, kept in test set.
   3. `flag_cert == 1` → Certificates converted into English score → PM may forecast too low for combinations with English.
-  4. `flag_cert == 2` → Cutoff includes certificate bonus points → PM tends to forecast too low.
+  4. `flag_cert == 2` → Cutoff includes certificate bonus points, while the score distribution uses exam scores only; explain the basis mismatch without claiming a forecast direction.
   5. `flag_composite == 1` → 2026 composite admission score, not exam score only; dropped in robustness check.
   6. `p_actual_clamped == 1` → Cutoff above highest score in distribution; excluded from `MAE_p`, kept in `MAE` and `within ±0.5`.
   7. `clamped == 1` (for any method) → List every affected method: `"[Methods]'s forecast is outside the range of the percentile table."`
@@ -118,8 +118,9 @@ def find_best_methods(rows: pd.DataFrame) -> set[str]:
 - Unit tests in `tests/app/test_tab1_logic.py` covering:
   - Cascading filter retention & reset behavior
   - Unrounded `abs_err_30` comparison including ties & all-missing rows
+- Unit tests in `tests/app/test_tab1_charts.py` covering:
   - F3 missing-year gap preservation (`None` in series, `connectgaps=False`)
-  - F4 top-share label (`0.05 -> 5%`) and all 4 special-case narratives
+  - F4 top-share label (`0.05 -> 5%`), distribution errors, curve deviation, and all 4 special-case narratives
 
 ## Boundaries
 - **Always:** Compare `abs_err_30` unrounded before rounding for display; keep native scales on each F4 panel.

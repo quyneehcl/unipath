@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import lru_cache
 import json
+import logging
 from pathlib import Path
 
 import numpy as np
@@ -24,6 +25,7 @@ except ModuleNotFoundError:  # when app/ is on sys.path
 DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "app"
 
 METHODS = ["B1", "B2", "PM", "Ridge", "Hybrid"]
+STATUSES = {"clamped", "fallback_main_prev", "ok", "ok_combo_switch"}
 ML_METHODS = {"Ridge", "Hybrid"}
 ML_FIRST_YEAR = 2024
 TEST_YEARS = [2023, 2024, 2025, 2026]
@@ -36,26 +38,32 @@ SCHEMAS: dict[str, list[str]] = {
         "err_30", "abs_err_30", "within05", "p_err", "clamped", "university", "program_name",
         "field", "scale", "cutoff", "dist_id", "p_actual", "p_actual_clamped", "formula_change",
         "flag_cert", "combo_offset", "status", "flag_composite", "prev_year", "prev_combo",
-        "prev_cutoff", "prev_scale", "p_prev", "prev_dist_id"],
+        "prev_cutoff", "prev_scale", "p_prev", "prev_dist_id", "p_shift", "formula_change_any"],
     "cutoffs.parquet": [
-        "year", "program_id", "university", "program_name", "combo_main", "combos", "row_type",
-        "cutoff", "scale", "cutoff_30", "formula_change", "source_url"],
-    "percentile_tables.parquet": ["year", "dist_id", "score", "p_upper", "N"],
+        "year", "program_id", "university", "program_name", "field", "combo_main", "combos",
+        "row_type", "cutoff", "scale", "cutoff_30", "formula", "formula_change",
+        "formula_change_any", "flag_cert", "combo_offset", "source_url", "note"],
+    "percentile_tables.parquet": ["year", "dist_id", "score", "n_ge", "n_eq", "p_upper", "N"],
     "results.csv": ["analysis", "test_set", "subset", "period", "year", "field", "method",
                     "metric", "value", "ci_lo", "ci_hi", "significant", "n"],
     "rq2_mae_by_year.csv": ["year", "method", "n", "MAE", "within05", "bias", "ci_lo", "ci_hi",
                             "significant"],
-    "rq2_by_combo.csv": ["year", "combo_group", "method", "n", "abs_dlogN", "MAE", "bias"],
+    "rq2_by_combo.csv": ["year", "combo_group", "method", "n", "abs_dlogN", "d_mean",
+                         "d_top10", "MAE", "bias"],
     "rq2_regression.csv": ["sample", "method", "year", "n_rows", "n_groups", "x_range", "slope",
                            "intercept"],
-    "rq2_rows.csv": ["method", "year", "program_id", "combo", "is_main", "combo_group",
-                     "abs_dlogN", "abs_err"],
+    "rq2_rows.csv": [
+        "method", "year", "program_id", "university", "program_name", "field", "combo",
+        "is_main", "err_30", "prev_dist_id", "N_t", "mean_t", "top10_t", "N_prev",
+        "mean_prev", "top10_prev", "dlogN", "abs_dlogN", "d_mean", "d_top10", "dist_id",
+        "combo_group", "abs_err"],
     "rq2_combo_stats.csv": ["year", "dist_id", "combo", "scale", "N", "mean_30", "top10_30"],
     "rq3_summary.csv": ["analysis", "test_set", "subset", "period", "year", "field", "method",
                         "metric", "value", "ci_lo", "ci_hi", "significant", "n"],
     "rq3_coef_importance.csv": ["Hybrid", "Ridge"],  # index column = feature name
 }
 INDEX_COL = {"rq3_coef_importance.csv": 0}  # written with an unnamed index column
+LOGGER = logging.getLogger(__name__)
 
 
 class DataError(Exception):
@@ -94,6 +102,23 @@ def _file_stamp(path: Path) -> int:
         return path.stat().st_mtime_ns
     except FileNotFoundError:
         return 0
+
+
+def validate_categories(df: pd.DataFrame) -> list[str]:
+    """Return non-blocking diagnostics for unknown forecast method/status categories."""
+    diagnostics = []
+    for column, allowed in (("method", set(METHOD_ORDER)), ("status", STATUSES)):
+        if column not in df.columns:
+            continue
+        unexpected = sorted(
+            {str(value) for value in df[column].dropna() if str(value) not in allowed}
+        )
+        if unexpected:
+            diagnostics.append(
+                f"data/app/forecasts.parquet: unexpected {column} value(s): "
+                f"{', '.join(unexpected)}"
+            )
+    return diagnostics
 
 
 def _read_metadata() -> dict:
@@ -161,6 +186,9 @@ def _load(name: str, data_dir_str: str, stamp: int, file_stamp: int) -> pd.DataF
     expected = _load_metadata(data_dir_str, stamp)["n_rows"].get(name)
     if expected is not None and expected != len(df):
         raise DataError(name, f"{len(df)} rows, metadata.json says {expected} – re-run the export")
+    if name == "forecasts.parquet":
+        for diagnostic in validate_categories(df):
+            LOGGER.warning("%s", diagnostic)
     return df
 
 

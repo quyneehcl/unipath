@@ -6,25 +6,20 @@ import streamlit as st
 
 try:
     from app import data_loader
+    from app import tab1
+    from app import tab2
     from app.ui_constants import DISCLAIMER_TEXT
 except ModuleNotFoundError:  # streamlit run app/webapp.py adds app/ to sys.path
     import data_loader  # type: ignore[no-redef]
+    import tab1  # type: ignore[no-redef]
+    import tab2  # type: ignore[no-redef]
     from ui_constants import DISCLAIMER_TEXT  # type: ignore[no-redef]
-
-
-def _show_data_result(label: str, result: data_loader.LoadResult) -> None:
-    if result.error:
-        st.error(f"{label}: {result.error}")
-    elif result.data is None:
-        st.error(f"{label}: no data returned.")
-    else:
-        st.success(f"{label}: loaded {len(result.data):,} rows.")
 
 
 def main() -> None:
     st.set_page_config(
         page_title="UniPath Vietnam — Cutoff Backtest (2023–2026)",
-        page_icon="🎓",
+        page_icon=":material/school:",
         layout="wide",
         initial_sidebar_state="collapsed",
     )
@@ -47,18 +42,10 @@ def main() -> None:
     t_program, t_overall = st.tabs(["By program", "Overall results"])
 
     with t_program:
-        st.subheader("Program explorer")
-        _show_data_result("Forecasts", forecasts_res)
-        _show_data_result("Cutoff history", cutoffs_res)
-        _show_data_result("Percentile tables", percentile_res)
+        tab1.render_tab1(forecasts_res, cutoffs_res, percentile_res)
 
     with t_overall:
-        st.subheader("Overall results")
-        _show_data_result("Evaluation results", results_res)
-        for name, result in rq2_bundle.items():
-            _show_data_result(f"RQ2 {name.replace('_', ' ')}", result)
-        for name, result in rq3_bundle.items():
-            _show_data_result(f"RQ3 {name.replace('_', ' ')}", result)
+        tab2.render_tab2(results_res, rq2_bundle, rq3_bundle)
 
     if meta_res.error or not isinstance(meta_res.data, dict):
         st.caption(

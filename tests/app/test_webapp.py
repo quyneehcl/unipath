@@ -13,7 +13,7 @@ APP_PATH = Path(__file__).resolve().parents[2] / "app" / "webapp.py"
 
 def _run_app(data_dir: Path, monkeypatch) -> AppTest:
     monkeypatch.setattr(data_loader, "get_data_dir", lambda: data_dir)
-    return AppTest.from_file(str(APP_PATH)).run()
+    return AppTest.from_file(str(APP_PATH)).run(timeout=15)
 
 
 def test_webapp_renders_shell_and_loaded_data(sample_data_app: Path, monkeypatch) -> None:
@@ -26,7 +26,13 @@ def test_webapp_renders_shell_and_loaded_data(sample_data_app: Path, monkeypatch
         "Snapshot commit:" in item.value and "synthetic" in item.value
         for item in app.caption
     )
-    assert any("Forecasts: loaded" in item.value for item in app.success)
+    selectbox_labels = [item.label for item in app.selectbox]
+    assert selectbox_labels[:4] == [
+        "University", "Program", "Combination", "Test year",
+    ]
+    assert "Evaluation view" in selectbox_labels
+    assert "RQ1 test period" in selectbox_labels
+    assert len(app.get("plotly_chart")) >= 2
     assert not app.error
 
 

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import ast
 import json
+import logging
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -143,3 +145,86 @@ def test_no_src_imports_in_app() -> None:
                 assert not module.startswith("src"), f"{py_file} imports from {module}"
         assert "data/raw" not in source
         assert "diemthi21-26raw" not in source
+
+
+def test_schemas_match_reconciled_exports() -> None:
+    expected = {
+        "forecasts.parquet": {
+            "method", "year", "program_id", "combo", "is_main", "pred", "pred_30", "actual_30",
+            "err_30", "p_err", "clamped", "university", "program_name", "field", "scale",
+            "cutoff", "dist_id", "p_actual", "p_actual_clamped", "formula_change", "flag_cert",
+            "combo_offset", "status", "prev_year", "prev_combo", "prev_cutoff", "prev_scale",
+            "p_prev", "prev_dist_id", "p_shift", "formula_change_any", "abs_err_30", "within05",
+            "flag_composite",
+        },
+        "cutoffs.parquet": {
+            "year", "program_id", "university", "program_name", "field", "combo_main", "combos",
+            "row_type", "cutoff", "scale", "cutoff_30", "formula", "formula_change",
+            "formula_change_any", "flag_cert", "combo_offset", "source_url", "note",
+        },
+        "percentile_tables.parquet": {
+            "year", "dist_id", "score", "n_ge", "n_eq", "p_upper", "N",
+        },
+        "rq2_by_combo.csv": {
+            "year", "combo_group", "method", "n", "abs_dlogN", "d_mean", "d_top10", "MAE", "bias",
+        },
+        "rq2_rows.csv": {
+            "method", "year", "program_id", "university", "program_name", "field", "combo",
+            "is_main", "err_30", "prev_dist_id", "N_t", "mean_t", "top10_t", "N_prev",
+            "mean_prev", "top10_prev", "dlogN", "abs_dlogN", "d_mean", "d_top10", "dist_id",
+            "combo_group", "abs_err",
+        },
+    }
+
+    for filename, columns in expected.items():
+        assert set(data_loader.SCHEMAS[filename]) == columns
+
+
+def test_file_mtime_invalidates_cached_data(sample_data_app: Path, monkeypatch) -> None:
+    monkeypatch.setattr(data_loader, "get_data_dir", lambda: sample_data_app)
+    path = sample_data_app / "results.csv"
+    original = data_loader.load("results.csv")
+    new_value = float(original.iloc[0]["value"]) + 123.0
+    original.loc[0, "value"] = new_value
+    original.to_csv(path, index=False, encoding="utf-8-sig")
+    stat = path.stat()
+    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns + 2_000_000_000))
+
+    refreshed = data_loader.load("results.csv")
+
+    assert float(refreshed.iloc[0]["value"]) == new_value
+
+
+def test_unknown_forecast_categories_warn_without_rejecting_data(
+    sample_data_app: Path, monkeypatch, caplog
+) -> None:
+    monkeypatch.setattr(data_loader, "get_data_dir", lambda: sample_data_app)
+    path = sample_data_app / "forecasts.parquet"
+    forecasts = pd.read_parquet(path)
+    forecasts.loc[0, "method"] = "Unexpected"
+    forecasts.loc[0, "status"] = "unexpected_status"
+    forecasts.loc[0, "p_actual_clamped"] = 1
+    forecasts.to_parquet(path, index=False)
+
+    with caplog.at_level(logging.WARNING, logger="app.data_loader"):
+        result = data_loader.load_forecasts()
+
+    assert result.error is None
+    assert isinstance(result.data, pd.DataFrame)
+    assert result.data.loc[0, "method"] == "Unexpected"
+    assert result.data.loc[0, "status"] == "unexpected_status"
+    assert "Unexpected" in caplog.text
+    assert "unexpected_status" in caplog.text
+
+
+def test_clamped_percentiles_and_p_actual_are_valid(sample_data_app: Path, monkeypatch, caplog) -> None:
+    monkeypatch.setattr(data_loader, "get_data_dir", lambda: sample_data_app)
+
+    forecasts = data_loader.load_forecasts()
+    percentiles = data_loader.load_percentile_tables()
+
+    assert forecasts.error is None
+    assert percentiles.error is None
+    assert forecasts.data["p_actual_clamped"].eq(1).any()
+    assert {0.0, 1.0}.issubset(set(percentiles.data["p_upper"]))
+    assert not caplog.records

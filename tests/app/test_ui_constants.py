@@ -63,13 +63,17 @@ def test_sample_data_app_has_synthetic_schema_matched_exports(sample_data_app) -
             "err_30", "abs_err_30", "within05", "p_err", "clamped", "university", "program_name",
             "field", "scale", "cutoff", "dist_id", "p_actual", "p_actual_clamped",
             "formula_change", "flag_cert", "combo_offset", "status", "flag_composite", "prev_year",
-            "prev_combo", "prev_cutoff", "prev_scale", "p_prev", "prev_dist_id",
+            "prev_combo", "prev_cutoff", "prev_scale", "p_prev", "prev_dist_id", "p_shift",
+            "formula_change_any",
         },
         "cutoffs.parquet": {
-            "year", "program_id", "university", "program_name", "combo_main", "combos", "row_type",
-            "cutoff", "scale", "cutoff_30", "formula_change", "source_url",
+            "year", "program_id", "university", "program_name", "field", "combo_main", "combos",
+            "row_type", "cutoff", "scale", "cutoff_30", "formula", "formula_change",
+            "formula_change_any", "flag_cert", "combo_offset", "source_url", "note",
         },
-        "percentile_tables.parquet": {"year", "dist_id", "score", "p_upper", "N"},
+        "percentile_tables.parquet": {
+            "year", "dist_id", "score", "n_ge", "n_eq", "p_upper", "N",
+        },
         "results.csv": {
             "analysis", "test_set", "subset", "period", "year", "field", "method", "metric",
             "value", "ci_lo", "ci_hi", "significant", "n",
@@ -78,14 +82,17 @@ def test_sample_data_app_has_synthetic_schema_matched_exports(sample_data_app) -
             "year", "method", "n", "MAE", "within05", "bias", "ci_lo", "ci_hi", "significant",
         },
         "rq2_by_combo.csv": {
-            "year", "combo_group", "method", "n", "abs_dlogN", "MAE", "bias",
+            "year", "combo_group", "method", "n", "abs_dlogN", "d_mean", "d_top10", "MAE",
+            "bias",
         },
         "rq2_regression.csv": {
             "sample", "method", "year", "n_rows", "n_groups", "x_range", "slope", "intercept",
         },
         "rq2_rows.csv": {
-            "method", "year", "program_id", "combo", "is_main", "combo_group", "abs_dlogN",
-            "abs_err",
+            "method", "year", "program_id", "university", "program_name", "field", "combo",
+            "is_main", "err_30", "prev_dist_id", "N_t", "mean_t", "top10_t", "N_prev",
+            "mean_prev", "top10_prev", "dlogN", "abs_dlogN", "d_mean", "d_top10", "dist_id",
+            "combo_group", "abs_err",
         },
         "rq2_combo_stats.csv": {"year", "dist_id", "combo", "scale", "N", "mean_30", "top10_30"},
         "rq3_summary.csv": {
@@ -108,12 +115,13 @@ def test_sample_data_app_has_synthetic_schema_matched_exports(sample_data_app) -
             if path.suffix == ".parquet"
             else pd.read_csv(path, index_col=0 if name == "rq3_coef_importance.csv" else None)
         )
-        assert required_columns.issubset(table.columns)
+        assert set(table.columns) == required_columns
         assert len(table) == metadata["n_rows"][name]
         tables[name] = table
 
     forecasts = tables["forecasts.parquet"]
     assert forecasts["program_id"].str.startswith("synthetic-").all()
+    assert forecasts["combo_offset"].dropna().map(lambda value: isinstance(value, str)).all()
     assert forecasts.groupby(["year", "program_id", "combo"])["method"].nunique().eq(5).all()
     assert forecasts["flag_composite"].eq(1).any()
     assert forecasts["p_actual_clamped"].eq(1).any()

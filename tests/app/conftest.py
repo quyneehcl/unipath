@@ -13,13 +13,14 @@ _FORECAST_COLUMNS = [
     "err_30", "abs_err_30", "within05", "p_err", "clamped", "university", "program_name",
     "field", "scale", "cutoff", "dist_id", "p_actual", "p_actual_clamped", "formula_change",
     "flag_cert", "combo_offset", "status", "flag_composite", "prev_year", "prev_combo",
-    "prev_cutoff", "prev_scale", "p_prev", "prev_dist_id",
+    "prev_cutoff", "prev_scale", "p_prev", "prev_dist_id", "p_shift", "formula_change_any",
 ]
 _CUTOFF_COLUMNS = [
-    "year", "program_id", "university", "program_name", "combo_main", "combos", "row_type",
-    "cutoff", "scale", "cutoff_30", "formula_change", "source_url",
+    "year", "program_id", "university", "program_name", "field", "combo_main", "combos",
+    "row_type", "cutoff", "scale", "cutoff_30", "formula", "formula_change",
+    "formula_change_any", "flag_cert", "combo_offset", "source_url", "note",
 ]
-_PERCENTILE_COLUMNS = ["year", "dist_id", "score", "p_upper", "N"]
+_PERCENTILE_COLUMNS = ["year", "dist_id", "score", "n_ge", "n_eq", "p_upper", "N"]
 _RESULT_COLUMNS = [
     "analysis", "test_set", "subset", "period", "year", "field", "method", "metric", "value",
     "ci_lo", "ci_hi", "significant", "n",
@@ -28,13 +29,15 @@ _RQ2_MAE_COLUMNS = [
     "year", "method", "n", "MAE", "within05", "bias", "ci_lo", "ci_hi", "significant",
 ]
 _RQ2_COMBO_COLUMNS = [
-    "year", "combo_group", "method", "n", "abs_dlogN", "MAE", "bias",
+    "year", "combo_group", "method", "n", "abs_dlogN", "d_mean", "d_top10", "MAE", "bias",
 ]
 _RQ2_REGRESSION_COLUMNS = [
     "sample", "method", "year", "n_rows", "n_groups", "x_range", "slope", "intercept",
 ]
 _RQ2_ROWS_COLUMNS = [
-    "method", "year", "program_id", "combo", "is_main", "combo_group", "abs_dlogN", "abs_err",
+    "method", "year", "program_id", "university", "program_name", "field", "combo", "is_main",
+    "err_30", "prev_dist_id", "N_t", "mean_t", "top10_t", "N_prev", "mean_prev", "top10_prev",
+    "dlogN", "abs_dlogN", "d_mean", "d_top10", "dist_id", "combo_group", "abs_err",
 ]
 _RQ2_STATS_COLUMNS = ["year", "dist_id", "combo", "scale", "N", "mean_30", "top10_30"]
 
@@ -56,7 +59,7 @@ def sample_data_app(tmp_path: Path) -> Path:
             "name": "simultaneous",
             "year": 2026,
             "is_main": 0,
-            "combo_offset": 0.5,
+            "combo_offset": "+0.50 so với A00",
             "formula_change": 1,
             "flag_cert": 1,
             "flag_composite": 1,
@@ -93,6 +96,7 @@ def sample_data_app(tmp_path: Path) -> Path:
                 "p_actual": 0.2,
                 "p_actual_clamped": scenario.get("p_actual_clamped", 0),
                 "formula_change": scenario.get("formula_change", 0),
+                "formula_change_any": scenario.get("formula_change", 0),
                 "flag_cert": scenario.get("flag_cert", 0),
                 "combo_offset": scenario.get("combo_offset"),
                 "status": scenario.get("status", "ok"),
@@ -103,6 +107,7 @@ def sample_data_app(tmp_path: Path) -> Path:
                 "prev_scale": 30,
                 "p_prev": 0.2,
                 "prev_dist_id": f"synthetic-{scenario['year'] - 1}",
+                "p_shift": 0.0,
             })
     _write_parquet(data_dir, "forecasts.parquet", _FORECAST_COLUMNS, forecasts)
 
@@ -112,14 +117,20 @@ def sample_data_app(tmp_path: Path) -> Path:
             "program_id": "synthetic-composite",
             "university": "Synthetic University",
             "program_name": "Synthetic Program",
+            "field": "Synthetic Field",
             "combo_main": "A00",
             "combos": "A00|A01|B00|C00",
             "row_type": "per_combo",
             "cutoff": 20.0 + year - 2023,
             "scale": 30,
             "cutoff_30": 20.0 + year - 2023,
+            "formula": "A00",
             "formula_change": int(year == 2025),
+            "formula_change_any": int(year == 2025),
+            "flag_cert": 0,
+            "combo_offset": None,
             "source_url": "https://example.invalid/synthetic",
+            "note": None,
         }
         for year in range(2023, 2027)
     ]
@@ -130,6 +141,8 @@ def sample_data_app(tmp_path: Path) -> Path:
             "year": year,
             "dist_id": f"synthetic-{year}",
             "score": float(score),
+            "n_ge": int((100 - score) / 10),
+            "n_eq": 10,
             "p_upper": 1 - score / 100,
             "N": 100,
         }
@@ -175,13 +188,24 @@ def sample_data_app(tmp_path: Path) -> Path:
             for method in ("B1", "PM"):
                 rq2_combo.append({
                     "year": year, "combo_group": combo, "method": method, "n": 5,
-                    "abs_dlogN": 0.05 * combo_index, "MAE": 0.5, "bias": 0.0,
+                    "abs_dlogN": 0.05 * combo_index, "d_mean": 0.1 * combo_index,
+                    "d_top10": 0.2 * combo_index, "MAE": 0.5, "bias": 0.0,
                 })
                 rq2_rows.append({
                     "method": method, "year": year,
                     "program_id": f"synthetic-rq2-{year}-{combo}",
+                    "university": f"Synthetic University {combo_index + 1}",
+                    "program_name": f"Synthetic Program {combo_index + 1}",
+                    "field": "Synthetic Field",
                     "combo": combo, "is_main": int(combo == "A00"),
+                    "err_30": 0.5 + combo_index / 10,
+                    "prev_dist_id": f"synthetic-{year - 1}",
+                    "N_t": 100, "mean_t": 15.0, "top10_t": 20.0,
+                    "N_prev": 90, "mean_prev": 14.5, "top10_prev": 19.5,
+                    "dlogN": 0.05 * combo_index,
                     "combo_group": combo, "abs_dlogN": 0.05 * combo_index,
+                    "d_mean": 0.1 * combo_index, "d_top10": 0.2 * combo_index,
+                    "dist_id": f"synthetic-{year}",
                     "abs_err": 0.5 + combo_index / 10,
                 })
             rq2_stats.append({
