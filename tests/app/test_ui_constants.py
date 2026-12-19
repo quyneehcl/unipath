@@ -1,0 +1,145 @@
+from __future__ import annotations
+
+import json
+
+import pandas as pd
+
+from app.ui_constants import (
+    DISCLAIMER_TEXT,
+    F2_FOOTNOTE,
+    METHOD_ORDER,
+    RQ1_RQ3_NO_COMPARE_NOTE,
+    RQ2_2025_NOTE,
+    RQ2_B00_NOTE,
+    RIDGE_HYBRID_SENSITIVITY_NOTE,
+    SCALE_FORMULA_NOTE,
+    SERIES_COLORS,
+    SERIES_STYLES,
+)
+
+
+def test_ui_constants_match_v5_copy_and_series_contract() -> None:
+    assert DISCLAIMER_TEXT == (
+        "These are 2023–2026 backtest results, not a forecast for the next admission year."
+    )
+    assert METHOD_ORDER == ("B1", "B2", "PM", "Ridge", "Hybrid")
+
+    expected_series = {"Actual", *METHOD_ORDER}
+    assert set(SERIES_COLORS) == expected_series
+    assert set(SERIES_STYLES) == expected_series
+    assert all({"dash", "symbol"}.issubset(style) for style in SERIES_STYLES.values())
+
+    assert F2_FOOTNOTE == (
+        "Error > 0 means the forecast is above the actual cutoff. "
+        "The closest method on one row is not the best method over the whole test set."
+    )
+    assert SCALE_FORMULA_NOTE == (
+        "Note: Converting scores to the 30-point scale does not make different admission "
+        "formulas equivalent across years."
+    )
+    assert RIDGE_HYBRID_SENSITIVITY_NOTE == (
+        "Ridge − Hybrid is significant when bootstrapping by program [0.001, 0.233] "
+        "but not when bootstrapping by university [−0.050, 0.263]."
+    )
+    assert RQ1_RQ3_NO_COMPARE_NOTE == (
+        "Do not compare MAE directly across RQ1 (2023–2026, n = 144) and RQ3 "
+        "(2024–2026, n = 108): the test years and sample rows differ."
+    )
+    assert RQ2_2025_NOTE == (
+        "Only 2025 is interpreted; in other years x_range < 0.05, so the slope is unstable."
+    )
+    assert RQ2_B00_NOTE == (
+        "Dropping B00 flips the sign of PM's slope (0.98 → −1.67); B1's slope stays positive "
+        "but grows from 0.46 to 4.24. Without B00 the remaining three combinations span only "
+        "0.19 in |ΔlogN|, so neither slope is stable. Slopes are descriptive only; only 2025 "
+        "slopes on all four combinations are shown as interpretable."
+    )
+
+
+def test_sample_data_app_has_synthetic_schema_matched_exports(sample_data_app) -> None:
+    schemas = {
+        "forecasts.parquet": {
+            "method", "year", "program_id", "combo", "is_main", "pred", "pred_30", "actual_30",
+            "err_30", "abs_err_30", "within05", "p_err", "clamped", "university", "program_name",
+            "field", "scale", "cutoff", "dist_id", "p_actual", "p_actual_clamped",
+            "formula_change", "flag_cert", "combo_offset", "status", "flag_composite", "prev_year",
+            "prev_combo", "prev_cutoff", "prev_scale", "p_prev", "prev_dist_id", "p_shift",
+            "formula_change_any",
+        },
+        "cutoffs.parquet": {
+            "year", "program_id", "university", "program_name", "field", "combo_main", "combos",
+            "row_type", "cutoff", "scale", "cutoff_30", "formula", "formula_change",
+            "formula_change_any", "flag_cert", "combo_offset", "source_url", "note",
+        },
+        "percentile_tables.parquet": {
+            "year", "dist_id", "score", "n_ge", "n_eq", "p_upper", "N",
+        },
+        "results.csv": {
+            "analysis", "test_set", "subset", "period", "year", "field", "method", "metric",
+            "value", "ci_lo", "ci_hi", "significant", "n",
+        },
+        "rq2_mae_by_year.csv": {
+            "year", "method", "n", "MAE", "within05", "bias", "ci_lo", "ci_hi", "significant",
+        },
+        "rq2_by_combo.csv": {
+            "year", "combo_group", "method", "n", "abs_dlogN", "d_mean", "d_top10", "MAE",
+            "bias",
+        },
+        "rq2_regression.csv": {
+            "sample", "method", "year", "n_rows", "n_groups", "x_range", "slope", "intercept",
+        },
+        "rq2_rows.csv": {
+            "method", "year", "program_id", "university", "program_name", "field", "combo",
+            "is_main", "err_30", "prev_dist_id", "N_t", "mean_t", "top10_t", "N_prev",
+            "mean_prev", "top10_prev", "dlogN", "abs_dlogN", "d_mean", "d_top10", "dist_id",
+            "combo_group", "abs_err",
+        },
+        "rq2_combo_stats.csv": {"year", "dist_id", "combo", "scale", "N", "mean_30", "top10_30"},
+        "rq3_summary.csv": {
+            "analysis", "test_set", "subset", "period", "year", "field", "method", "metric",
+            "value", "ci_lo", "ci_hi", "significant", "n",
+        },
+        "rq3_coef_importance.csv": {"Hybrid", "Ridge"},
+    }
+
+    metadata = json.loads((sample_data_app / "metadata.json").read_text(encoding="utf-8"))
+    assert metadata["pipeline_check"] == "passed"
+    assert set(schemas).issubset(metadata["n_rows"])
+
+    tables = {}
+    for name, required_columns in schemas.items():
+        path = sample_data_app / name
+        assert path.is_file()
+        table = (
+            pd.read_parquet(path)
+            if path.suffix == ".parquet"
+            else pd.read_csv(path, index_col=0 if name == "rq3_coef_importance.csv" else None)
+        )
+        assert set(table.columns) == required_columns
+        assert len(table) == metadata["n_rows"][name]
+        tables[name] = table
+
+    forecasts = tables["forecasts.parquet"]
+    assert forecasts["program_id"].str.startswith("synthetic-").all()
+    assert forecasts["combo_offset"].dropna().map(lambda value: isinstance(value, str)).all()
+    assert forecasts.groupby(["year", "program_id", "combo"])["method"].nunique().eq(5).all()
+    assert forecasts["flag_composite"].eq(1).any()
+    assert forecasts["p_actual_clamped"].eq(1).any()
+    assert forecasts["formula_change"].eq(1).any()
+    assert forecasts["status"].isin({"ok_combo_switch", "fallback_main_prev"}).any()
+    assert forecasts["clamped"].eq(1).any()
+    assert set(forecasts["flag_cert"]) >= {1, 2}
+
+    for table_name in ("results.csv", "rq3_summary.csv"):
+        table = tables[table_name]
+        assert table["metric"].eq("MAE").any()
+        assert table["metric"].eq("diff_MAE").any()
+        assert table["ci_lo"].notna().any()
+
+    mae = tables["rq2_mae_by_year.csv"]
+    assert set(mae.loc[mae["ci_lo"].isna(), "method"]) >= {"B1", "PM"}
+    assert mae.loc[mae["ci_lo"].notna(), "method"].eq("PM-B1").all()
+    assert tables["rq2_by_combo.csv"].groupby("year")["combo_group"].nunique().eq(4).all()
+    assert not tables["rq2_regression.csv"].empty
+    assert not tables["rq2_rows.csv"].empty
+    assert not tables["rq3_coef_importance.csv"].empty

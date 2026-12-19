@@ -8,16 +8,24 @@ page can stop only the feature that needs that file.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
+from functools import lru_cache
 import json
+import logging
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import streamlit as st
+
+try:
+    from app.ui_constants import METHOD_ORDER
+except ModuleNotFoundError:  # when app/ is on sys.path
+    from ui_constants import METHOD_ORDER
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "app"
 
 METHODS = ["B1", "B2", "PM", "Ridge", "Hybrid"]
+STATUSES = {"clamped", "fallback_main_prev", "ok", "ok_combo_switch"}
 ML_METHODS = {"Ridge", "Hybrid"}
 ML_FIRST_YEAR = 2024
 TEST_YEARS = [2023, 2024, 2025, 2026]
@@ -30,26 +38,32 @@ SCHEMAS: dict[str, list[str]] = {
         "err_30", "abs_err_30", "within05", "p_err", "clamped", "university", "program_name",
         "field", "scale", "cutoff", "dist_id", "p_actual", "p_actual_clamped", "formula_change",
         "flag_cert", "combo_offset", "status", "flag_composite", "prev_year", "prev_combo",
-        "prev_cutoff", "prev_scale", "p_prev", "prev_dist_id"],
+        "prev_cutoff", "prev_scale", "p_prev", "prev_dist_id", "p_shift", "formula_change_any"],
     "cutoffs.parquet": [
-        "year", "program_id", "university", "program_name", "combo_main", "combos", "row_type",
-        "cutoff", "scale", "cutoff_30", "formula_change", "source_url"],
-    "percentile_tables.parquet": ["year", "dist_id", "score", "p_upper", "N"],
+        "year", "program_id", "university", "program_name", "field", "combo_main", "combos",
+        "row_type", "cutoff", "scale", "cutoff_30", "formula", "formula_change",
+        "formula_change_any", "flag_cert", "combo_offset", "source_url", "note"],
+    "percentile_tables.parquet": ["year", "dist_id", "score", "n_ge", "n_eq", "p_upper", "N"],
     "results.csv": ["analysis", "test_set", "subset", "period", "year", "field", "method",
                     "metric", "value", "ci_lo", "ci_hi", "significant", "n"],
     "rq2_mae_by_year.csv": ["year", "method", "n", "MAE", "within05", "bias", "ci_lo", "ci_hi",
                             "significant"],
-    "rq2_by_combo.csv": ["year", "combo_group", "method", "n", "abs_dlogN", "MAE", "bias"],
+    "rq2_by_combo.csv": ["year", "combo_group", "method", "n", "abs_dlogN", "d_mean",
+                         "d_top10", "MAE", "bias"],
     "rq2_regression.csv": ["sample", "method", "year", "n_rows", "n_groups", "x_range", "slope",
                            "intercept"],
-    "rq2_rows.csv": ["method", "year", "program_id", "combo", "is_main", "combo_group",
-                     "abs_dlogN", "abs_err"],
+    "rq2_rows.csv": [
+        "method", "year", "program_id", "university", "program_name", "field", "combo",
+        "is_main", "err_30", "prev_dist_id", "N_t", "mean_t", "top10_t", "N_prev",
+        "mean_prev", "top10_prev", "dlogN", "abs_dlogN", "d_mean", "d_top10", "dist_id",
+        "combo_group", "abs_err"],
     "rq2_combo_stats.csv": ["year", "dist_id", "combo", "scale", "N", "mean_30", "top10_30"],
     "rq3_summary.csv": ["analysis", "test_set", "subset", "period", "year", "field", "method",
                         "metric", "value", "ci_lo", "ci_hi", "significant", "n"],
     "rq3_coef_importance.csv": ["Hybrid", "Ridge"],  # index column = feature name
 }
 INDEX_COL = {"rq3_coef_importance.csv": 0}  # written with an unnamed index column
+LOGGER = logging.getLogger(__name__)
 
 
 class DataError(Exception):
@@ -60,25 +74,68 @@ class DataError(Exception):
         super().__init__(f"data/app/{file}: {problem}")
 
 
+@dataclass(frozen=True)
+class LoadResult:
+    data: pd.DataFrame | dict | None
+    error: str | None = None
+
+
+def get_data_dir() -> Path:
+    return Path(__file__).resolve().parent.parent / "data" / "app"
+
+
 # ---------------------------------------------------------------------------
 # loading (cached)
 # ---------------------------------------------------------------------------
-def _export_stamp() -> int:
+def _export_stamp(data_dir: Path | None = None) -> int:
     """Changes whenever the export is re-run (metadata.json is rewritten last on every export).
     Passed to the cached loaders so a new export invalidates the cache without a restart."""
+    resolved = data_dir if data_dir is not None else get_data_dir()
     try:
-        return (DATA_DIR / "metadata.json").stat().st_mtime_ns
+        return (resolved / "metadata.json").stat().st_mtime_ns
     except FileNotFoundError:
         return 0
 
 
-def load_metadata() -> dict:
-    return _load_metadata(_export_stamp())
+def _file_stamp(path: Path) -> int:
+    try:
+        return path.stat().st_mtime_ns
+    except FileNotFoundError:
+        return 0
 
 
-@st.cache_data(show_spinner=False)
-def _load_metadata(stamp: int) -> dict:
-    path = DATA_DIR / "metadata.json"
+def validate_categories(df: pd.DataFrame) -> list[str]:
+    """Return non-blocking diagnostics for unknown forecast method/status categories."""
+    diagnostics = []
+    for column, allowed in (("method", set(METHOD_ORDER)), ("status", STATUSES)):
+        if column not in df.columns:
+            continue
+        unexpected = sorted(
+            {str(value) for value in df[column].dropna() if str(value) not in allowed}
+        )
+        if unexpected:
+            diagnostics.append(
+                f"data/app/forecasts.parquet: unexpected {column} value(s): "
+                f"{', '.join(unexpected)}"
+            )
+    return diagnostics
+
+
+def _read_metadata() -> dict:
+    data_dir = get_data_dir()
+    return _load_metadata(str(data_dir), _export_stamp(data_dir))
+
+
+def load_metadata() -> LoadResult:
+    try:
+        return LoadResult(data=_read_metadata(), error=None)
+    except DataError as e:
+        return LoadResult(data=None, error=str(e))
+
+
+@lru_cache(maxsize=16)
+def _load_metadata(data_dir_str: str, stamp: int) -> dict:
+    path = Path(data_dir_str) / "metadata.json"
     if not path.exists():
         raise DataError("metadata.json", "missing – run `python src/export_app.py` first")
     try:
@@ -95,15 +152,16 @@ def _load_metadata(stamp: int) -> dict:
 
 def load(name: str) -> pd.DataFrame:
     """Load one data/app/ file, check columns and the row count recorded in metadata.json.
-    Cached per export: re-running export_app.py invalidates the cache."""
-    return _load(name, _export_stamp())
+    Cached per export and file mtime: re-running export_app.py invalidates the cache."""
+    data_dir = get_data_dir()
+    return _load(name, str(data_dir), _export_stamp(data_dir), _file_stamp(data_dir / name))
 
 
-@st.cache_data(show_spinner=False)
-def _load(name: str, stamp: int) -> pd.DataFrame:
+@lru_cache(maxsize=32)
+def _load(name: str, data_dir_str: str, stamp: int, file_stamp: int) -> pd.DataFrame:
     if name not in SCHEMAS:
         raise DataError(name, "not a file listed in requirements section 2.2")
-    path = DATA_DIR / name
+    path = Path(data_dir_str) / name
     if not path.exists():
         raise DataError(name, "missing – run `python src/export_app.py`")
     try:
@@ -121,9 +179,16 @@ def _load(name: str, stamp: int) -> pd.DataFrame:
     missing = [c for c in SCHEMAS[name] if c not in df.columns]
     if missing:
         raise DataError(name, f"missing column(s) {', '.join(missing)}")
-    expected = load_metadata()["n_rows"].get(name)
+    if name == "forecasts.parquet":
+        key_cols = ["method", "year", "program_id", "combo"]
+        if df.duplicated(key_cols).any():
+            raise DataError(name, f"duplicate key(s) on ({', '.join(key_cols)})")
+    expected = _load_metadata(data_dir_str, stamp)["n_rows"].get(name)
     if expected is not None and expected != len(df):
         raise DataError(name, f"{len(df)} rows, metadata.json says {expected} – re-run the export")
+    if name == "forecasts.parquet":
+        for diagnostic in validate_categories(df):
+            LOGGER.warning("%s", diagnostic)
     return df
 
 
@@ -135,9 +200,49 @@ def try_load(name: str) -> tuple[pd.DataFrame | None, str | None]:
         return None, str(e)
 
 
+def _load_result(name: str) -> LoadResult:
+    try:
+        return LoadResult(data=load(name), error=None)
+    except DataError as e:
+        return LoadResult(data=None, error=str(e))
+
+
+def load_forecasts() -> LoadResult:
+    return _load_result("forecasts.parquet")
+
+
+def load_cutoffs() -> LoadResult:
+    return _load_result("cutoffs.parquet")
+
+
+def load_percentile_tables() -> LoadResult:
+    return _load_result("percentile_tables.parquet")
+
+
+def load_results() -> LoadResult:
+    return _load_result("results.csv")
+
+
+def load_rq2_bundle() -> dict[str, LoadResult]:
+    return {
+        "mae_by_year": _load_result("rq2_mae_by_year.csv"),
+        "by_combo": _load_result("rq2_by_combo.csv"),
+        "regression": _load_result("rq2_regression.csv"),
+        "rows": _load_result("rq2_rows.csv"),
+        "combo_stats": _load_result("rq2_combo_stats.csv"),
+    }
+
+
+def load_rq3_bundle() -> dict[str, LoadResult]:
+    return {
+        "summary": _load_result("rq3_summary.csv"),
+        "coef_importance": _load_result("rq3_coef_importance.csv"),
+    }
+
+
 def footer_text() -> str:
     try:
-        meta = load_metadata()
+        meta = _read_metadata()
     except DataError as e:
         return f"⚠ {e}"
     txt = f"Data: commit `{meta['commit'][:10]}` · exported {meta['exported_at']}"
@@ -198,9 +303,26 @@ def default_selection(fc: pd.DataFrame) -> dict:
 # ---------------------------------------------------------------------------
 # F2 – forecast table for one row
 # ---------------------------------------------------------------------------
-def row_forecasts(fc: pd.DataFrame, year: int, program_id: str, combo: str) -> pd.DataFrame:
-    """All methods' rows for one (year, program_id, combo)."""
-    return fc[(fc["year"] == year) & (fc["program_id"] == program_id) & (fc["combo"] == combo)]
+def row_forecasts(
+    forecasts_df: pd.DataFrame,
+    *,
+    year: int,
+    program_id: str,
+    combo: str,
+) -> pd.DataFrame:
+    """All methods' rows for one (year, program_id, combo), ordered by METHOD_ORDER."""
+    mask = (
+        (forecasts_df["year"] == year)
+        & (forecasts_df["program_id"] == program_id)
+        & (forecasts_df["combo"] == combo)
+    )
+    sliced = forecasts_df.loc[mask].copy()
+    order = {m: i for i, m in enumerate(METHOD_ORDER)}
+    return sliced.sort_values(
+        "method",
+        key=lambda s: s.map(lambda m: order.get(m, len(METHOD_ORDER))),
+        kind="stable",
+    ).reset_index(drop=True)
 
 
 def _na_reason(method: str, year: int, is_main: int | None) -> str:
@@ -218,7 +340,7 @@ def forecast_table(fc: pd.DataFrame, year: int, program_id: str, combo: str) -> 
     is_best. Values are the stored ones (not rounded here); `is_best` compares unrounded
     abs_err_30 and marks every method in a tie.
     """
-    rows = row_forecasts(fc, year, program_id, combo).set_index("method")
+    rows = row_forecasts(fc, year=year, program_id=program_id, combo=combo).set_index("method")
     is_main = int(rows["is_main"].iloc[0]) if len(rows) else None
     out = []
     for m in METHODS:
@@ -288,7 +410,7 @@ def needs_scale_note(cutoffs: pd.DataFrame, fc: pd.DataFrame, program_id: str) -
 # F4 – Percentile Mapping inputs
 # ---------------------------------------------------------------------------
 def pm_row(fc: pd.DataFrame, year: int, program_id: str, combo: str) -> pd.Series | None:
-    r = row_forecasts(fc, year, program_id, combo)
+    r = row_forecasts(fc, year=year, program_id=program_id, combo=combo)
     r = r[r["method"] == "PM"]
     return r.iloc[0] if len(r) else None
 
