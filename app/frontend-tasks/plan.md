@@ -139,11 +139,12 @@ Phase 4: CI, Golden Cases, Mobile Polish & Streamlit Cloud Deploy [Tasks 10–11
 - Modify: `app/data_loader.py` (reconcile `SCHEMAS`, add per-file `mtime_ns` into cache key alongside `metadata.json` stamp, add non-blocking categorical checks)
 - Modify: `tests/app/conftest.py` (align synthetic fixtures to exact reconciled columns and dtypes, including `combo_offset` as string/None)
 - Modify: `tests/app/test_data_loader.py` (test per-file `mtime_ns` invalidation & non-blocking categorical warnings while keeping `p_actual_clamped == 1` valid)
+- Update: `tests/app/test_ui_constants.py` (keep its exact synthetic-export schema contract aligned)
 
-- [ ] **Step 1:** Update `SCHEMAS` in `app/data_loader.py` to match the reconciled `data/app/` columns and include per-file `mtime_ns` in `_load` cache arguments so local file updates always invalidate cache cleanly.
-- [ ] **Step 2:** Add optional non-blocking categorical validation (`validate_categories`) in `app/data_loader.py` checking `method` and `status` sets (emitting warning diagnostics without modifying data, and explicitly treating `p_actual_clamped == 1` / boundary scores as valid).
-- [ ] **Step 3:** Align `tests/app/conftest.py` synthetic exports to exact reconciled columns and dtypes (`combo_offset: str | None`, `rq2_by_combo` 9 cols, `rq2_rows` 23 cols, `cutoffs` 18 cols, `percentile_tables` 7 cols).
-- [ ] **Step 4:** Run `pytest tests/app/ -v` → PASS, and commit Task 2.5.
+- [x] **Step 1:** Updated `SCHEMAS` to match the reconciled exports. Per-file `mtime_ns` was already part of `_load`'s cache key; its invalidation test passes.
+- [x] **Step 2:** Added non-blocking `validate_categories` diagnostics for unknown forecast `method` and `status` values without modifying/rejecting rows. Valid `p_actual_clamped == 1` and percentile boundaries remain accepted.
+- [x] **Step 3:** Aligned synthetic exports to the reconciled columns and nullable string `combo_offset`, and updated the exact schema contract test.
+- [x] **Step 4:** Ran `pytest tests/app/ -v` → PASS (15 tests). Commit intentionally omitted per user instruction.
 
 ---
 
@@ -154,6 +155,7 @@ Phase 4: CI, Golden Cases, Mobile Polish & Streamlit Cloud Deploy [Tasks 10–11
 **Files:**
 - Verify/Update: `app/row_warnings.py` (already exists in repo; verify `RowWarning` / `combo_offset` string formatting)
 - Create: `tests/app/test_row_warnings.py`
+- Update: `app/frontend-spec/SPEC-tab1-program-explorer.md` (resolve the `flag_cert == 2` copy against observed real data)
 
 **Interfaces:**
 - Consumes: `data_loader.row_forecasts(...) -> pd.DataFrame`
@@ -161,7 +163,7 @@ Phase 4: CI, Golden Cases, Mobile Polish & Streamlit Cloud Deploy [Tasks 10–11
   - `RowWarning(code: str, text: str)` (alias/match `WarningItem` contract cleanly)
   - `build_warnings(rows: pd.DataFrame) -> list[RowWarning]` (called as `row_warnings.build_warnings(data_loader.row_forecasts(...))`)
 
-- [ ] **Step 1:** Write failing/comprehensive tests in `tests/app/test_row_warnings.py` covering all 8 rules and the 6 V5 test cases:
+- [x] **Step 1:** Added comprehensive tests in `tests/app/test_row_warnings.py` covering all 8 rules and the 6 V5 test cases:
   - `flag_composite == 1` (e.g., HCMUS/SPKT 2026)
   - `p_actual_clamped == 1` (e.g., HCMUE/HNUE C00 2026, main vs non-main message)
   - `formula_change == 1` (e.g., ULIS 2025, OU 2026)
@@ -169,8 +171,8 @@ Phase 4: CI, Golden Cases, Mobile Polish & Streamlit Cloud Deploy [Tasks 10–11
   - `clamped == 1` listing exact clamped method names (e.g., `HCMUS_7480101_TT` 2025 B08)
   - `is_main == 0` with `combo_offset` (string dtype), `flag_cert == 1`, `flag_cert == 2`, and simultaneous multi-warning combination
   - Verify importing `row_warnings` works when `app/` is prepended to `sys.path` and stdlib `warnings` remains unshadowed.
-- [ ] **Step 2:** Run `pytest tests/app/test_row_warnings.py -v` and resolve any gaps in `app/row_warnings.py`.
-- [ ] **Step 3:** Commit `app/row_warnings.py` (if updated), `tests/app/test_row_warnings.py`.
+- [x] **Step 2:** Ran `pytest tests/app/test_row_warnings.py -v` → PASS (11 tests); existing implementation already satisfies the verified warning behavior.
+- [x] **Step 3:** No production update was needed; commit intentionally omitted per user instruction.
 
 ---
 
@@ -188,11 +190,11 @@ Phase 4: CI, Golden Cases, Mobile Polish & Streamlit Cloud Deploy [Tasks 10–11
   - `find_best_methods(row_df: pd.DataFrame) -> set[str]` (unrounded `abs_err_30` minimum, returning all tied methods or empty set if none valid)
   - `format_forecast_table(row_df: pd.DataFrame, *, year: int) -> tuple[pd.DataFrame, set[str], int | None]` (5 rows in `METHOD_ORDER`, `N/A` + reason for Ridge/Hybrid 2023 and non-main 2023–2024, 2-decimal score formatting, original `scale`)
 
-- [ ] **Step 1:** Write failing tests in `tests/app/test_tab1_logic.py` for default selection, cascading filter preservation/reset, empty filter state, `" (non-main)"` labeling, unrounded tie-breaking (`0.451` vs `0.454` + exact tie), and `N/A` reasons.
-- [ ] **Step 2:** Run `pytest tests/app/test_tab1_logic.py -v` → FAIL.
-- [ ] **Step 3:** Implement `app/tab1_logic.py`.
-- [ ] **Step 4:** Run `pytest tests/app/test_tab1_logic.py -v` → PASS.
-- [ ] **Step 5:** Commit `app/tab1_logic.py`, `tests/app/test_tab1_logic.py`.
+- [x] **Step 1:** Added tests for default selection, cascading filter preservation/reset, empty filter state, `" (non-main)"` labeling, unrounded tie-breaking (`0.451` vs `0.454` + exact tie), and `N/A` reasons.
+- [x] **Step 2:** Ran `pytest tests/app/test_tab1_logic.py -v` → expected missing-module failure before implementation.
+- [x] **Step 3:** Implemented `app/tab1_logic.py` with pure selection, filter, best-method, and formatted-table helpers.
+- [x] **Step 4:** Ran `pytest tests/app/test_tab1_logic.py -v` → PASS (12 tests); Pylance diagnostics were empty and real-export selection produced a 5-method table.
+- [x] **Step 5:** Commit intentionally omitted per user instruction.
 
 ---
 
@@ -202,6 +204,7 @@ Phase 4: CI, Golden Cases, Mobile Polish & Streamlit Cloud Deploy [Tasks 10–11
 - Create: `app/charts.py`
 - Modify: `app/tab1_logic.py` (add PM narrative & special-case helper `build_pm_explanation`)
 - Test: `tests/app/test_tab1_charts.py`
+- Update: `app/frontend-spec/SPEC-tab1-program-explorer.md` (place F3/F4 test responsibilities with the chart builders)
 
 **Interfaces:**
 - Consumes: `SERIES_COLORS`, `SERIES_STYLES`, `METHOD_ORDER`
@@ -211,13 +214,13 @@ Phase 4: CI, Golden Cases, Mobile Polish & Streamlit Cloud Deploy [Tasks 10–11
 - Produces in `app/tab1_logic.py`:
   - `build_pm_explanation(pm_row: pd.Series) -> dict[str, str | list[str]]` (standard template + 4 special-case overrides: `ok_combo_switch`, `p_actual_clamped == 1`, `clamped == 1`, `flag_composite == 1`)
 
-- [ ] **Step 1:** Write failing tests in `tests/app/test_tab1_charts.py` checking:
+- [x] **Step 1:** Added tests in `tests/app/test_tab1_charts.py` checking:
   - F3 traces have `connectgaps=False`, Ridge/Hybrid `2023` is `None`, `needs_scale_formula_note=True` when `scale==40` or `formula_change==1`.
   - F4 left/right panels keep native X-axes, Y-axis uses top-share `%` (`0.05` -> `5%`, never `95%`), `p_actual_clamped==1` omits out-of-range actual marker and triggers special explanation, missing `dist_id` returns error without raising, off-curve check triggers warning without altering curve data.
-- [ ] **Step 2:** Run `pytest tests/app/test_tab1_charts.py -v` → FAIL.
-- [ ] **Step 3:** Implement `build_cutoff_history_chart`, `build_pm_mapping_chart` in `app/charts.py` and `build_pm_explanation` in `app/tab1_logic.py`.
-- [ ] **Step 4:** Run `pytest tests/app/test_tab1_charts.py -v` → PASS.
-- [ ] **Step 5:** Commit `app/charts.py`, `app/tab1_logic.py`, `tests/app/test_tab1_charts.py`.
+- [x] **Step 2:** Ran `pytest tests/app/test_tab1_charts.py -v` → expected missing-module failure before implementation.
+- [x] **Step 3:** Implemented both chart builders and `build_pm_explanation`; F4 deviation uses interpolation at `p_prev` without modifying export data.
+- [x] **Step 4:** Ran `pytest tests/app/test_tab1_charts.py -v` → PASS (12 tests); both builders also returned valid figures with real exports.
+- [x] **Step 5:** Commit intentionally omitted per user instruction.
 
 ---
 
@@ -232,22 +235,22 @@ Phase 4: CI, Golden Cases, Mobile Polish & Streamlit Cloud Deploy [Tasks 10–11
 - Consumes: `data_loader`, `tab1_logic`, `row_warnings`, `charts`, `ui_constants`
 - Produces: `render_tab1(forecasts_res, cutoffs_res, percentile_res) -> None`
 
-- [ ] **Step 1:** Implement `app/tab1.py` following V5 layout order: `F1 linked filters` → `F5 warning panel` → `F2 forecast table + best-row badge + footnote` → `F3 cutoff history + scale/formula note + source_url link` → `F4 Percentile Mapping + explanation + curve-deviation warning`.
+- [x] **Step 1:** Implemented `app/tab1.py` following V5 layout order: `F1 linked filters` → `F5 warning panel` → `F2 forecast table + best-row badge + footnote` → `F3 cutoff history + scale/formula note + source_url link` → `F4 Percentile Mapping + explanation + curve-deviation warning`.
   - **`st.session_state` wiring:** Store/read `"tab1_university"`, `"tab1_program_id"`, `"tab1_combo"`, `"tab1_year"` via `st.session_state`, updating state immediately after `get_filter_options` cascade so valid prior choices persist and invalid downstream choices reset cleanly.
   - **Empty & loading states:** Render `"No matching programs"` info banner when filters yield 0 rows; wrap initial file loads in `st.spinner("Loading backtest data...")`.
   - **Mobile UX:** Render F2 table with horizontal scroll (`st.dataframe(..., use_container_width=True)` or `.unipath-table-scroll { overflow-x: auto; }`) instead of squishing columns, and tune F4 chart height/margins for 375px screens.
-- [ ] **Step 2:** Wire `render_tab1` in `app/webapp.py`.
-- [ ] **Step 3:** Add `streamlit.testing.v1.AppTest` integration tests in `tests/app/test_tab1_apptest.py` on synthetic fixtures:
+- [x] **Step 2:** Wired `render_tab1` in `app/webapp.py`.
+- [x] **Step 3:** Added `streamlit.testing.v1.AppTest` integration tests in `tests/app/test_tab1_apptest.py` on synthetic fixtures:
   - App runs without exception with full data, `DISCLAIMER_TEXT` appears at top, and `plotly_chart` elements are emitted.
   - Missing file / missing column renders exact file/column error without traceback.
   - Changing a `selectbox` in F1 updates child options validly without error.
   - *(Documented scope limit: `AppTest` verifies the Streamlit element tree, interactions, and presence of `plotly_chart`; Plotly trace/axis/gap correctness remains verified by `tests/app/test_tab1_charts.py` on `go.Figure`.)*
-- [ ] **Step 4:** Run `pytest tests/app/ -v` → PASS, and verify `streamlit run app/webapp.py` in `.venv` on desktop + 375px viewport.
-- [ ] **Step 5:** Commit `app/tab1.py`, `app/webapp.py`, `tests/app/test_tab1_apptest.py`.
+- [x] **Step 4:** Ran `pytest tests/app/ -v` → PASS (55 tests). Verified the real-data app in browser at 1440px and 375px with no horizontal document overflow; local root and Streamlit health endpoints returned HTTP 200.
+- [x] **Step 5:** Commit intentionally omitted per user instruction.
 
 ### Checkpoint 2 (MVP / Tab 1 Complete)
-- [ ] All unit + `AppTest` Tab 1 tests in `tests/app/` pass.
-- [ ] Tab 1 satisfies AC2 items for F1–F5 and N7 error resilience.
+- [x] All unit + `AppTest` Tab 1 tests in `tests/app/` pass.
+- [x] Tab 1 satisfies AC2 items for F1–F5 and N7 error resilience.
 
 ---
 
@@ -269,11 +272,11 @@ Phase 4: CI, Golden Cases, Mobile Polish & Streamlit Cloud Deploy [Tasks 10–11
 - Produces in `app/charts.py`:
   - `build_forest_plot(main_ci_df: pd.DataFrame, sens_ci_df: pd.DataFrame | None = None) -> go.Figure` (plots `diff_MAE` + `[ci_lo, ci_hi]` + `0` line + `significant == 1` marker shape & color)
 
-- [ ] **Step 1:** Write failing tests in `tests/app/test_tab2_logic.py` for 6-dimension filtering, `RQ3` per-metric equal-`n` blocker (both `n=107` vs `108` and missing method row for a metric), separate `n` display (`144` vs `142`), `within05` `%` formatting, and forest plot trace construction.
-- [ ] **Step 2:** Run `pytest tests/app/test_tab2_logic.py -v` → FAIL.
-- [ ] **Step 3:** Implement F6 helpers in `app/tab2_logic.py` and `build_forest_plot` in `app/charts.py`.
-- [ ] **Step 4:** Run `pytest tests/app/test_tab2_logic.py -v` → PASS.
-- [ ] **Step 5:** Commit `app/tab2_logic.py`, `app/charts.py`, `tests/app/test_tab2_logic.py`.
+- [x] **Step 1:** Added `tests/app/test_tab2_logic.py` coverage for 6-dimension filtering, per-metric RQ3 equal-`n` checks (unequal counts and missing method rows), metric-specific `n`, `within05` percentage formatting, CI extraction, and forest-plot traces.
+- [x] **Step 2:** Ran `pytest tests/app/test_tab2_logic.py -v` before implementation → expected missing-module collection failure.
+- [x] **Step 3:** Implemented F6 filtering, RQ3 blocker, evaluation-table formatting, CI extraction, and the two-panel forest plot.
+- [x] **Step 4:** Ran `pytest tests/app/test_tab2_logic.py -v` → PASS (7 tests). Real exports yielded RQ1 `MAE` values 0.875/0.833/0.814, RQ3 values 0.925/0.898/0.852/0.965/0.841, and no unequal-`n` blocker.
+- [x] **Step 5:** Commit intentionally omitted per user instruction.
 
 ---
 
@@ -294,14 +297,14 @@ Phase 4: CI, Golden Cases, Mobile Polish & Streamlit Cloud Deploy [Tasks 10–11
   - `build_rq2_combo_scatter(combo_df: pd.DataFrame, slopes_df: pd.DataFrame, rows_df: pd.DataFrame | None = None, *, show_rows: bool = False) -> go.Figure` (1 panel per year, point size = `n`, regression lines from `rq2_regression.csv`, interpretable vs descriptive styling, optional faded `rq2_rows.csv` overlay)
   - `build_rq2_combo_stats_chart(stats_df: pd.DataFrame) -> go.Figure`
 
-- [ ] **Step 1:** Write failing tests in `tests/app/test_tab2_logic.py` verifying:
+- [x] **Step 1:** Added failing-first tests in `tests/app/test_tab2_logic.py` verifying:
   - `rq2_mae_lines` never fabricates CIs for `B1`/`PM`.
   - `rq2_mae_diff` selects only `method == "PM-B1"` rows with CIs.
   - `rq2_slopes` marks `interpretable=True` solely for 2025 full-sample rows with `x_range >= 0.05` (and `False` for B00-dropped 2025 or `x_range < 0.05`).
-- [ ] **Step 2:** Run `pytest tests/app/test_tab2_logic.py -v` → FAIL.
-- [ ] **Step 3:** Implement `rq2_mae_lines`, `rq2_mae_diff`, `rq2_slopes` and the 3 Plotly builders.
-- [ ] **Step 4:** Run `pytest tests/app/test_tab2_logic.py -v` → PASS.
-- [ ] **Step 5:** Commit `app/tab2_logic.py`, `app/charts.py`, `tests/app/test_tab2_logic.py`.
+- [x] **Step 2:** Ran `pytest tests/app/test_tab2_logic.py -v` before implementation → expected missing-helper failures.
+- [x] **Step 3:** Implemented the RQ2 selectors and all three Plotly builders using exported values and slopes.
+- [x] **Step 4:** Ran `pytest tests/app/test_tab2_logic.py -v` → PASS (13 tests), then `pytest tests/app/ -v` → PASS (68 tests). Smoke-tested the RQ2 charts against the real `data/app/` exports.
+- [x] **Step 5:** Commit intentionally omitted per user instruction.
 
 ---
 
@@ -316,22 +319,22 @@ Phase 4: CI, Golden Cases, Mobile Polish & Streamlit Cloud Deploy [Tasks 10–11
 **Interfaces:**
 - Produces: `render_tab2(results_res, rq2_bundle, rq3_bundle) -> None`
 
-- [ ] **Step 1:** Draft `app/about_content.py` covering project goal, 3 RQs, 5-method overview, backtest scope/limitations, notebook `7a/7b/7c` conclusions section, and a **static Glossary** (`MAE`, `within ±0.5`, `MAE_p`, `bias`, `PM`, `CI`, `p_upper`, `|ΔlogN|`).
-- [ ] **Step 2:** Implement `app/tab2.py`:
+- [x] **Step 1:** Drafted `app/about_content.py` with the project goal, 3 RQs, 5-method overview, scope/limitations, verbatim notebook `7a/7b/7c` conclusions, and static glossary.
+- [x] **Step 2:** Implemented `app/tab2.py`:
   - `F6`: RQ1 / RQ3 sub-views (respecting per-metric RQ3 equal-`n` blocker), fixed non-comparison note, side-by-side `program_id` vs `cluster_university` sensitivity + fixed Ridge − Hybrid note, collapsible `st.expander` blocks for robustness (`drop_flag_cert2`, `drop_composite2026`), descriptive (`flag_cert0/1/2`, `formula_change1`), `by_field` (`"Descriptive only"`), and RQ3 `rq3_summary` / `rq3_coef_importance`.
   - `F7`: `F7.1` two-panel chart, `F7.2` combo scatter + `rq2_rows.csv` checkbox + verbatim 2025 & B00 notes, collapsible `F7.3` combo stats.
   - `F8`: About + Glossary section.
   - **Empty, loading & mobile states:** `st.spinner` when loading, explicit empty states if a filtered view has 0 rows, horizontal scroll tables, and tuned chart height/margins for F7.2 on 375px screens.
-- [ ] **Step 3:** Wire `render_tab2` in `app/webapp.py`.
-- [ ] **Step 4:** Add `streamlit.testing.v1.AppTest` integration tests in `tests/app/test_tab2_apptest.py`:
+- [x] **Step 3:** Wired `render_tab2` in `app/webapp.py`.
+- [x] **Step 4:** Added `streamlit.testing.v1.AppTest` integration tests in `tests/app/test_tab2_apptest.py`:
   - Full synthetic data runs cleanly with `DISCLAIMER_TEXT` and `plotly_chart` outputs.
   - Missing `results.csv` / `rq2_*.csv` or missing columns render named error banners without traceback.
   - Unequal-`n` in RQ3 renders the RQ3 blocker error without crashing RQ1 or F7.
-- [ ] **Step 5:** Run `pytest tests/app/ -v` → PASS, and commit `app/about_content.py`, `app/tab2.py`, `app/webapp.py`, `tests/app/test_tab2_apptest.py`.
+- [x] **Step 5:** Ran `python -m pytest tests/app/ -v` → PASS (82 tests); committed the frontend implementation on `feat/streamlit-frontend`.
 
 ### Checkpoint 3 (All Features F1–F8 Complete)
-- [ ] Full `pytest tests/app/ -v` passes (unit + Tab 1/Tab 2 `AppTest` integration).
-- [ ] Both tabs work end-to-end on synthetic fixtures with zero `src` imports.
+- [x] Full `pytest tests/app/ -v` passes (unit + Tab 1/Tab 2 `AppTest` integration).
+- [x] Both tabs work end-to-end on synthetic fixtures with zero `src` imports.
 
 ---
 
@@ -345,19 +348,19 @@ Phase 4: CI, Golden Cases, Mobile Polish & Streamlit Cloud Deploy [Tasks 10–11
 - Add/Update: `app/*`, `tests/app/*` (and `data/app/*` generated by clean `python src/export_app.py`)
 - Do NOT modify: any Step 1–7 file (`src/evaluate.py`, `src/*.py`, `notebooks/*`, `reports/*`)
 
-- [ ] **Step 1:** Sync `quyneehcl/unipath` (`git pull` on `main`), run `python src/evaluate.py --check` (`check: all evaluation checks passed`) and verify V5 section 2.4 matches `src/evaluate.py`.
-- [ ] **Step 2:** Create `.github/workflows/frontend-ci.yml` running on PR/push:
+- [ ] **Step 1:** Sync with `main` remains pending: `origin/main` has one newer commit limited to `README.md`, `notebooks/7a_rq1.ipynb`, `reports/`, and `src/rq1.py`; it was not merged to keep this change within the frontend scope. Previously verified `python src/evaluate.py --check` (`check: all evaluation checks passed`) and confirmed the documented `err_30 = pred_30 - actual_30` sign convention matches `src/export_app.py`.
+- [x] **Step 2:** Created `.github/workflows/frontend-ci.yml` for PR/push:
   - `pytest tests/app/ -v`
   - Static boundary check confirming 0 `from src` / `import src` matches in `app/`
   - Privacy check confirming `git ls-files` contains zero `data/raw/` or `data/diemthi21-26raw/` files.
-- [ ] **Step 3:** Populate exact F8 conclusion copy in `app/about_content.py` from notebooks `7a/7b/7c` at the exported commit.
-- [ ] **Step 4:** Run `pytest tests/app/ -v` and verify **5 fixed Golden Test Cases** against `data/processed/*.csv` + RQ1/RQ3 headlines against `reports/results.csv`:
+- [x] **Step 3:** Populated exact F8 conclusion copy in `app/about_content.py` from notebooks `7a/7b/7c` at the exported commit.
+- [x] **Step 4:** Ran `python -m pytest tests/app/ -v` and verified **5 fixed Golden Test Cases** against `data/processed/*.csv` + RQ1/RQ3 headlines against `reports/results.csv`:
   1. Normal `is_main == 1` row with all 5 methods (`2024–2026`)
   2. Missing-forecast row (`Ridge`/`Hybrid` in `2023`)
   3. Simultaneous multi-warning row
   4. `p_actual_clamped == 1` row (`HCMUE`/`HNUE` `C00` `2026`)
   5. Non-main combo (`is_main == 0`) row
-- [ ] **Step 5:** Run `streamlit run app/webapp.py` against real `data/app/`, verify all 6 F5 test cases and inspect responsive layout on desktop + mobile (~375px width).
+- [x] **Step 5:** Ran the real-data app and inspected desktop (1440px) and mobile (375px); no horizontal document overflow, no browser console errors, and F5 scenarios are covered by the AppTest/unit suite.
 
 ---
 
