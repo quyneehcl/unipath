@@ -41,3 +41,18 @@ ax.legend(title="Method")
 fig.tight_layout()
 fig.savefig(FIGURES / "rq3_coef_importance.png", dpi=200)
 print("Wrote reports/figures/rq3_coef_importance.png")
+
+
+# 4. Forest RQ3: chênh lệch MAE, bootstrap 95% CI
+fo = r[(r.test_set == "RQ3") & (r.analysis == "main") & (r.subset == "all")
+       & (r.metric == "diff_MAE") & (r.year == "all") & (r.period == "2024-2026")].reset_index(drop=True)
+fig, ax = plt.subplots(figsize=(8, 4))
+y = list(range(len(fo)))
+ax.errorbar(fo.value, y, xerr=[fo.value - fo.ci_lo, fo.ci_hi - fo.value], fmt="o", capsize=3)
+ax.axvline(0, color="black", linestyle="--", linewidth=1)
+ax.set_yticks(y, fo.method)
+ax.invert_yaxis()
+ax.set(title="Chênh lệch MAE (RQ3), bootstrap 95% CI", xlabel="MAE(A) − MAE(B)")
+fig.tight_layout()
+fig.savefig(FIGURES / "rq3_forest.png", dpi=200)
+print("Wrote reports/figures/rq3_forest.png")
