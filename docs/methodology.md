@@ -124,10 +124,38 @@ formula, formula_change, flag_cert, combo_offset`; helper columns
 (`program_code, row_type, cutoff_jump, formula_change_any, flag_nn, source_url,
 note`) come after them.
 
+### Manual checks (Minh Trí, 20/12/2026)
+
+**Cutoff jumps.** `reports/check_cutoffs.csv` lists 14 year-on-year jumps of 2.5 points or more;
+7 are explained by `formula_change_any`. The other 7 were checked by hand against the source pages
+(official pages where found). The result is in the `status` and `review` columns, kept in
+`JUMP_REVIEW` in `src/clean_cutoffs.py`; the script stops if a new unexplained jump has no review.
+
+| Jump | Status | Evidence |
+|---|---|---|
+| BKHN_EE1 2022 (26.50 → 23.05), 2023 (→ 25.55) | verified | ts.hust.edu.vn (official) for 2022; aggregators for 2021, 2023 |
+| OU_7220209 2024 (23.30 → 20.00) | verified | ou.edu.vn (official) for 2024 |
+| UMP_7720301 2022 (24.10 → 20.30), 2023 (→ 23.15) | verified | UMP đề án 2023 and thông tin tuyển sinh 2025 (official PDFs); the 2022 drop is school-wide |
+| OU_7220209 2022 (25.90 → 23.20) | partly verified | 2021 value not readable (image only) |
+| SPKT_7510301 2022 (26.00 → 23.25) | partly verified | no source found for the 2022 value |
+
+None of the confirmed jumps comes from a data-entry error, so no cutoff was changed.
+
+**UET CN1/CN2 2025–2026 (open item from the task sheet).** Checked against the official UET pages
+(tuyensinh.uet.vnu.edu.vn):
+- 2025: cutoffs CN1 28.19 and CN2 27.00 match. The official threshold notice gives the D01 formula
+  as ((Toán × 2 + Văn + Anh) × 3) / 4, which matches the sheet's `D01: (2*T+A+V)*3/4`. The other
+  2025 combos (A00, A01, X06, X26, unweighted) are not listed in the official text that was read.
+- 2026: cutoffs CN1 25.00 and CN2 26.63 match. The official post lists no combos; tuyensinh247
+  (third party) lists A00, A01, X06 with no D01 and no weights, as in the sheet.
+
 ### Known issues
-- None open. Fixed 23/11: X79 = Văn + Anh + Tin (`X79: V+A+Ti`, filled in the
-  sheet); all 247 source URLs recovered from the `.xlsx`; BK HN 2025–26 merged to
-  one row per program-year.
+- SPKT_7510301 2022 (23.25) has no working source: the sheet links a 2023 article that does not
+  list the program. The program code also changes from 7510301D to 7510301V in 2024 in the sheet;
+  the 2026 site labels it "(đào tạo bằng tiếng Việt)". Not confirmed to be the same program.
+- OU_7220209 2021 (25.9) could not be read from its source (table is an image).
+- Fixed 23/11: X79 = Văn + Anh + Tin (`X79: V+A+Ti`, filled in the sheet); all 247 source URLs
+  recovered from the `.xlsx`; BK HN 2025–26 merged to one row per program-year.
 
 ---
 
@@ -601,9 +629,14 @@ Run the notebooks from the repo root or from `notebooks/`; each reads only files
 | RQ3 | `7c_rq3.ipynb` | 2024–2026, n = 108: Hybrid 0.841, PM 0.852, B2 0.898, B1 0.925, Ridge 0.965. Hybrid − PM = −0.011 [−0.073, 0.050] (not shown); Ridge − Hybrid = +0.124: [0.001, 0.233] with programs as clusters, [−0.050, 0.263] with universities, so Hybrid's advantage over Ridge is sensitive to the clustering level. |
 
 `src/rq1.py` writes the RQ1 tables the 7a notebook reads (the notebook draws the figures):
-`reports/rq1_summary.csv` (RQ1 main rows of `results.csv`), `rq1_head_to_head.csv`,
-`rq1_by_field.csv`, `rq1_robustness.csv` (including the added `drop_formula_change` bootstrap),
-`rq1_stability_rows.csv`, `rq1_stability.csv` and `rq1_stability_rho.csv`.
+`reports/rq1_summary.csv` (RQ1 main rows of `results.csv`), `rq1_ci.csv` (bootstrap CIs for
+MAE, n = 144, and MAE_p, n = 142; the MAE part reproduces `results.csv`), `rq1_head_to_head.csv`,
+`rq1_by_field.csv`, `rq1_forest_field.csv` (PM − B1 / PM − B2 by field, bootstrap over the field's
+6 programs, descriptive), `rq1_robustness.csv` (including the added `drop_formula_change` bootstrap),
+`rq1_stability_rows.csv`, `rq1_stability.csv` and `rq1_stability_rho.csv`. Every `rq1_*.csv` has an
+`n` column and a `source` column naming its input file(s), as the RQ1 task plan requires. MAE_p
+differences are not significant either: PM − B1 = −0.003 [−0.011, 0.004], PM − B2 = +0.002
+[−0.006, 0.009].
 `src/rq3_7c.py` writes `reports/rq3_summary.csv`, `rq3_coefs_by_year.csv`,
 `rq3_coef_importance.csv` and `reports/figures/rq3_coef_importance.png`; the 7c notebook checks
 its coefficient table against `rq3_coef_importance.csv` and writes `rq3_summary_table.csv` and

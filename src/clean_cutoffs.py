@@ -387,10 +387,39 @@ def main(argv=None):
             print("  -", msg)
 
 
+# Manual review of the jumps no flag explains (Minh Trí, 20/12/2026): both cutoffs of each jump
+# checked against the source pages linked in the sheet (or the official page where one was found).
+# status: verified = both values confirmed; partly verified = one value could not be confirmed.
+JUMP_REVIEW = {
+    ("BKHN_EE1", 2022): ("verified",
+        "2021 26.50 (huongnghiepviet) and 2022 23.05 (ts.hust.edu.vn, official: code EE1y, A00/A01, THPT) "
+        "both match; no scale or method change"),
+    ("BKHN_EE1", 2023): ("verified",
+        "2022 23.05 (ts.hust.edu.vn, official) and 2023 25.55 (xaydungchinhsach) both match"),
+    ("OU_7220209", 2022): ("partly verified",
+        "2022 23.20 matches thongtintuyensinh; 2021 25.9 not readable (vietnamnet table is an image). "
+        "Both years use the weighted formula (Ngoại ngữ x2, scaled to 30), so not a scale change"),
+    ("OU_7220209", 2024): ("verified",
+        "2023 23.30 (thongtintuyensinh) and 2024 20.00 (ou.edu.vn, official) both match; same code and "
+        "method, no reason published"),
+    ("SPKT_7510301", 2022): ("partly verified",
+        "2021 A00 26.00 matches thitotnghiepthpt (7510301D, hệ đại trà). 2022 23.25 not found: the sheet's "
+        "2022 link is a 2023 article without this program, and other sites tried show no 2022 value. "
+        "Needs a 2022 source. Also: code changes from 7510301D to 7510301V in 2024 (sheet)"),
+    ("UMP_7720301", 2022): ("verified",
+        "UMP đề án 2023 (official PDF, p. 3): 2021 24.10, 2022 20.3, both match; Hộ sinh fell "
+        "23.25 -> 19.05 the same year, so the drop is school-wide"),
+    ("UMP_7720301", 2023): ("verified",
+        "2022 20.3 (UMP đề án 2023) and 2023 23.15 (UMP thông tin tuyển sinh 2025, official PDF, "
+        "p. 20) both match"),
+}
+
+
 def build_report(out: pd.DataFrame, issues: list[str]) -> pd.DataFrame:
     """reports/check_cutoffs.csv: large year-on-year jumps + script issues.
 
-    `status` is left blank for the group to fill in (verified / corrected / ...).
+    `status` / `review` come from JUMP_REVIEW for the jumps that were checked by hand; the rest are
+    blank (jumps explained by a flag, script issues).
     """
     py = out.drop_duplicates(["program_id", "year"]).sort_values(["program_id", "year"]).copy()
     py["prev_cutoff_30"] = py["cutoff_30"] - py["cutoff_jump"]
@@ -406,12 +435,16 @@ def build_report(out: pd.DataFrame, issues: list[str]) -> pd.DataFrame:
                      "detail": f"{r.prev_cutoff_30:.2f} -> {r.cutoff_30:.2f}",
                      "explained_by": ", ".join(why),
                      "note": r.note if isinstance(r.note, str) else "",
-                     "status": ""})
+                     "status": JUMP_REVIEW.get((r.program_id, r.year), ("", ""))[0],
+                     "review": JUMP_REVIEW.get((r.program_id, r.year), ("", ""))[1]})
+    unreviewed = [(r["program_id"], r["year"]) for r in rows
+                  if not r["explained_by"] and not r["status"]]
+    assert not unreviewed, f"unexplained jumps with no review: {unreviewed}"
     for msg in issues:
         rows.append({"check": "script_issue", "program_id": "", "year": "", "value": "",
-                     "detail": msg, "explained_by": "", "note": "", "status": ""})
+                     "detail": msg, "explained_by": "", "note": "", "status": "", "review": ""})
     return pd.DataFrame(rows, columns=["check", "program_id", "year", "value", "detail",
-                                       "explained_by", "note", "status"])
+                                       "explained_by", "note", "status", "review"])
 
 
 if __name__ == "__main__":

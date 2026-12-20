@@ -1,18 +1,18 @@
-﻿check,program_id,year,value,detail,explained_by,note,status
-cutoff_jump,BKHN_EE1,2022,-3.45,26.50 -> 23.05,,,
-cutoff_jump,BKHN_EE1,2023,2.5,23.05 -> 25.55,,,
-cutoff_jump,OU_7220201,2026,3.25,22.25 -> 25.50,formula_change_any,,
-cutoff_jump,OU_7220204,2025,-2.5,24.00 -> 21.50,formula_change_any,,
-cutoff_jump,OU_7220204,2026,2.8,21.50 -> 24.30,formula_change_any,"2026: môn hệ số 2 là Văn (không còn nhân hệ số ngoại ngữ), theo danh sách tổ hợp 2026 của trường",
-cutoff_jump,OU_7220209,2022,-2.7,25.90 -> 23.20,,,
-cutoff_jump,OU_7220209,2024,-3.3,23.30 -> 20.00,,,
-cutoff_jump,OU_7220209,2026,3.1,17.80 -> 20.90,formula_change_any,"2026: môn hệ số 2 là Văn (không còn nhân hệ số ngoại ngữ), theo danh sách tổ hợp 2026 của trường",
-cutoff_jump,SPKT_7510301,2022,-2.75,26.00 -> 23.25,,,
-cutoff_jump,UET_CN1,2026,-3.19,28.19 -> 25.00,formula_change_any,Bỏ D01; mọi tổ hợp hệ số 1; quy đổi tương đương giữa các phương thức về thang 30,
-cutoff_jump,ULIS_7220209,2025,-2.62,26.55 -> 23.93,formula_change_any,"Điểm trúng tuyển gồm điểm thưởng và điểm ưu tiên (nếu có); điểm giữa các phương thức được quy đổi tương đương. Các phương thức: điểm thi THPT, kết hợp điểm thi THPT với chứng chỉ ngoại ngữ quốc tế (CCQT), HSA và học bạ kết hợp CCNN/phỏng vấn. Nguồn tổ hợp: https://ulis.vnu.edu.vn/tbtsdh2025/",
-cutoff_jump,UMP_7720301,2022,-3.8,24.10 -> 20.30,,"PT kết hợp chứng chỉ tiếng Anh xét riêng: 20.30; đã đối chiếu đề án, hai mức trùng nhau",
-cutoff_jump,UMP_7720301,2023,2.85,20.30 -> 23.15,,PT 409 kết hợp chứng chỉ xét riêng: 21.6,
-cutoff_jump,UMP_7720301,2025,-3.88,24.03 -> 20.15,formula_change_any,"Thêm A00 từ 2025; điểm chuẩn chung cho PT1 và PT2; điểm cộng = 0.9 × điểm/thang; B00 là tổ hợp gốc, A00 không có độ lệch so với B00 (TB 3119/TB-ĐHYD)",
-script_issue,,,,"NN used in HNUE_7140217 2021 [D01; D02; D03]: step 3 must map combo -> language code (D02 N2, D03 N3) and filter on ma_nn (decision 23/11)",,,
-script_issue,,,,"NN used in HNUE_7140217 2022 [D01; D02; D03]: step 3 must map combo -> language code (D02 N2, D03 N3) and filter on ma_nn (decision 23/11)",,,
-script_issue,,,,"NN used in HNUE_7140217 2023 [D01; D02; D03]: step 3 must map combo -> language code (D02 N2, D03 N3) and filter on ma_nn (decision 23/11)",,,
+﻿check,program_id,year,value,detail,explained_by,note,status,review
+cutoff_jump,BKHN_EE1,2022,-3.45,26.50 -> 23.05,,,verified,"2021 26.50 (huongnghiepviet) and 2022 23.05 (ts.hust.edu.vn, official: code EE1y, A00/A01, THPT) both match; no scale or method change"
+cutoff_jump,BKHN_EE1,2023,2.5,23.05 -> 25.55,,,verified,"2022 23.05 (ts.hust.edu.vn, official) and 2023 25.55 (xaydungchinhsach) both match"
+cutoff_jump,OU_7220201,2026,3.25,22.25 -> 25.50,formula_change_any,,,
+cutoff_jump,OU_7220204,2025,-2.5,24.00 -> 21.50,formula_change_any,,,
+cutoff_jump,OU_7220204,2026,2.8,21.50 -> 24.30,formula_change_any,"2026: môn hệ số 2 là Văn (không còn nhân hệ số ngoại ngữ), theo danh sách tổ hợp 2026 của trường",,
+cutoff_jump,OU_7220209,2022,-2.7,25.90 -> 23.20,,,partly verified,"2022 23.20 matches thongtintuyensinh; 2021 25.9 not readable (vietnamnet table is an image). Both years use the weighted formula (Ngoại ngữ x2, scaled to 30), so not a scale change"
+cutoff_jump,OU_7220209,2024,-3.3,23.30 -> 20.00,,,verified,"2023 23.30 (thongtintuyensinh) and 2024 20.00 (ou.edu.vn, official) both match; same code and method, no reason published"
+cutoff_jump,OU_7220209,2026,3.1,17.80 -> 20.90,formula_change_any,"2026: môn hệ số 2 là Văn (không còn nhân hệ số ngoại ngữ), theo danh sách tổ hợp 2026 của trường",,
+cutoff_jump,SPKT_7510301,2022,-2.75,26.00 -> 23.25,,,partly verified,"2021 A00 26.00 matches thitotnghiepthpt (7510301D, hệ đại trà). 2022 23.25 not found: the sheet's 2022 link is a 2023 article without this program, and other sites tried show no 2022 value. Needs a 2022 source. Also: code changes from 7510301D to 7510301V in 2024 (sheet)"
+cutoff_jump,UET_CN1,2026,-3.19,28.19 -> 25.00,formula_change_any,Bỏ D01; mọi tổ hợp hệ số 1; quy đổi tương đương giữa các phương thức về thang 30,,
+cutoff_jump,ULIS_7220209,2025,-2.62,26.55 -> 23.93,formula_change_any,"Điểm trúng tuyển gồm điểm thưởng và điểm ưu tiên (nếu có); điểm giữa các phương thức được quy đổi tương đương. Các phương thức: điểm thi THPT, kết hợp điểm thi THPT với chứng chỉ ngoại ngữ quốc tế (CCQT), HSA và học bạ kết hợp CCNN/phỏng vấn. Nguồn tổ hợp: https://ulis.vnu.edu.vn/tbtsdh2025/",,
+cutoff_jump,UMP_7720301,2022,-3.8,24.10 -> 20.30,,"PT kết hợp chứng chỉ tiếng Anh xét riêng: 20.30; đã đối chiếu đề án, hai mức trùng nhau",verified,"UMP đề án 2023 (official PDF, p. 3): 2021 24.10, 2022 20.3, both match; Hộ sinh fell 23.25 -> 19.05 the same year, so the drop is school-wide"
+cutoff_jump,UMP_7720301,2023,2.85,20.30 -> 23.15,,PT 409 kết hợp chứng chỉ xét riêng: 21.6,verified,"2022 20.3 (UMP đề án 2023) and 2023 23.15 (UMP thông tin tuyển sinh 2025, official PDF, p. 20) both match"
+cutoff_jump,UMP_7720301,2025,-3.88,24.03 -> 20.15,formula_change_any,"Thêm A00 từ 2025; điểm chuẩn chung cho PT1 và PT2; điểm cộng = 0.9 × điểm/thang; B00 là tổ hợp gốc, A00 không có độ lệch so với B00 (TB 3119/TB-ĐHYD)",,
+script_issue,,,,"NN used in HNUE_7140217 2021 [D01; D02; D03]: step 3 must map combo -> language code (D02 N2, D03 N3) and filter on ma_nn (decision 23/11)",,,,
+script_issue,,,,"NN used in HNUE_7140217 2022 [D01; D02; D03]: step 3 must map combo -> language code (D02 N2, D03 N3) and filter on ma_nn (decision 23/11)",,,,
+script_issue,,,,"NN used in HNUE_7140217 2023 [D01; D02; D03]: step 3 must map combo -> language code (D02 N2, D03 N3) and filter on ma_nn (decision 23/11)",,,,

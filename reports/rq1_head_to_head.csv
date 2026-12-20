@@ -1,11 +1,11 @@
-﻿opponent,year,pm_better,tie,pm_worse
-B1,2023,18,0,18
-B1,2024,23,0,13
-B1,2025,18,0,18
-B1,2026,20,0,16
-B1,all,79,0,65
-B2,2023,24,0,12
-B2,2024,21,0,15
-B2,2025,18,0,18
-B2,2026,15,0,21
-B2,all,78,0,66
+﻿opponent,year,pm_better,tie,pm_worse,n,source
+B1,2023,18,0,18,36,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+B1,2024,23,0,13,36,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+B1,2025,18,0,18,36,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+B1,2026,20,0,16,36,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+B1,all,79,0,65,144,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+B2,2023,24,0,12,36,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+B2,2024,21,0,15,36,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+B2,2025,18,0,18,36,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+B2,2026,15,0,21,36,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+B2,all,78,0,66,144,data/processed/forecasts_pm.csv + forecasts_baseline.csv

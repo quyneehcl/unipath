@@ -13,9 +13,13 @@ Inputs:
 Outputs (reports/):
   rq1_summary.csv        – RQ1 main rows of results.csv: point metrics by period and test year,
                            bootstrap CIs for MAE and PM − B1 / PM − B2 (section 1, 2)
+  rq1_ci.csv             – paired cluster bootstrap CIs for MAE (n = 144) and MAE_p (n = 142):
+                           each method and PM − B1 / PM − B2 (section 1; MAE_p CIs are not in results.csv)
   rq1_head_to_head.csv   – per year: in how many programs PM's |error| is smaller than B1 / B2 (section 2)
   rq1_by_field.csv       – MAE, within05, bias by field × period × method, with the field's
                            percentile stability (mean |p_shift|, median p_prev) (section 3)
+  rq1_forest_field.csv   – PM − B1 / PM − B2 MAE by field with a bootstrap CI over the field's
+                           6 programs (section 3; descriptive, not a test)
   rq1_robustness.csv     – MAE and PM − baseline CIs: main, the pre-planned robustness subsets
                            and the added drop_formula_change check (section 4)
   rq1_stability_rows.csv – one row per test row (142, MAE_p rule): |p_shift|, position band,
@@ -23,6 +27,9 @@ Outputs (reports/):
   rq1_stability.csv      – MAE and PM win rates by position band, |p_shift| tercile, half within
                            band, and last year's |p_shift| tercile (section 5)
   rq1_stability_rho.csv  – Spearman correlations of |p_shift|, with cluster bootstrap CIs (section 5)
+
+Every file has an `n` column (rows behind each line; for rq1_stability_rows, rows in the file)
+and a `source` column naming the input file(s) it was computed from.
 
 Run from the repo root:  python src/rq1.py
 """
@@ -45,6 +52,10 @@ FIRST, LAST = 2023, 2026
 N_TEST = 144
 BAND_LABELS = ["top 0.5%", "top 0.5–4%", "below top 4%"]
 TERCILES = ["stable", "middle", "unstable"]
+
+# `source` column of each output: the input file(s) its numbers come from
+SRC_RESULTS = "reports/results.csv"
+SRC_FORECASTS = "data/processed/forecasts_pm.csv + forecasts_baseline.csv"
 
 
 # ---------- 0. Inputs and the row-level test set ----------
@@ -81,6 +92,71 @@ def summary(r1: pd.DataFrame) -> pd.DataFrame:
     return s.reset_index(drop=True)
 
 
+def cluster_boot(scored: pd.DataFrame, col: str, n_boot=ev.N_BOOT, seed=ev.SEED) -> pd.DataFrame:
+    """Paired cluster bootstrap by program of the mean of `col` (|err_30| or |p_err|), the same
+    resampling as evaluate.bootstrap: each draw takes 36 programs with replacement, all their rows,
+    the same draw for every method. Rows with NaN in `col` are left out (the MAE_p rule)."""
+    w_ = scored.pivot(index=KEYS, columns="method", values=col)[METHODS].dropna()
+    codes, progs = pd.factorize(w_.index.get_level_values("program_id"))
+    C = len(progs)
+    sums = np.zeros((C, len(METHODS)))
+    np.add.at(sums, codes, w_.to_numpy())
+    counts = np.bincount(codes, minlength=C).astype(float)
+    rng = np.random.default_rng(seed)
+    w = np.stack([np.bincount(rng.integers(0, C, C), minlength=C) for _ in range(n_boot)])
+    boot = (w @ sums) / (w @ counts)[:, None]
+    point = sums.sum(0) / counts.sum()
+    i = {m: k for k, m in enumerate(METHODS)}
+    out = []
+    for m in METHODS:
+        lo, hi = np.quantile(boot[:, i[m]], [0.025, 0.975])
+        out.append({"method": m, "value": point[i[m]], "ci_lo": lo, "ci_hi": hi})
+    for o in ["B1", "B2"]:
+        d = boot[:, i["PM"]] - boot[:, i[o]]
+        lo, hi = np.quantile(d, [0.025, 0.975])
+        out.append({"method": f"PM - {o}", "value": point[i["PM"]] - point[i[o]],
+                    "ci_lo": lo, "ci_hi": hi, "significant": int(hi < 0 or lo > 0)})
+    return pd.DataFrame(out).assign(n=len(w_), n_programs=C)
+
+
+def ci_table(r1: pd.DataFrame) -> pd.DataFrame:
+    """MAE and MAE_p CIs for the main comparison. The MAE part must reproduce results.csv."""
+    scored = ev.load_scored("RQ1", processed=PROC)
+    scored["abs_err"] = scored.err_30.abs()
+    scored["abs_p_err"] = scored.p_err.abs().where(scored.p_actual_clamped == 0)
+    mae = cluster_boot(scored, "abs_err").assign(metric="MAE")
+    mae_p = cluster_boot(scored, "abs_p_err").assign(metric="MAE_p")
+    mae.loc[mae.method.str.contains("-"), "metric"] = "diff_MAE"
+    mae_p.loc[mae_p.method.str.contains("-"), "metric"] = "diff_MAE_p"
+    assert (mae.n == N_TEST).all() and (mae_p.n == N_TEST - 2).all() and (mae_p.n_programs == 36).all()
+
+    ref = (r1[(r1.analysis == "main") & (r1.subset == "all") & (r1.field == "all") & (r1.year == "all")
+              & (r1.period == "2023-2026") & r1.ci_lo.notna()].set_index(["metric", "method"]))
+    again = mae.set_index(["metric", "method"]).loc[ref.index, ["value", "ci_lo", "ci_hi"]]
+    assert np.allclose(again.to_numpy(float), ref[["value", "ci_lo", "ci_hi"]].to_numpy(float), atol=1e-6), \
+        "MAE bootstrap does not reproduce results.csv"
+    pts = r1[(r1.analysis == "main") & (r1.subset == "all") & (r1.field == "all") & (r1.year == "all")
+             & (r1.period == "2023-2026") & (r1.metric == "MAE_p") & r1.ci_lo.isna()].set_index("method")
+    assert np.allclose(mae_p.set_index("method").loc[METHODS, "value"], pts.loc[METHODS, "value"], atol=1e-6)
+
+    out = pd.concat([mae, mae_p], ignore_index=True)
+    return out[["metric", "method", "value", "ci_lo", "ci_hi", "significant", "n", "n_programs"]]
+
+
+def forest_field() -> pd.DataFrame:
+    """PM − B1 / PM − B2 MAE per field, 2023–2026, bootstrap over the field's 6 programs.
+    Descriptive (24 rows per field): the CIs show how uncertain each field's gap is, not a test."""
+    scored = ev.load_scored("RQ1", processed=PROC)
+    out = []
+    for f, g in scored.groupby("field"):
+        b = ev.bootstrap(g, "RQ1", analysis="by_field", subset=f)
+        assert b.attrs["n_clusters"] == 6 and (b.n == 24).all(), f
+        out.append(b[b.metric == "diff_MAE"].assign(field=f))
+    t = pd.concat(out, ignore_index=True)
+    assert len(t) == 12
+    return t[["field", "method", "value", "ci_lo", "ci_hi", "n"]]  # no "significant": 6 clusters, descriptive
+
+
 def head_to_head(rows: pd.DataFrame) -> pd.DataFrame:
     w = rows.pivot_table(index=["year", "program_id"], columns="method", values="abs_err")
     assert w.notna().all().all() and len(w) == N_TEST
@@ -91,7 +167,9 @@ def head_to_head(rows: pd.DataFrame) -> pd.DataFrame:
                           "pm_worse": d.gt(1e-9)}).groupby(level="year").sum()
         t.loc["all"] = t.sum()
         out.append(t.assign(opponent=other).rename_axis("year").reset_index())
-    return pd.concat(out)[["opponent", "year", "pm_better", "tie", "pm_worse"]]
+    t = pd.concat(out)
+    t["n"] = t.pm_better + t.tie + t.pm_worse
+    return t[["opponent", "year", "pm_better", "tie", "pm_worse", "n"]]
 
 
 # ---------- 3. By field ----------
@@ -236,25 +314,34 @@ def stability_rho(st: pd.DataFrame) -> pd.DataFrame:
 def main():
     r1, pm, rows = load()
     st = stability_rows(pm, rows)
-    tables = {
-        "rq1_summary.csv": summary(r1),
-        "rq1_head_to_head.csv": head_to_head(rows),
-        "rq1_by_field.csv": by_field(r1, rows),
-        "rq1_robustness.csv": robustness(r1),
-        "rq1_stability_rows.csv": st,
-        "rq1_stability.csv": stability_tables(st),
-        "rq1_stability_rho.csv": stability_rho(st),
+    tables = {  # name: (table, source)
+        "rq1_summary.csv": (summary(r1), SRC_RESULTS),
+        "rq1_ci.csv": (ci_table(r1), SRC_FORECASTS),
+        "rq1_head_to_head.csv": (head_to_head(rows), SRC_FORECASTS),
+        "rq1_by_field.csv": (by_field(r1, rows), SRC_RESULTS + " (stability: forecasts_pm.csv)"),
+        "rq1_forest_field.csv": (forest_field(), SRC_FORECASTS),
+        "rq1_robustness.csv": (robustness(r1), SRC_RESULTS + " (drop_formula_change: " + SRC_FORECASTS + ")"),
+        "rq1_stability_rows.csv": (st.assign(n=len(st)), SRC_FORECASTS),
+        "rq1_stability.csv": (stability_tables(st), SRC_FORECASTS),
+        "rq1_stability_rho.csv": (stability_rho(st), SRC_FORECASTS),
     }
     OUT.mkdir(exist_ok=True)
-    for name, t in tables.items():
+    for name, (t, src) in tables.items():
+        assert "n" in t.columns and t["n"].notna().all(), f"{name}: n column missing or empty"
+        t = t.assign(source=src)
         t.to_csv(OUT / name, index=False, encoding="utf-8-sig")
         print(f"Wrote reports/{name} ({len(t)} rows)")
 
-    rb = tables["rq1_robustness.csv"]
-    print("\nPM − baseline MAE, 95% CI (< 0 = PM more accurate):")
+    ci = tables["rq1_ci.csv"][0]
+    print("\nMain comparison, paired cluster bootstrap 95% CI (diff < 0 = PM more accurate):")
+    print(ci.round(4).to_string(index=False))
+    rb = tables["rq1_robustness.csv"][0]
+    print("\nPM − baseline MAE across checks:")
     print(rb[rb.metric == "diff_MAE"].round(3).to_string(index=False))
+    print("\nPM − baseline MAE by field (descriptive, 6 programs each):")
+    print(tables["rq1_forest_field.csv"][0].round(3).to_string(index=False))
     print("\nSpearman correlations:")
-    print(tables["rq1_stability_rho.csv"].round(3).to_string(index=False))
+    print(tables["rq1_stability_rho.csv"][0].round(3).to_string(index=False))
 
 
 if __name__ == "__main__":
