@@ -1,6 +1,6 @@
-﻿x,y,rho,ci_lo,ci_hi,n
-|p_shift|,|PM error|,0.7623821023144277,0.6855750899036311,0.8185360349495138,142
-|p_shift|,PM advantage over B1,-0.2769736945947688,-0.4384264940256114,-0.12374819966591091,142
-|p_shift|,PM advantage over B2,-0.3168254793305592,-0.4564942597738527,-0.16933939957656938,142
-p_prev,|p_shift|,0.8202646772864641,,,142
-last year's |p_shift|,|p_shift|,0.7002870973841316,,,142
+﻿x,y,rho,ci_lo,ci_hi,n,source
+|p_shift|,|PM error|,0.7623821023144277,0.6855750899036311,0.8185360349495138,142,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+|p_shift|,PM advantage over B1,-0.2769736945947688,-0.4384264940256114,-0.12374819966591091,142,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+|p_shift|,PM advantage over B2,-0.3168254793305592,-0.4564942597738527,-0.16933939957656938,142,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+p_prev,|p_shift|,0.8202646772864641,,,142,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+last year's |p_shift|,|p_shift|,0.7002870973841316,,,142,data/processed/forecasts_pm.csv + forecasts_baseline.csv

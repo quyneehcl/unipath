@@ -1,0 +1,11 @@
+﻿metric,method,value,ci_lo,ci_hi,significant,n,n_programs,source
+MAE,B1,0.8746701388888889,0.7147044270833333,1.0493932291666666,,144,36,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+MAE,B2,0.8331249999999998,0.6793515624999998,1.0045013020833333,,144,36,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+MAE,PM,0.8143055555555556,0.7012734375,0.9335959201388889,,144,36,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+diff_MAE,PM - B1,-0.06036458333333328,-0.1657786458333331,0.045524305555555505,0.0,144,36,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+diff_MAE,PM - B2,-0.018819444444444167,-0.132517795138889,0.09560894097222204,0.0,144,36,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+MAE_p,B1,0.039147901408450696,0.023765325777582162,0.058130045979020974,,142,36,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+MAE_p,B2,0.033818880281690146,0.020755232746478874,0.050964649113475126,,142,36,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+MAE_p,PM,0.035743154929577456,0.02280588293266795,0.05034391249425991,,142,36,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+diff_MAE_p,PM - B1,-0.00340474647887324,-0.011471768860035205,0.0037207033975127373,0.0,142,36,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+diff_MAE_p,PM - B2,0.00192427464788731,-0.0060581565784215766,0.008615673382092197,0.0,142,36,data/processed/forecasts_pm.csv + forecasts_baseline.csv

@@ -1,0 +1,13 @@
+﻿field,method,value,ci_lo,ci_hi,n,source
+CNTT,PM - B1,-0.0625,-0.23791666666666667,0.12083333333333335,24,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+CNTT,PM - B2,-0.09374999999999989,-0.21583333333333332,0.055833333333333346,24,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+Kinh doanh,PM - B1,0.32041666666666657,0.15916666666666668,0.48166666666666663,24,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+Kinh doanh,PM - B2,0.34958333333333336,0.20331249999999995,0.5058333333333331,24,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+Kỹ thuật,PM - B1,-0.09499999999999997,-0.16416666666666646,-0.047499999999999876,24,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+Kỹ thuật,PM - B2,0.03499999999999981,-0.1958333333333333,0.3016666666666665,24,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+Ngôn ngữ,PM - B1,-0.4205208333333331,-0.6828124999999999,-0.18989583333333337,24,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+Ngôn ngữ,PM - B2,-0.4966666666666665,-0.7364583333333334,-0.2767708333333334,24,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+Sư phạm,PM - B1,-0.10499999999999998,-0.22458333333333336,-0.004145833333333648,24,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+Sư phạm,PM - B2,-0.06833333333333336,-0.26541666666666663,0.16833333333333322,24,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+Sức khỏe,PM - B1,0.00041666666666650976,-0.2904270833333334,0.17583333333333329,24,data/processed/forecasts_pm.csv + forecasts_baseline.csv
+Sức khỏe,PM - B2,0.16125,0.09041666666666681,0.21251041666666654,24,data/processed/forecasts_pm.csv + forecasts_baseline.csv
