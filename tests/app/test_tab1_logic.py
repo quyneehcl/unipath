@@ -140,7 +140,7 @@ def test_format_forecast_table_orders_methods_and_formats_scores_to_two_decimals
     assert table["method"].tolist() == list(METHOD_ORDER)
     assert table.loc[0, "forecast"] == "20.46"
     assert table.loc[0, "actual"] == "20.10"
-    assert table.loc[0, "err_30"] == "-0.46"
+    assert table.loc[0, "err_30"] == "−0.46"
     assert table.loc[0, "within05"] == "Yes"
     assert best_methods == set(METHOD_ORDER)
     assert scale == 40

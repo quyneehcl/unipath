@@ -4,9 +4,9 @@ from __future__ import annotations
 import pandas as pd
 
 try:
-    from app.ui_constants import METHOD_ORDER
+    from app.ui_constants import METHOD_ORDER, format_number
 except ModuleNotFoundError:  # when app/ is on sys.path
-    from ui_constants import METHOD_ORDER
+    from ui_constants import METHOD_ORDER, format_number
 
 
 _FILTER_COLUMNS = ("analysis", "test_set", "subset", "period", "year", "field")
@@ -94,7 +94,9 @@ def _format_cell(value: object, sample_size: object, *, metric: str) -> str:
     if pd.isna(value):
         return "N/A"
     number = float(value)
-    formatted = f"{number:.1%}" if metric == "within05" else f"{number:.3f}"
+    formatted = (
+        f"{number:.1%}" if metric == "within05" else format_number(number, digits=3)
+    )
     if pd.isna(sample_size):
         return f"{formatted} (n unavailable)"
     n = float(sample_size)

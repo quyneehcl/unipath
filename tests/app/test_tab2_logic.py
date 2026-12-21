@@ -117,7 +117,7 @@ def test_eval_table_formats_within05_and_keeps_each_metric_n() -> None:
     assert table.loc[0, "MAE"] == "0.875 (n=144)"
     assert table.loc[0, "within05"] == "62.5% (n=144)"
     assert table.loc[0, "MAE_p"] == "0.600 (n=142)"
-    assert table.loc[0, "bias"] == "-0.125 (n=144)"
+    assert table.loc[0, "bias"] == "−0.125 (n=144)"
 
 
 def test_extract_diff_ci_keeps_only_main_and_university_sensitivity_intervals() -> None:
@@ -326,9 +326,10 @@ def test_rq2_mae_chart_has_point_only_lines_and_ci_difference_panel() -> None:
     top_traces = [trace for trace in figure.data if trace.yaxis == "y"]
     assert {trace.name for trace in top_traces} == {"B1", "PM", "Ridge"}
     assert all(trace.error_y.array is None for trace in top_traces)
-    diff_trace = next(trace for trace in figure.data if trace.name == "PM-B1")
+    diff_trace = next(trace for trace in figure.data if trace.name == "PM − B1")
     assert list(diff_trace.error_y.array) == pytest.approx([0.1])
     assert list(diff_trace.error_y.arrayminus) == pytest.approx([0.1])
+    assert diff_trace.customdata[0][2] == "−0.100"
     assert any(shape.y0 == 0 and shape.y1 == 0 for shape in figure.layout.shapes)
 
 

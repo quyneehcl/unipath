@@ -4,6 +4,7 @@ import json
 
 import pandas as pd
 
+from app import ui_constants
 from app.ui_constants import (
     DISCLAIMER_TEXT,
     F2_FOOTNOTE,
@@ -18,6 +19,25 @@ from app.ui_constants import (
     SERIES_STYLES,
     UI_TOKENS,
 )
+
+
+def test_shared_labels_cover_methods_metrics_and_known_combinations() -> None:
+    assert set(ui_constants.METHOD_LABELS) == set(METHOD_ORDER)
+    assert ui_constants.METHOD_LABELS["B1"] == "Baseline 1 (B1)"
+    assert ui_constants.METHOD_LABELS["PM"] == "Percentile mapping (PM)"
+    assert set(ui_constants.METRIC_LABELS) == {
+        "MAE", "within05", "MAE_p", "bias", "diff_MAE",
+    }
+    assert ui_constants.COMBO_HELP["A00"] == "Mathematics, Physics, Chemistry"
+    assert ui_constants.COMBO_HELP["D14"] == "Literature, History, English"
+
+
+def test_format_number_uses_two_or_three_decimals_and_unicode_minus() -> None:
+    assert ui_constants.format_number(20.456) == "20.46"
+    assert ui_constants.format_number(-0.456) == "−0.46"
+    assert ui_constants.format_number(-0.1236, digits=3) == "−0.124"
+    assert ui_constants.format_number(None) == "N/A"
+    assert ui_constants.format_number(float("nan")) == "N/A"
 
 
 def test_global_css_uses_theme_tokens_and_accessible_tab_styles() -> None:

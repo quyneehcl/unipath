@@ -18,7 +18,7 @@ Giao cho agent: `Đọc app/frontend-tasks/ui-v2.5-plan.md, làm step S<nn>, ch�
 - [x] **S01** (GĐ0) Dọn `GLOBAL_CSS`
 - [x] **S02** (GĐ0) Bật CSS
 - [x] **S03** (GĐ0) Footer chịu lỗi
-- [ ] **S04** (GĐ1) Helper format số và nhãn
+- [x] **S04** (GĐ1) Helper format số và nhãn
 - [ ] **S05** (GĐ1) Nhãn plain English
 - [ ] **S06** (GĐ1) Đếm động và tên dài
 - [ ] **S07** (GĐ2) Khung Heads-up trung tính
@@ -87,11 +87,11 @@ Giao cho agent: `Đọc app/frontend-tasks/ui-v2.5-plan.md, làm step S<nn>, ch�
 
 **Giai đoạn:** GĐ1 · **File:** `app/ui_constants.py`, `app/tab1_logic.py`, `app/tab2_logic.py`, test tương ứng
 
-- [ ] Thêm `METHOD_LABELS`, `METRIC_LABELS`, `COMBO_HELP` theo mục 9 của spec
-- [ ] Một helper: điểm 2 chữ số, `PM − B1` 3 chữ số, dấu âm `−`, thiếu → `N/A`
-- [ ] Logic vẫn trả mã (`B1`, `PM`); chỉ đổi sang nhãn ở tầng UI
+- [x] Thêm `METHOD_LABELS`, `METRIC_LABELS`, `COMBO_HELP`
+- [x] Một helper: điểm 2 chữ số, `PM − B1` 3 chữ số, dấu âm `−`, thiếu → `N/A`
+- [x] Logic vẫn trả mã (`B1`, `PM`); chỉ đổi sang nhãn ở tầng UI
 
-**Xong khi:** Có test cho số âm và giá trị thiếu.
+**Xong khi:** Có test cho số âm và giá trị thiếu; 86 test app xanh.
 
 **Commit:** `refactor: shared labels and number formatting`
 

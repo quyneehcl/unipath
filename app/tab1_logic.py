@@ -5,9 +5,9 @@ import numpy as np
 import pandas as pd
 
 try:
-    from app.ui_constants import METHOD_ORDER
+    from app.ui_constants import METHOD_ORDER, format_number
 except ModuleNotFoundError:  # when app/ is on sys.path
-    from ui_constants import METHOD_ORDER
+    from ui_constants import METHOD_ORDER, format_number
 
 _METHOD_SET = set(METHOD_ORDER)
 _ML_METHODS = {"Ridge", "Hybrid"}
@@ -141,7 +141,7 @@ def find_best_methods(row_df: pd.DataFrame) -> set[str]:
 def _format_score(value: object) -> str:
     if pd.isna(value):
         return "N/A"
-    return f"{float(value):.2f}"
+    return format_number(float(value))
 
 
 def _format_within(value: object) -> str:

@@ -8,10 +8,10 @@ from plotly.subplots import make_subplots
 
 try:
     from app import data_loader
-    from app.ui_constants import METHOD_ORDER, SERIES_COLORS, SERIES_STYLES
+    from app.ui_constants import METHOD_ORDER, SERIES_COLORS, SERIES_STYLES, format_number
 except ModuleNotFoundError:  # when app/ is on sys.path
     import data_loader
-    from ui_constants import METHOD_ORDER, SERIES_COLORS, SERIES_STYLES
+    from ui_constants import METHOD_ORDER, SERIES_COLORS, SERIES_STYLES, format_number
 
 
 def build_cutoff_history_chart(
@@ -350,7 +350,7 @@ def build_rq2_mae_chart(
             go.Scatter(
                 x=differences["year"],
                 y=estimate,
-                name="PM-B1",
+                name="PM − B1",
                 mode="lines+markers",
                 line={"color": SERIES_COLORS["PM"], "dash": SERIES_STYLES["PM"]["dash"]},
                 marker={"symbol": SERIES_STYLES["PM"]["symbol"]},
@@ -363,11 +363,15 @@ def build_rq2_mae_chart(
                     "width": 4,
                 },
                 hovertemplate=(
-                    "Year: %{x}<br>PM-B1: %{y:.3f}"
-                    "<br>95% CI: [%{customdata[0]:.3f}, %{customdata[1]:.3f}]"
+                    "Year: %{x}<br>PM − B1: %{customdata[2]}"
+                    "<br>95% CI: [%{customdata[0]}, %{customdata[1]}]"
                     "<extra></extra>"
                 ),
-                customdata=pd.DataFrame({"ci_lo": lower, "ci_hi": upper}).to_numpy(),
+                customdata=pd.DataFrame({
+                    "ci_lo": [format_number(value, digits=3) for value in lower],
+                    "ci_hi": [format_number(value, digits=3) for value in upper],
+                    "estimate": [format_number(value, digits=3) for value in estimate],
+                }).to_numpy(),
             ),
             row=2,
             col=1,

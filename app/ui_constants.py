@@ -2,11 +2,48 @@
 
 from __future__ import annotations
 
+import math
+
 DISCLAIMER_TEXT = (
     "These are 2023–2026 backtest results, not a forecast for the next admission year."
 )
 
 METHOD_ORDER: tuple[str, ...] = ("B1", "B2", "PM", "Ridge", "Hybrid")
+
+METHOD_LABELS: dict[str, str] = {
+    "B1": "Baseline 1 (B1)",
+    "B2": "Baseline 2 (B2)",
+    "PM": "Percentile mapping (PM)",
+    "Ridge": "Ridge regression",
+    "Hybrid": "Hybrid model",
+}
+
+METRIC_LABELS: dict[str, str] = {
+    "MAE": "Mean absolute error (MAE)",
+    "within05": "Within ±0.5 points",
+    "MAE_p": "Percentile MAE",
+    "bias": "Bias",
+    "diff_MAE": "Difference in MAE",
+}
+
+COMBO_HELP: dict[str, str] = {
+    "A00": "Mathematics, Physics, Chemistry",
+    "A01": "Mathematics, Physics, English",
+    "B00": "Mathematics, Chemistry, Biology",
+    "B08": "Mathematics, Biology, English",
+    "C00": "Literature, History, Geography",
+    "C01": "Literature, Mathematics, Physics",
+    "D01": "Mathematics, Literature, English",
+    "D07": "Mathematics, Chemistry, English",
+    "D14": "Literature, History, English",
+}
+
+
+def format_number(value: float | int | None, *, digits: int = 2) -> str:
+    if value is None or math.isnan(value):
+        return "N/A"
+    return f"{value:.{digits}f}".replace("-", "−", 1)
+
 
 SERIES_COLORS: dict[str, str] = {
     "Actual": "#111827",
