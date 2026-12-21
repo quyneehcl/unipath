@@ -14,7 +14,6 @@ import json
 import logging
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 try:
@@ -81,7 +80,7 @@ class LoadResult:
 
 
 def get_data_dir() -> Path:
-    return Path(__file__).resolve().parent.parent / "data" / "app"
+    return DATA_DIR
 
 
 # ---------------------------------------------------------------------------
@@ -192,14 +191,6 @@ def _load(name: str, data_dir_str: str, stamp: int, file_stamp: int) -> pd.DataF
     return df
 
 
-def try_load(name: str) -> tuple[pd.DataFrame | None, str | None]:
-    """(df, None) on success, (None, message) on failure – for per-feature error handling."""
-    try:
-        return load(name), None
-    except DataError as e:
-        return None, str(e)
-
-
 def _load_result(name: str) -> LoadResult:
     try:
         return LoadResult(data=load(name), error=None)
@@ -240,17 +231,6 @@ def load_rq3_bundle() -> dict[str, LoadResult]:
     }
 
 
-def footer_text() -> str:
-    try:
-        meta = _read_metadata()
-    except DataError as e:
-        return f"⚠ {e}"
-    txt = f"Data: commit `{meta['commit'][:10]}` · exported {meta['exported_at']}"
-    if meta.get("dirty"):
-        txt += " · ⚠ exported from an uncommitted tree (dev build)"
-    return txt
-
-
 # ---------------------------------------------------------------------------
 # F1 – linked filters
 # ---------------------------------------------------------------------------
@@ -280,28 +260,6 @@ def combos(fc: pd.DataFrame, program_id: str) -> pd.DataFrame:
 def years(fc: pd.DataFrame, program_id: str, combo: str) -> list[int]:
     y = fc.loc[(fc["program_id"] == program_id) & (fc["combo"] == combo), "year"]
     return sorted(int(v) for v in y.unique())
-
-
-def keep_or_first(options: list, previous):
-    """F1: keep the previous choice if still valid, else the first option (None if empty)."""
-    if previous in options:
-        return previous
-    return options[0] if options else None
-
-
-def default_selection(fc: pd.DataFrame) -> dict:
-    """A main row that has all 5 methods (2024–2026), latest year first, so results show on open."""
-    main = fc[fc["is_main"] == 1]
-    n = main.groupby(["year", "program_id", "combo"])["method"].nunique()
-    full = n[n == len(METHODS)].reset_index()
-    if full.empty:
-        return {}
-    full = full.merge(main[["program_id", "university", "program_name"]].drop_duplicates("program_id"),
-                      on="program_id")
-    row = full.sort_values(["year", "university", "program_name"],
-                           ascending=[False, True, True]).iloc[0]
-    return {"university": row["university"], "program_id": row["program_id"],
-            "combo": row["combo"], "year": int(row["year"])}
 
 
 # ---------------------------------------------------------------------------
@@ -335,36 +293,6 @@ def na_reason(method: str, year: int, is_main: int | None) -> str:
     if is_main == 0:
         return f"No forecast: {method} does not forecast this alternate combination in {year}"
     return f"No forecast from {method} for this row"
-
-
-def forecast_table(fc: pd.DataFrame, year: int, program_id: str, combo: str) -> pd.DataFrame:
-    """One row per method in display order, with availability, N/A reason and best-method flag.
-
-    Columns: method, available, na_reason, pred, cutoff, scale, err_30, abs_err_30, within05,
-    is_best. Values are the stored ones (not rounded here); `is_best` compares unrounded
-    abs_err_30 and marks every method in a tie.
-    """
-    rows = row_forecasts(fc, year=year, program_id=program_id, combo=combo).set_index("method")
-    is_main = int(rows["is_main"].iloc[0]) if len(rows) else None
-    out = []
-    for m in METHODS:
-        if m in rows.index:
-            r = rows.loc[m]
-            out.append({"method": m, "available": True, "na_reason": "",
-                        "pred": r["pred"], "cutoff": r["cutoff"], "scale": int(r["scale"]),
-                        "err_30": r["err_30"], "abs_err_30": r["abs_err_30"],
-                        "within05": bool(r["within05"])})
-        else:
-            out.append({"method": m, "available": False, "na_reason": na_reason(m, year, is_main),
-                        "pred": np.nan, "cutoff": np.nan, "scale": pd.NA, "err_30": np.nan,
-                        "abs_err_30": np.nan, "within05": pd.NA})
-    t = pd.DataFrame(out)
-    valid = t["available"] & t["abs_err_30"].notna()
-    t["is_best"] = False
-    if valid.any():  # 2.6: never name a best method without valid forecasts
-        best = t.loc[valid, "abs_err_30"].min()
-        t.loc[valid, "is_best"] = (t.loc[valid, "abs_err_30"] - best).abs() <= TIE_TOL
-    return t
 
 
 # ---------------------------------------------------------------------------
@@ -402,14 +330,6 @@ def forecast_history(fc: pd.DataFrame, program_id: str, combo: str) -> pd.DataFr
     return grid.merge(f[cols], on=["method", "year"], how="left", validate="one_to_one")
 
 
-def needs_scale_note(cutoffs: pd.DataFrame, fc: pd.DataFrame, program_id: str) -> bool:
-    """F3 note: scale 40 in any year, or formula_change = 1 in any year."""
-    c = cutoffs[cutoffs["program_id"] == program_id]
-    f = fc[fc["program_id"] == program_id]
-    return bool((c["scale"] == 40).any() or (c["formula_change"] == 1).any()
-                or (f["formula_change"] == 1).any())
-
-
 # ---------------------------------------------------------------------------
 # F4 – Percentile Mapping inputs
 # ---------------------------------------------------------------------------
@@ -417,105 +337,6 @@ def pm_row(fc: pd.DataFrame, year: int, program_id: str, combo: str) -> pd.Serie
     r = row_forecasts(fc, year=year, program_id=program_id, combo=combo)
     r = r[r["method"] == "PM"]
     return r.iloc[0] if len(r) else None
-
-
-def percentile_curve(pt: pd.DataFrame, year: int, dist_id: str) -> pd.DataFrame:
-    """The exported table for one (year, dist_id), sorted by score. Never builds dist_id."""
-    return (pt[(pt["year"] == year) & (pt["dist_id"] == dist_id)]
-            .sort_values("score").reset_index(drop=True))
-
-
-def pm_panels(fc: pd.DataFrame, pt: pd.DataFrame, year: int, program_id: str,
-              combo: str) -> dict | None:
-    """Everything F4 draws for one PM row: the row and both curves (each on its own scale).
-    None if there is no PM row. A missing curve is returned as an empty frame."""
-    r = pm_row(fc, year, program_id, combo)
-    if r is None:
-        return None
-    prev_curve = (percentile_curve(pt, int(r["prev_year"]), r["prev_dist_id"])
-                  if pd.notna(r["prev_year"]) else pt.iloc[0:0])
-    curve = percentile_curve(pt, int(r["year"]), r["dist_id"])
-    return {"row": r,
-            "prev_curve": prev_curve,
-            "curve": curve,
-            "pred_on_curve": marker_on_curve(curve, r["pred"], r["p_prev"])}
-
-
-def marker_on_curve(curve: pd.DataFrame, score: float, p: float, tol: float = 0.005) -> bool | None:
-    """Is the point (score, p) inside the step of the drawn curve that brackets p?
-
-    This is a display check, not an interpolation: it only looks for two neighbouring stored
-    points whose p_upper values bracket p and asks whether `score` lies between their scores
-    (± rounding tolerance). None if it cannot be checked (empty curve or missing value).
-    """
-    if curve.empty or pd.isna(score) or pd.isna(p):
-        return None
-    s, pu = curve["score"].to_numpy(), curve["p_upper"].to_numpy()  # p_upper falls as score rises
-    hi = np.nonzero(pu >= p)[0]
-    lo = np.nonzero(pu <= p)[0]
-    if len(hi) == 0 or len(lo) == 0:
-        return False  # p is outside the table: the marker cannot sit on the curve
-    left, right = s[hi[-1]], s[lo[0]]
-    return bool(min(left, right) - tol <= score <= max(left, right) + tol)
-
-
-# ---------------------------------------------------------------------------
-# F6 – results.csv views
-# ---------------------------------------------------------------------------
-def results_view(res: pd.DataFrame, *, analysis: str = "main", test_set: str, subset: str = "all",
-                 period: str, year: str = "all", field: str = "all") -> pd.DataFrame:
-    """Rows of results.csv with every filter set explicitly (F6: never leave one open)."""
-    return res[(res["analysis"] == analysis) & (res["test_set"] == test_set)
-               & (res["subset"] == subset) & (res["period"] == period)
-               & (res["year"] == year) & (res["field"] == field)]
-
-
-def point_table(view: pd.DataFrame, methods: list[str]) -> pd.DataFrame:
-    """Point estimates (ci_lo empty) as method × metric, with n per metric kept separately.
-    Raises DataError if methods in the view have different n for a metric (F6 blocker)."""
-    pts = view[view["ci_lo"].isna() & view["method"].isin(methods)]
-    dup = pts[pts.duplicated(["method", "metric"], keep=False)]
-    if not dup.empty:  # a filter left open would otherwise be hidden by aggfunc="first"
-        raise DataError("results.csv",
-                        "several point rows per (method, metric) – a filter is missing: "
-                        f"{dup[['method', 'metric']].drop_duplicates().values.tolist()}")
-    val = pts.pivot_table(index="method", columns="metric", values="value", aggfunc="first")
-    n = pts.pivot_table(index="method", columns="metric", values="n", aggfunc="first")
-    for metric in n.columns:
-        if n[metric].nunique(dropna=True) > 1:
-            raise DataError("results.csv",
-                            f"methods have different n for {metric}: {n[metric].to_dict()}")
-    val, n = val.reindex(methods), n.reindex(methods)
-    return val.join(n.add_prefix("n_"))
-
-
-def diff_table(view: pd.DataFrame) -> pd.DataFrame:
-    """diff_MAE rows (A − B) with CI and significance, for the forest plot."""
-    d = view[view["metric"] == "diff_MAE"]
-    return d[["method", "value", "ci_lo", "ci_hi", "significant", "n"]].reset_index(drop=True)
-
-
-def cluster_sensitivity(res: pd.DataFrame, test_set: str, period: str) -> pd.DataFrame:
-    """Main CI (program clusters) next to the university-cluster CI, one row per pair.
-    Columns: method, value, ci_lo_program, ci_hi_program, sig_program, ci_lo_university,
-    ci_hi_university, sig_university."""
-    main = diff_table(results_view(res, test_set=test_set, period=period))
-    uni = diff_table(results_view(res, analysis="sensitivity", test_set=test_set,
-                                  subset="cluster_university", period=period))
-    cols = ["method", "ci_lo", "ci_hi", "significant"]
-    return (main[["method", "value"] + cols[1:]]
-            .rename(columns={"ci_lo": "ci_lo_program", "ci_hi": "ci_hi_program",
-                             "significant": "sig_program"})
-            .merge(uni[cols].rename(columns={"ci_lo": "ci_lo_university",
-                                             "ci_hi": "ci_hi_university",
-                                             "significant": "sig_university"}),
-                   on="method", how="left", validate="one_to_one"))
-
-
-def period_label(period: str) -> str:
-    """'2024-2024' (RQ3's 2023–2024 split, which only has 2024) → '2024'."""
-    a, _, b = period.partition("-")
-    return a if a == b else f"{a}–{b}"
 
 
 # ---------------------------------------------------------------------------
@@ -542,8 +363,3 @@ def rq2_slopes(reg: pd.DataFrame) -> pd.DataFrame:
     return r
 
 
-def rq2_points(by_combo: pd.DataFrame, rows: pd.DataFrame, year: int, method: str) -> dict:
-    """F7.2 one panel: combination-level points (size = n) and the optional faded row-level points."""
-    return {"combo": by_combo[(by_combo["year"] == year) & (by_combo["method"] == method)],
-            "rows": rows[(rows["year"] == year) & (rows["method"] == method)
-                         & (rows["is_main"] == 1)]}
