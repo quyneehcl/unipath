@@ -9,6 +9,11 @@ from dataclasses import dataclass
 
 import pandas as pd
 
+try:
+    from app.ui_constants import combo_has_english
+except ModuleNotFoundError:  # streamlit run app/webapp.py adds app/ to sys.path
+    from ui_constants import combo_has_english  # type: ignore[no-redef]
+
 METHODS = ["B1", "B2", "PM", "Ridge", "Hybrid"]
 FALLBACK_STATUSES = {"ok_combo_switch", "fallback_main_prev"}
 
@@ -41,10 +46,12 @@ def build_warnings(rows: pd.DataFrame) -> list[RowWarning]:
         out.append(RowWarning("formula_change",
             "The admission formula or score scale changed from the prior year. Ridge and Hybrid "
             "have no training row for this case; it remains in the test set."))
-    if _flag(rows, "flag_cert", 1):
+    combo = str(rows["combo"].iloc[0]) if "combo" in rows.columns else ""
+    if _flag(rows, "flag_cert", 1) and combo_has_english(combo):
         out.append(RowWarning("flag_cert1",
-            "Certificate scores are converted to English scores. PM may underpredict for "
-            "combinations that include English."))
+            "This school converts language certificates into the English score of this "
+            "combination, but the score distribution uses exam scores only. PM may "
+            "underpredict."))
     if _flag(rows, "flag_cert", 2):
         out.append(RowWarning("flag_cert2",
             "The cutoff includes certificate bonus points, but the score distribution contains "
@@ -71,8 +78,9 @@ def build_warnings(rows: pd.DataFrame) -> list[RowWarning]:
                         "table boundary because last year's percentile lies beyond its range. "
                         "Read it as a boundary estimate, not an exact percentile match.")
             else:
-                text = (f"{m}'s forecast was clamped to the percentile table's score range. "
-                        "Read it as the boundary value.")
+                text = (f"{m}'s forecast ({hit.loc[m, 'pred']:.2f}) lies outside this year's "
+                        "score table, so its percentile is read at the table edge and its "
+                        "percentile error is approximate. The forecast itself is unchanged.")
             out.append(RowWarning(f"clamped_{m}", text, "Note"))
     if "status" in rows.columns and rows["status"].isin(FALLBACK_STATUSES).any():
         who = [m for m in METHODS

@@ -50,8 +50,14 @@ def test_formula_change_warning_covers_the_selected_rows(forecasts: pd.DataFrame
     assert "Ridge and Hybrid have no training row" in warning
 
 
+def _with_english_combo(rows: pd.DataFrame) -> pd.DataFrame:
+    rows = rows.copy()
+    rows["combo"] = "A01"
+    return rows
+
+
 def test_certificate_warnings_distinguish_both_flags(forecasts: pd.DataFrame) -> None:
-    warnings = _warnings(_case(forecasts, "simultaneous"))
+    warnings = _warnings(_with_english_combo(_case(forecasts, "simultaneous")))
     cert2_rows = _case(forecasts, "certificate-2")
 
     assert "flag_cert1" in warnings
@@ -95,8 +101,9 @@ def test_clamped_warning_lists_each_affected_method_in_method_order(
         "clamped_B1",
         "clamped_B2",
     ]
-    assert "B1's forecast was clamped" in warnings["clamped_B1"]
-    assert "B2's forecast was clamped" in warnings["clamped_B2"]
+    assert "lies outside this year's score table" in warnings["clamped_B1"]
+    assert "The forecast itself is unchanged" in warnings["clamped_B2"]
+    assert "was clamped" not in warnings["clamped_B1"]
 
 
 @pytest.mark.parametrize(
@@ -119,7 +126,7 @@ def test_fallback_warning_lists_affected_methods(
 
 
 def test_simultaneous_flags_return_every_applicable_warning(forecasts: pd.DataFrame) -> None:
-    rows = _case(forecasts, "simultaneous")
+    rows = _with_english_combo(_case(forecasts, "simultaneous"))
     rows.loc[rows["method"] == "B1", "flag_cert"] = 2
 
     assert list(_warnings(rows)) == [
@@ -159,3 +166,10 @@ def test_row_warnings_import_does_not_shadow_stdlib_warnings() -> None:
     )
 
     assert result.returncode == 0, result.stderr
+
+
+def test_certificate_conversion_note_is_skipped_without_english(forecasts: pd.DataFrame) -> None:
+    rows = _case(forecasts, "simultaneous")
+    assert rows["combo"].eq("A00").all() and rows["flag_cert"].eq(1).all()
+
+    assert "flag_cert1" not in _warnings(rows)

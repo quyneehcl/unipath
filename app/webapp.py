@@ -40,7 +40,10 @@ def main() -> None:
     st.markdown(GLOBAL_CSS, unsafe_allow_html=True)
 
     st.title("UniPath Vietnam")
-    st.write("Compare five methods' 2023–2026 admission cutoff backtests.")
+    st.write(
+        "Backtest of five cutoff-forecasting methods: B1, B2 and PM on 2023–2026; "
+        "Ridge and Hybrid on 2024–2026."
+    )
     st.info(DISCLAIMER_TEXT)
 
     # Load read-only bundles from data/app/

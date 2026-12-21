@@ -154,7 +154,7 @@ def build_rq_conclusion(rows: pd.DataFrame, *, test_set: str) -> str:
     points["value"] = pd.to_numeric(points["value"], errors="coerce")
     points = points.loc[points["value"].notna()]
     if points.empty:
-        return f"{test_set}: no stored MAE estimates are available."
+        return f"{test_set}: no MAE estimates are available."
 
     minimum = points["value"].min()
     best = points.loc[(points["value"] - minimum).abs().le(1e-12)]
@@ -168,7 +168,7 @@ def build_rq_conclusion(rows: pd.DataFrame, *, test_set: str) -> str:
     period = ", ".join(sorted(points["period"].dropna().astype(str).unique()))
     conclusion = (
         f"{test_set} ({period}; {n_text}): {', '.join(best_methods)} has the lowest "
-        f"stored MAE ({minimum:.3f})."
+        f"MAE ({minimum:.3f})."
     )
 
     if test_set == "RQ1" and "PM" in set(best["method"]):

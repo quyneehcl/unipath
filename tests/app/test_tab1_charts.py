@@ -96,8 +96,8 @@ def test_pm_mapping_returns_two_native_scale_figures_and_keeps_top_share(chart_d
     assert off_curve is False
     assert figures is not None
     previous, current = figures
-    assert previous.layout.xaxis.title.text == "Score (scale 30)"
-    assert current.layout.xaxis.title.text == "Score (scale 40)"
+    assert previous.layout.xaxis.title.text == "Score (30-point scale)"
+    assert current.layout.xaxis.title.text == "Score (40-point scale)"
     for figure in figures:
         assert figure.layout.yaxis.title.text == "Top p%"
         assert figure.layout.yaxis.range == (0, 1)

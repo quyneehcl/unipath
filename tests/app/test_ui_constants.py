@@ -37,7 +37,13 @@ def test_presentation_labels_handle_method_contrasts_and_unknown_combinations() 
     assert ui_constants.method_label("PM-B1") == "PM − B1"
     assert ui_constants.method_label("Ridge - Hybrid") == "Ridge − Hybrid"
     assert ui_constants.combo_label("A00") == "A00"
-    assert ui_constants.combo_label("X79") == "Subject group X79"
+    assert ui_constants.combo_label("X79") == "X79"
+    assert ui_constants.combo_full_label("X79") == "X79 (Literature, English, Computer Science)"
+    assert ui_constants.combo_full_label("Z99") == "Z99"
+    assert ui_constants.combo_has_english("D01") is True
+    assert ui_constants.combo_has_english("A00") is False
+    assert ui_constants.field_label("CNTT") == "Information technology (CNTT)"
+    assert ui_constants.field_label("Other") == "Other"
 
 
 def test_format_number_uses_two_or_three_decimals_and_unicode_minus() -> None:
@@ -113,9 +119,8 @@ def test_ui_constants_match_v5_copy_and_series_contract() -> None:
         "Do not compare MAE directly across RQ1 (2023–2026, n = 144) and RQ3 "
         "(2024–2026, n = 108): the test years and sample rows differ."
     )
-    assert RQ2_2025_NOTE == (
-        "Only 2025 is interpreted; in other years x_range < 0.05, so the slope is unstable."
-    )
+    assert RQ2_2025_NOTE.startswith("Slope lines are drawn for 2025 only.")
+    assert "x_range < 0.05" in RQ2_2025_NOTE
     assert RQ2_B00_NOTE == (
         "Dropping B00 flips the sign of PM's slope (0.98 → −1.67); B1's slope stays positive "
         "but grows from 0.46 to 4.24. Without B00 the remaining three combinations span only "

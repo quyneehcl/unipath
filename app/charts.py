@@ -96,6 +96,15 @@ def build_cutoff_history_chart(
     return fig, needs_note
 
 
+def _scale_text(value: object) -> str:
+    """30.0 -> '30' so both PM panels label the scale the same way."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return str(value)
+    return str(int(number)) if number.is_integer() else f"{number:g}"
+
+
 def _interpolated_score(curve: pd.DataFrame, share: float) -> float | None:
     points = curve[["score", "p_upper"]].dropna().sort_values("p_upper", kind="stable")
     if len(points) < 2:
@@ -220,8 +229,8 @@ def build_pm_mapping_chart(
         figure.update_yaxes(title_text="Top p%", tickformat=".0%", range=[0, 1])
     previous_figure.update_layout(title_text=f"Previous year ({int(previous_key[0])})")
     current_figure.update_layout(title_text=f"Current year ({int(current_key[0])})")
-    previous_figure.update_xaxes(title_text=f"Score (scale {pm_row['prev_scale']})")
-    current_figure.update_xaxes(title_text=f"Score (scale {pm_row['scale']})")
+    previous_figure.update_xaxes(title_text=f"Score ({_scale_text(pm_row['prev_scale'])}-point scale)")
+    current_figure.update_xaxes(title_text=f"Score ({_scale_text(pm_row['scale'])}-point scale)")
 
     expected_score = _interpolated_score(current, p_prev)
     off_curve = (
@@ -306,7 +315,7 @@ def build_forest_plot(
         fig.update_yaxes(autorange="reversed", row=1, col=col)
 
     fig.update_layout(
-        title="Stored MAE differences with bootstrap confidence intervals",
+        title="Differences in MAE with bootstrap confidence intervals",
         hovermode="closest",
         legend_title_text="Bootstrap significance",
     )
@@ -500,7 +509,10 @@ def build_rq2_combo_scatter(
                 col=col,
             )
 
+        # Slopes are only drawn for 2025: in the other years x_range < 0.05 (Methodology 7.2).
         slopes = slopes_df.loc[pd.to_numeric(slopes_df["year"], errors="coerce") == year]
+        if year != 2025:
+            slopes = slopes.iloc[0:0]
         for slope_row in slopes.itertuples(index=False):
             line_points = year_points
             sample = str(slope_row.sample)
@@ -534,7 +546,7 @@ def build_rq2_combo_scatter(
                     hovertemplate=(
                         f"Year: {year}<br>Method: {method_label(str(slope_row.method))}"
                         f"<br>Sample: {sample}<br>x range: {float(slope_row.x_range):.3f}"
-                        f"<br>Stored slope line<br>|Δlog N|: %{{x:.3f}}"
+                        f"<br>Slope line (descriptive)<br>|Δlog N|: %{{x:.3f}}"
                         f"<br>{METRIC_LABELS['MAE']}: %{{y:.3f}}"
                         "<extra></extra>"
                     ),

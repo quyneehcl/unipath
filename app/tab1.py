@@ -64,69 +64,56 @@ def _reset_filters() -> None:
 
 def _render_summary_kpis(
     summary: tab1_logic.RowSummary, combo_label_text: str
-) -> tuple[list[str], float | None, str]:
+) -> None:
     st.caption(
         f"{summary['university']} · {summary['program_name']} · "
         f"{combo_label_text} · {summary['year']}"
     )
-    closest = summary["closest_methods"]
-    if len(closest) == 1:
-        conclusion = f"{method_label(closest[0])} is closest on this backtest row."
-    elif closest:
-        conclusion = f"{len(closest)} methods tie as closest on this backtest row."
+    pm = next(
+        (method for method in summary["methods"] if method["method"] == "PM"), None
+    )
+    pm_ok = pm is not None and pm["available"] and pm["err_30"] is not None
+    if pm_ok:
+        error = float(pm["err_30"])
+        band = "within ±0.5" if pm["within05"] else "outside ±0.5"
+        if error == 0:
+            headline = (
+                f"PM forecast {format_number(pm['forecast'])} matches the actual cutoff "
+                f"{format_number(summary['cutoff'])}."
+            )
+        else:
+            direction = "too high" if error > 0 else "too low"
+            headline = (
+                f"PM forecast {format_number(pm['forecast'])} vs actual cutoff "
+                f"{format_number(summary['cutoff'])}: {format_number(abs(error))} points "
+                f"{direction} on the 30-point scale ({band})."
+            )
     else:
-        conclusion = "No available forecast on this backtest row."
-    st.markdown(f"**{conclusion}**")
+        headline = "No percentile-mapping forecast is available for this row."
+    st.markdown(f"**{headline}**")
 
-    closest_rows = [
-        method for method in summary["methods"] if method["method"] in closest
-    ]
-    closest_labels = [method_label(method) for method in closest]
-    closest_errors = [
-        method["abs_err_30"] for method in closest_rows
-        if method["abs_err_30"] is not None
-    ]
-    absolute_error = min(closest_errors) if closest_errors else None
-    within_values = [method["within05"] for method in closest_rows]
-    within_label = (
-        "N/A" if not within_values or any(value is None for value in within_values)
-        else "Mixed" if len(set(within_values)) > 1
-        else "Yes" if within_values[0]
-        else "No"
-    )
-    actual_label = (
-        f"Actual cutoff ({summary['scale']}-point scale)"
-        if summary["scale"] is not None else "Actual cutoff"
-    )
+    closest_labels = [method_label(method) for method in summary["closest_methods"]]
+    scale_text = f" ({summary['scale']}-point scale)" if summary["scale"] is not None else ""
     kpis = st.columns(4)
     with kpis[0]:
-        st.metric(actual_label, format_number(summary["cutoff"]))
+        st.metric(f"Actual cutoff{scale_text}", format_number(summary["cutoff"]))
     with kpis[1]:
-        st.metric("Closest method(s)", ", ".join(closest_labels) if closest_labels else "N/A")
+        st.metric(
+            f"PM forecast{scale_text}", format_number(pm["forecast"]) if pm_ok else "N/A"
+        )
     with kpis[2]:
-        st.metric("Absolute error (30-point scale)", format_number(absolute_error))
+        st.metric(
+            "PM error (30-point scale)", format_number(pm["err_30"]) if pm_ok else "N/A"
+        )
     with kpis[3]:
-        st.metric("Within ±0.5", within_label)
-    return closest_labels, absolute_error, within_label
-
-
-def _build_copy_summary(
-    summary: tab1_logic.RowSummary,
-    combo_label_text: str,
-    closest_labels: list[str],
-    absolute_error: float | None,
-    within_label: str,
-) -> str:
-    return "\n".join((
-        f"{summary['university']} · {summary['program_name']} · "
-        f"{combo_label_text} · {summary['year']}",
-        f"Actual cutoff: {format_number(summary['cutoff'])} "
-        f"(scale {summary['scale'] or 'N/A'})",
-        f"Closest method(s): {', '.join(closest_labels) if closest_labels else 'N/A'}",
-        "Absolute error (30-point scale): " f"{format_number(absolute_error)}",
-        f"Within ±0.5: {within_label}",
-        "Backtest result, not a forecast.",
-    ))
+        st.metric(
+            "Closest in hindsight",
+            ", ".join(closest_labels) if closest_labels else "N/A",
+            help=(
+                "Method with the smallest error on this row only, known after the cutoff "
+                "was published. It is not the best method overall."
+            ),
+        )
 
 
 def _build_method_display(row_df: pd.DataFrame, year: int) -> tuple[pd.DataFrame, int | None]:
@@ -212,12 +199,9 @@ def _render_chart_sections(
 def _render_detail_sections(
     display: pd.DataFrame,
     scale: int | None,
-    copy_summary: str,
     pm_explanation: dict[str, str | list[str]] | None,
     pm_explanation_reason: str,
 ) -> None:
-    st.subheader("Copy summary")
-    st.code(copy_summary)
     with st.expander("All five methods"):
         if scale is not None:
             st.caption(f"Original score scale: {scale}")
@@ -326,9 +310,7 @@ def render_tab1(
     )
 
     summary = tab1_logic.build_row_summary(row_df)
-    closest_labels, absolute_error, within_label = _render_summary_kpis(
-        summary, selected_combo_option["label"]
-    )
+    _render_summary_kpis(summary, selected_combo_option["label"])
 
     warnings = row_warnings.build_warnings(row_df)
     if warnings:
@@ -342,13 +324,6 @@ def render_tab1(
             st.info("\n\n".join(sections), icon="ℹ️")
 
     display, scale = _build_method_display(row_df, year=selected_year)
-    copy_summary = _build_copy_summary(
-        summary,
-        selected_combo_option["label"],
-        closest_labels,
-        absolute_error,
-        within_label,
-    )
     pm_explanation, pm_explanation_reason = _render_chart_sections(
         forecasts,
         cutoffs_res,
@@ -357,4 +332,4 @@ def render_tab1(
         selected_combo,
         selected_year,
     )
-    _render_detail_sections(display, scale, copy_summary, pm_explanation, pm_explanation_reason)
+    _render_detail_sections(display, scale, pm_explanation, pm_explanation_reason)

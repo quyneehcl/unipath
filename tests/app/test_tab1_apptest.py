@@ -49,20 +49,23 @@ def test_backtest_summary_shows_context_conclusion_and_four_kpis(
         item.label for item in app.metric[:4]
     ] == [
         "Actual cutoff (30-point scale)",
-        "Closest method(s)",
-        "Absolute error (30-point scale)",
-        "Within ±0.5",
+        "PM forecast (30-point scale)",
+        "PM error (30-point scale)",
+        "Closest in hindsight",
     ]
     assert app.metric[0].value == "20.00"
-    assert "Baseline 1 (B1)" in app.metric[1].value
-    assert "Hybrid model" in app.metric[1].value
+    assert app.metric[1].value == "20.00"
     assert app.metric[2].value == "0.00"
-    assert app.metric[3].value == "Yes"
+    assert "Baseline 1 (B1)" in app.metric[3].value
+    assert "Hybrid model" in app.metric[3].value
 
     context = next(item.value for item in app.caption if "Synthetic University 1" in item.value)
-    assert context == "Synthetic University 1 · Synthetic Program 1 · A00 · 2026"
-    conclusion = next(item.value.strip("*") for item in app.markdown if "backtest row" in item.value)
-    assert len(conclusion) <= 72
+    assert context == (
+        "Synthetic University 1 · Synthetic Program 1 · "
+        "A00 (Mathematics, Physics, Chemistry) · 2026"
+    )
+    conclusion = next(item.value.strip("*") for item in app.markdown if "PM forecast" in item.value)
+    assert conclusion == "PM forecast 20.00 matches the actual cutoff 20.00."
 
 
 def test_backtest_summary_uses_na_when_no_forecasts_are_available(
@@ -81,7 +84,7 @@ def test_backtest_summary_uses_na_when_no_forecasts_are_available(
     assert app.metric[3].value == "N/A"
 
 
-def test_summary_copy_and_detail_expanders_render_in_order(
+def test_detail_expanders_render_in_order_without_copy_summary(
     sample_data_app: Path, monkeypatch
 ) -> None:
     app = _run_app(sample_data_app, monkeypatch)
@@ -92,8 +95,8 @@ def test_summary_copy_and_detail_expanders_render_in_order(
     assert expander_labels.index("All five methods") < expander_labels.index(
         "How percentile mapping got this number"
     )
-    assert "Synthetic University 1 · Synthetic Program 1 · A00 · 2026" in app.code[0].value
-    assert "Backtest result, not a forecast." in app.code[0].value
+    assert not app.code
+    assert "Copy summary" not in [item.value for item in app.subheader]
     assert "Availability reason" not in app.dataframe[0].value.columns
 
 
