@@ -7,6 +7,7 @@ import pandas as pd
 from app.ui_constants import (
     DISCLAIMER_TEXT,
     F2_FOOTNOTE,
+    GLOBAL_CSS,
     METHOD_ORDER,
     RQ1_RQ3_NO_COMPARE_NOTE,
     RQ2_2025_NOTE,
@@ -15,7 +16,46 @@ from app.ui_constants import (
     SCALE_FORMULA_NOTE,
     SERIES_COLORS,
     SERIES_STYLES,
+    UI_TOKENS,
 )
+
+
+def test_global_css_uses_theme_tokens_and_accessible_tab_styles() -> None:
+    assert '[role="tab"][data-testid="stTab"]' in GLOBAL_CSS
+    assert "min-width: 44px" in GLOBAL_CSS
+    assert "min-height: 44px" in GLOBAL_CSS
+    assert ":focus-visible" in GLOBAL_CSS
+    assert "font-variant-numeric: tabular-nums" in GLOBAL_CSS
+    assert ".up-" not in GLOBAL_CSS
+    assert "linear-gradient" not in GLOBAL_CSS
+    assert not {
+        "accent",
+        "accent_soft",
+        "mint",
+        "mint_soft",
+        "amber_bg",
+        "amber_border",
+        "amber_text",
+        "coral",
+        "coral_soft",
+    }.intersection(UI_TOKENS)
+
+    def relative_luminance(color: str) -> float:
+        channels = [int(color[index : index + 2], 16) / 255 for index in (1, 3, 5)]
+        linear = [
+            channel / 12.92
+            if channel <= 0.04045
+            else ((channel + 0.055) / 1.055) ** 2.4
+            for channel in channels
+        ]
+        return sum(weight * channel for weight, channel in zip((0.2126, 0.7152, 0.0722), linear))
+
+    text_luminance = relative_luminance(UI_TOKENS["muted"])
+    tint_luminance = relative_luminance(UI_TOKENS["tint"])
+    contrast_ratio = (max(text_luminance, tint_luminance) + 0.05) / (
+        min(text_luminance, tint_luminance) + 0.05
+    )
+    assert contrast_ratio >= 4.5
 
 
 def test_ui_constants_match_v5_copy_and_series_contract() -> None:
