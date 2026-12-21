@@ -26,6 +26,10 @@ depend on which Python VS Code's **Run Code** button selects):
 .\.venv\Scripts\python.exe -m streamlit run .\app\webapp.py
 ```
 
+While editing the app, start it with `UNIPATH_DEV=1` in front of the command (macOS/Linux:
+`UNIPATH_DEV=1 python3 -m streamlit run app/webapp.py`; PowerShell: `$env:UNIPATH_DEV=1` first)
+so that every rerun re-imports the modules in `app/` instead of keeping the old ones in memory.
+
 Open the URL printed by Streamlit (normally `http://localhost:8501`). The shell still opens when
 `data/app/` files are missing; it displays the affected file diagnostics instead of terminating.
 To regenerate the exports, run `python src/export_app.py` from a clean working tree.

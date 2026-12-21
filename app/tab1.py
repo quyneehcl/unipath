@@ -7,7 +7,8 @@ import streamlit as st
 try:
     from app import charts, data_loader, row_warnings, tab1_logic
     from app.ui_constants import (
-        COMBO_HELP, F2_FOOTNOTE, SCALE_FORMULA_NOTE, format_number, method_label,
+        F2_FOOTNOTE, SCALE_FORMULA_NOTE, combo_full_label, format_number,
+        method_label,
     )
 except ModuleNotFoundError:  # when app/ is on sys.path
     import charts
@@ -15,7 +16,8 @@ except ModuleNotFoundError:  # when app/ is on sys.path
     import row_warnings
     import tab1_logic
     from ui_constants import (
-        COMBO_HELP, F2_FOOTNOTE, SCALE_FORMULA_NOTE, format_number, method_label,
+        F2_FOOTNOTE, SCALE_FORMULA_NOTE, combo_full_label, format_number,
+        method_label,
     )
 
 CHART_CONFIG = {"modeBarButtonsToRemove": ["select2d", "lasso2d"]}
@@ -65,10 +67,6 @@ def _reset_filters() -> None:
 def _render_summary_kpis(
     summary: tab1_logic.RowSummary, combo_label_text: str
 ) -> None:
-    st.caption(
-        f"{summary['university']} · {summary['program_name']} · "
-        f"{combo_label_text} · {summary['year']}"
-    )
     pm = next(
         (method for method in summary["methods"] if method["method"] == "PM"), None
     )
@@ -92,27 +90,21 @@ def _render_summary_kpis(
         headline = "No percentile-mapping forecast is available for this row."
     st.markdown(f"**{headline}**")
 
-    closest_labels = [method_label(method) for method in summary["closest_methods"]]
+    # Short codes keep the metric from being cut off ("Ridge regre...").
     scale_text = f" ({summary['scale']}-point scale)" if summary["scale"] is not None else ""
-    kpis = st.columns(4)
+    kpis = st.columns(3)
     with kpis[0]:
-        st.metric(f"Actual cutoff{scale_text}", format_number(summary["cutoff"]))
+        st.metric(f"Actual cutoff{scale_text}", format_number(summary["cutoff"]),
+                  help="The cutoff the university published for this year.")
     with kpis[1]:
         st.metric(
-            f"PM forecast{scale_text}", format_number(pm["forecast"]) if pm_ok else "N/A"
+            f"PM forecast{scale_text}", format_number(pm["forecast"]) if pm_ok else "N/A",
+            help="Score at last year's percentile in this year's score distribution.",
         )
     with kpis[2]:
         st.metric(
-            "PM error (30-point scale)", format_number(pm["err_30"]) if pm_ok else "N/A"
-        )
-    with kpis[3]:
-        st.metric(
-            "Closest in hindsight",
-            ", ".join(closest_labels) if closest_labels else "N/A",
-            help=(
-                "Method with the smallest error on this row only, known after the cutoff "
-                "was published. It is not the best method overall."
-            ),
+            "PM error (30-point scale)", format_number(pm["err_30"]) if pm_ok else "N/A",
+            help="Forecast minus actual, converted to a 30-point scale. Negative means too low.",
         )
 
 
@@ -145,80 +137,109 @@ def _render_chart_sections(
     selected_program: str,
     selected_combo: str,
     selected_year: int,
-) -> tuple[dict[str, str | list[str]] | None, str]:
+) -> None:
+    percentiles = _dataframe(percentile_res, "Percentile tables")
+    if percentiles is None:
+        return
+    st.subheader("How PM got this forecast")
+    pm_row = data_loader.pm_row(forecasts, selected_year, selected_program, selected_combo)
+    if pm_row is None:
+        st.caption("No percentile-mapping forecast is available for this selection.")
+        return
+    explanation = tab1_logic.build_pm_explanation(pm_row)
+    st.markdown(str(explanation["template"]))
+    special_cases = explanation["special_cases"]
+    if isinstance(special_cases, list) and special_cases:
+        st.caption(" ".join(special_cases))
+    try:
+        st.plotly_chart(charts.build_pm_story_chart(pm_row, percentiles),
+                        width="stretch", config={"displayModeBar": False}, key="tab1-pm")
+    except ValueError as error:
+        st.caption(f"Chart unavailable: {error}")
+
+
+def _render_history(
+    forecasts: pd.DataFrame, cutoffs_res: data_loader.LoadResult,
+    selected_program: str, selected_combo: str, selected_year: int,
+) -> None:
     cutoffs = _dataframe(cutoffs_res, "Cutoff history")
-    if cutoffs is not None:
-        st.subheader("Cutoff history")
+    if cutoffs is None:
+        return
+    with st.expander("Cutoff history, 2021–2026"):
         try:
             history_chart, needs_note = charts.build_cutoff_history_chart(
-                cutoffs,
-                forecasts,
-                program_id=selected_program,
-                combo=selected_combo,
+                cutoffs, forecasts, program_id=selected_program, combo=selected_combo,
             )
-            st.plotly_chart(history_chart, width="stretch", config=CHART_CONFIG)
+            history_chart.update_layout(legend={"orientation": "h", "y": -0.2, "x": 0,
+                                                "title_text": ""})
+            st.plotly_chart(history_chart, width="stretch", config={"displayModeBar": False},
+                            key="tab1-history")
+            notes = ["Click a method in the legend to show or hide it."]
             if needs_note:
-                st.info(SCALE_FORMULA_NOTE)
+                notes.append(SCALE_FORMULA_NOTE)
+            st.caption(" ".join(notes))
             history = data_loader.actual_history(cutoffs, selected_program, selected_combo)
             source = history.loc[history["year"] == selected_year, "source_url"]
             if not source.empty and pd.notna(source.iloc[0]) and str(source.iloc[0]).strip():
-                st.markdown(f"[Source for {selected_year}]({source.iloc[0]})")
+                st.markdown(f"[Source for the {selected_year} cutoff]({source.iloc[0]})")
             else:
                 st.caption("Source link unavailable")
         except data_loader.DataError as error:
             st.error(str(error))
 
-    percentiles = _dataframe(percentile_res, "Percentile tables")
-    explanation = None
-    explanation_reason = "Percentile data is unavailable for this selection."
-    if percentiles is not None:
-        st.subheader("Percentile mapping")
-        pm_row = data_loader.pm_row(forecasts, selected_year, selected_program, selected_combo)
-        if pm_row is None:
-            explanation_reason = "No PM forecast is available for this selection."
-            st.info(explanation_reason)
-        else:
-            figures, error, off_curve = charts.build_pm_mapping_chart(pm_row, percentiles)
-            if error:
-                st.error(error)
-            elif figures is not None:
-                for column, figure in zip(st.columns(2), figures):
-                    with column:
-                        figure.update_layout(height=340)
-                        st.plotly_chart(
-                            figure, width="stretch", config=CHART_CONFIG
-                        )
-            explanation = tab1_logic.build_pm_explanation(pm_row)
-            if off_curve:
-                st.warning(
-                    "The PM forecast is off the percentile curve by more than the rounding tolerance."
-                )
-    return explanation, explanation_reason
-
 
 def _render_detail_sections(
-    display: pd.DataFrame,
-    scale: int | None,
-    pm_explanation: dict[str, str | list[str]] | None,
-    pm_explanation_reason: str,
+    row_df: pd.DataFrame, summary: tab1_logic.RowSummary,
+    display: pd.DataFrame, scale: int | None,
 ) -> None:
-    with st.expander("All five methods"):
+    st.subheader("How every method did")
+    try:
+        st.plotly_chart(charts.build_methods_dot_chart(row_df), width="stretch",
+                        config={"displayModeBar": False}, key="tab1-methods")
+    except ValueError as error:
+        st.caption(f"Chart unavailable: {error}")
+    closest = ", ".join(summary["closest_methods"]) or "none"
+    st.caption(
+        f"Numbers are each method's miss in points. Closest on this row: {closest}; "
+        "one row says little about which method is best overall."
+    )
+    with st.expander("Table of all five methods"):
         if scale is not None:
-            st.caption(f"Original score scale: {scale}")
+            st.caption(f"Forecast and actual are on the original {scale}-point scale.")
         st.dataframe(display, width="stretch", hide_index=True)
         st.caption(
-            "★ indicates the closest method in hindsight, this row only—not the best method overall."
+            "★ indicates the closest method in hindsight, this row only—not the best method "
+            "overall. " + F2_FOOTNOTE
         )
-        st.caption(F2_FOOTNOTE)
-    with st.expander("How percentile mapping got this number"):
-        if pm_explanation is None:
-            st.info(pm_explanation_reason)
-        else:
-            st.markdown(str(pm_explanation["template"]))
-            special_cases = pm_explanation["special_cases"]
-            if isinstance(special_cases, list):
-                for note in special_cases:
-                    st.info(note)
+
+
+def _combination_note(cutoffs: pd.DataFrame | None, program_id: str, year: int,
+                      combo: str, combos: list[dict]) -> str:
+    """Which combinations the cutoff applies to, from the cutoff sheet's `combos` column."""
+    parts: list[str] = []
+    if cutoffs is not None and {"program_id", "year", "combos", "combo_main"} <= set(cutoffs.columns):
+        rows = cutoffs.loc[
+            cutoffs["program_id"].eq(program_id)
+            & (pd.to_numeric(cutoffs["year"], errors="coerce") == year)
+            & cutoffs["combo_main"].eq(combo)
+        ]
+        if not rows.empty:
+            listed = [c for c in str(rows.iloc[0]["combos"]).split("|") if c and c != combo]
+            if listed:
+                parts.append(", ".join(listed) + " share the same cutoff")
+    others = [item["combo"] for item in combos if item["combo"] != combo]
+    if others:
+        parts.append(
+            ", ".join(others) + (" also has" if len(others) == 1 else " also have")
+            + " a separate cutoff this year"
+        )
+    note = f"Forecast for **{combo_full_label(combo)}**"
+    note += ("; " + "; ".join(parts) + "." if parts else ".")
+    selected = next((item for item in combos if item["combo"] == combo), None)
+    if selected is not None and selected.get("is_main") != 1:
+        note += (" This is an alternate combination: the school derives its cutoff from the "
+                 "main one by an offset, so it is left out of the overall results.")
+    return note
 
 
 @st.fragment
@@ -227,7 +248,10 @@ def render_tab1(
     cutoffs_res: data_loader.LoadResult,
     percentile_res: data_loader.LoadResult,
 ) -> None:
-    st.subheader("Program explorer")
+    st.caption(
+        "Pick a program to see how each method would have forecast its cutoff, "
+        "and how far off each one was."
+    )
     forecasts = _dataframe(forecasts_res, "Forecasts")
     if forecasts is None:
         _dataframe(cutoffs_res, "Cutoff history")
@@ -252,8 +276,7 @@ def render_tab1(
         st.info("No matching programs")
         return
 
-    st.button("Reset filters", key="tab1_reset_filters", on_click=_reset_filters)
-    selectors = st.columns(4)
+    selectors = st.columns([1.2, 1.2, 0.7, 1.1])
     with selectors[0]:
         st.selectbox(
             "University",
@@ -270,32 +293,39 @@ def render_tab1(
             key="tab1_program_id",
             on_change=_write_filter_query_params,
         )
-    combo_labels = {item["combo"]: item["label"] for item in options["combos"]}
-    selected_combo = str(options["combo"])
-    selected_combo_option = next(
-        item for item in options["combos"] if item["combo"] == selected_combo
-    )
-    combo_help = COMBO_HELP.get(
-        selected_combo, "Subject-group details are unavailable for this code."
-    )
-    if selected_combo_option["is_main"] != 1:
-        combo_help += " This is an alternate combination for this program."
     with selectors[2]:
-        st.selectbox(
-            "Combination",
-            list(combo_labels),
-            format_func=lambda combo: combo_labels[combo],
-            help=combo_help,
-            key="tab1_combo",
-            on_change=_write_filter_query_params,
-        )
-    with selectors[3]:
         st.selectbox(
             "Admission year",
             options["years"],
             key="tab1_year",
             on_change=_write_filter_query_params,
         )
+    combo_labels = {item["combo"]: item["label"] for item in options["combos"]}
+    selected_combo = str(options["combo"])
+    selected_combo_option = next(
+        item for item in options["combos"] if item["combo"] == selected_combo
+    )
+    with selectors[3]:
+        if len(combo_labels) > 1:
+            st.selectbox(
+                "Combination",
+                list(combo_labels),
+                format_func=lambda combo: combo_labels[combo],
+                help=(
+                    "This program set a separate cutoff for these combinations this year. "
+                    "Alternate combinations are derived from the main one by an offset, so "
+                    "they are left out of the overall results."
+                ),
+                key="tab1_combo",
+                on_change=_write_filter_query_params,
+            )
+    cutoffs_frame = cutoffs_res.data if isinstance(cutoffs_res.data, pd.DataFrame) else None
+    st.markdown(_combination_note(
+        cutoffs_frame, str(options["program_id"]), int(options["year"]),
+        selected_combo, options["combos"],
+    ))
+    st.button("Reset filters", key="tab1_reset_filters", on_click=_reset_filters,
+              type="tertiary")
 
     selected_year = int(st.session_state["tab1_year"])
     selected_program = str(st.session_state["tab1_program_id"])
@@ -324,7 +354,7 @@ def render_tab1(
             st.info("\n\n".join(sections), icon="ℹ️")
 
     display, scale = _build_method_display(row_df, year=selected_year)
-    pm_explanation, pm_explanation_reason = _render_chart_sections(
+    _render_chart_sections(
         forecasts,
         cutoffs_res,
         percentile_res,
@@ -332,4 +362,5 @@ def render_tab1(
         selected_combo,
         selected_year,
     )
-    _render_detail_sections(display, scale, pm_explanation, pm_explanation_reason)
+    _render_detail_sections(row_df, summary, display, scale)
+    _render_history(forecasts, cutoffs_res, selected_program, selected_combo, selected_year)

@@ -12,9 +12,13 @@ from app.ui_constants import DISCLAIMER_TEXT, METHOD_LABELS, METRIC_LABELS
 APP_PATH = Path(__file__).resolve().parents[2] / "app" / "webapp.py"
 
 
-def _run_app(data_dir: Path, monkeypatch) -> AppTest:
+def _run_app(data_dir: Path, monkeypatch, *, technical: bool = False) -> AppTest:
     monkeypatch.setattr(data_loader, "get_data_dir", lambda: data_dir)
-    return AppTest.from_file(str(APP_PATH)).run(timeout=30)
+    app = AppTest.from_file(str(APP_PATH)).run(timeout=30)
+    if technical:
+        app.toggle(key="view_technical").set_value(True)
+        app.run(timeout=30)
+    return app
 
 
 def _rewrite_without_column(path: Path, column: str) -> None:
@@ -26,28 +30,38 @@ def test_tab2_renders_full_synthetic_data(sample_data_app: Path, monkeypatch) ->
     app = _run_app(sample_data_app, monkeypatch)
 
     assert not app.exception
-    assert any(DISCLAIMER_TEXT in item.value for item in app.info)
+    assert any(DISCLAIMER_TEXT in item.value for item in app.caption)
     assert [item.label for item in app.get("tab")] == [
-        "Program explorer", "Overall results", "About",
+        "Overview", "Explore a program", "Results", "RQ1: PM vs past cutoffs",
+        "RQ2: The 2025 reform", "RQ3: Machine learning", "Method & notes",
     ]
     assert any("About UniPath Vietnam" in item.value for item in app.subheader)
-    assert any("Technical notes" in item.value for item in app.subheader)
-    assert any("Export coverage: 7 programs · 7 universities · 1 fields" in item.value
+    assert any("Technical notes" in item.value for item in app.markdown)
+    assert any("Export coverage: 7 programs, 7 universities, 1 fields" in item.value
                for item in app.caption)
-    assert any("RQ1 (2023-2026; n=144)" in item.value for item in app.info)
-    assert any("Highest yearly MAE" in item.value and "n=" in item.value for item in app.caption)
-    assert not any(
-        item.value.startswith(("F6 —", "F7 —")) for item in app.subheader
-    )
-    assert not any(item.label.startswith("F7.3 —") for item in app.expander)
+    assert any("RQ1 (2023-2026; n=144)" in item.value for item in app.markdown)
+    assert any("Errors jumped in 2025" in item.value for item in app.markdown)
     assert len(app.get("plotly_chart")) >= 5
     assert not app.error
+
+
+def test_simple_view_hides_tables_and_technical_view_shows_them(
+    sample_data_app: Path, monkeypatch
+) -> None:
+    simple = _run_app(sample_data_app, monkeypatch)
+    assert "Robustness checks" not in [item.label for item in simple.expander]
+
+    technical = _run_app(sample_data_app, monkeypatch, technical=True)
+    labels = [item.label for item in technical.expander]
+    assert "Robustness checks" in labels
+    assert "Subgroups (descriptive only)" in labels
+    assert not technical.exception
 
 
 def test_evaluation_table_uses_plain_english_method_and_metric_labels(
     sample_data_app: Path, monkeypatch
 ) -> None:
-    app = _run_app(sample_data_app, monkeypatch)
+    app = _run_app(sample_data_app, monkeypatch, technical=True)
     tables = [element.value for element in app.get("dataframe")]
 
     assert any(
@@ -62,14 +76,12 @@ def test_rq3_conclusion_and_comparison_caveats_are_visible(
     sample_data_app: Path, monkeypatch
 ) -> None:
     app = _run_app(sample_data_app, monkeypatch)
-    view = next(item for item in app.selectbox if item.label == "Evaluation view")
-    view.select("RQ3")
-    app.run(timeout=30)
 
-    info_text = "\n".join(item.value for item in app.info)
-    assert "RQ3 (2024-2026; n=108)" in info_text
-    assert "Do not compare MAE directly across RQ1" in info_text
-    assert "Ridge − Hybrid is significant" in info_text
+    markdown_text = "\n".join(item.value for item in app.markdown)
+    caption_text = "\n".join(item.value for item in app.caption)
+    assert "RQ3 (2024-2026; n=108)" in markdown_text
+    assert "Do not compare MAE directly across RQ1" in caption_text
+    assert "Ridge − Hybrid is significant" in caption_text
 
 
 def test_missing_results_file_shows_named_error_without_traceback(
@@ -125,8 +137,8 @@ def test_empty_rq1_period_renders_an_explicit_empty_state(
     sample_data_app: Path, monkeypatch
 ) -> None:
     app = _run_app(sample_data_app, monkeypatch)
-    period = next(item for item in app.selectbox if item.label == "RQ1 test period")
-    period.select("2025-2026")
+    period = next(item for item in app.button_group if item.label == "Test years")
+    period.set_value("2025-2026")
     app.run(timeout=30)
 
     assert not app.exception
@@ -160,14 +172,10 @@ def test_unequal_rq3_sample_sizes_block_only_rq3(
     assert not app.exception
     assert len(app.get("plotly_chart")) >= 5
 
-    view = next(item for item in app.selectbox if item.label == "Evaluation view")
-    view.select("RQ3")
-    app.run(timeout=30)
-
     assert not app.exception
     assert any(
         "RQ3 rendering blocked" in item.value and "MAE" in item.value
         for item in app.error
     )
-    assert any("Do not compare MAE directly across RQ1" in item.value for item in app.info)
+    assert any("Do not compare MAE directly across RQ1" in item.value for item in app.caption)
     assert len(app.get("plotly_chart")) >= 3

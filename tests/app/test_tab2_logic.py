@@ -204,7 +204,7 @@ def test_forest_plot_shows_confidence_intervals_and_significance_markers() -> No
     assert list(significant.error_x.array) == pytest.approx([0.11])
     assert list(significant.error_x.arrayminus) == pytest.approx([0.11])
     assert any(shape.x0 == 0 and shape.x1 == 0 for shape in figure.layout.shapes)
-    assert "University cluster" in figure.layout.annotations[1].text
+    assert "Resampling universities" in figure.layout.annotations[1].text
 
 
 def test_rq2_mae_lines_keep_point_estimates_and_add_only_yearly_ml_rows() -> None:

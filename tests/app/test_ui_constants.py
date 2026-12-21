@@ -55,12 +55,14 @@ def test_format_number_uses_two_or_three_decimals_and_unicode_minus() -> None:
 
 
 def test_global_css_uses_theme_tokens_and_accessible_tab_styles() -> None:
-    assert '[role="tab"][data-testid="stTab"]' in GLOBAL_CSS
+    assert '[data-testid="stTabs"] [role="tab"]' in GLOBAL_CSS
+    assert "Be Vietnam Pro" in GLOBAL_CSS
     assert "min-width: 44px" in GLOBAL_CSS
     assert "min-height: 44px" in GLOBAL_CSS
     assert ":focus-visible" in GLOBAL_CSS
     assert "font-variant-numeric: tabular-nums" in GLOBAL_CSS
-    assert ".up-" not in GLOBAL_CSS
+    # Custom classes are used only by the HTML blocks of the Overview and app bar.
+    assert ".up-hero" in GLOBAL_CSS and ".up-finding" in GLOBAL_CSS
     assert "linear-gradient" not in GLOBAL_CSS
     assert not {
         "accent",

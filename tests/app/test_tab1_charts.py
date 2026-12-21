@@ -99,11 +99,13 @@ def test_pm_mapping_returns_two_native_scale_figures_and_keeps_top_share(chart_d
     assert previous.layout.xaxis.title.text == "Score (30-point scale)"
     assert current.layout.xaxis.title.text == "Score (40-point scale)"
     for figure in figures:
-        assert figure.layout.yaxis.title.text == "Top p%"
-        assert figure.layout.yaxis.range == (0, 1)
+        assert figure.layout.yaxis.title.text == "Share of candidates at or above"
+        # Zoomed on the cutoff region, never past 100%.
+        low, high = figure.layout.yaxis.range
+        assert low == 0 and 0 < high <= 1
         assert figure.layout.yaxis.tickformat == ".0%"
-        assert figure.layout.legend.title.text == "Percentile mapping"
-        assert figure.layout.font.family == "Inter, sans-serif"
+        assert figure.layout.legend.orientation == "h"
+        assert figure.layout.font.family.startswith("Be Vietnam Pro")
         assert all(trace.hovertemplate for trace in figure.data)
         assert any(shape.y0 == 0.05 and shape.y1 == 0.05 for shape in figure.layout.shapes)
     predicted = next(trace for trace in current.data if trace.name == "PM forecast")

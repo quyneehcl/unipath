@@ -60,6 +60,8 @@ SCHEMAS: dict[str, list[str]] = {
     "rq3_summary.csv": ["analysis", "test_set", "subset", "period", "year", "field", "method",
                         "metric", "value", "ci_lo", "ci_hi", "significant", "n"],
     "rq3_coef_importance.csv": ["Hybrid", "Ridge"],  # index column = feature name
+    "rq1_stability.csv": ["grouping", "group", "n", "abs_shift_from", "abs_shift_to",
+                          "B1", "B2", "PM", "PM_beats_B1", "PM_beats_B2"],
 }
 INDEX_COL = {"rq3_coef_importance.csv": 0}  # written with an unnamed index column
 LOGGER = logging.getLogger(__name__)
@@ -222,6 +224,10 @@ def load_rq2_bundle() -> dict[str, LoadResult]:
         "rows": _load_result("rq2_rows.csv"),
         "combo_stats": _load_result("rq2_combo_stats.csv"),
     }
+
+
+def load_rq1_stability() -> LoadResult:
+    return _load_result("rq1_stability.csv")
 
 
 def load_rq3_bundle() -> dict[str, LoadResult]:

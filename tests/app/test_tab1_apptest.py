@@ -22,9 +22,9 @@ def test_app_runs_and_renders_tab1_filters_and_charts(sample_data_app: Path, mon
     app = _run_app(sample_data_app, monkeypatch)
 
     assert not app.exception
-    assert any(DISCLAIMER_TEXT in item.value for item in app.info)
-    assert [item.label for item in app.selectbox][:4] == [
-        "University", "Program", "Combination", "Admission year",
+    assert any(DISCLAIMER_TEXT in item.value for item in app.caption)
+    assert [item.label for item in app.selectbox][:3] == [
+        "University", "Program", "Admission year",
     ]
     assert len(app.get("plotly_chart")) >= 3
     assert not app.error
@@ -51,19 +51,13 @@ def test_backtest_summary_shows_context_conclusion_and_four_kpis(
         "Actual cutoff (30-point scale)",
         "PM forecast (30-point scale)",
         "PM error (30-point scale)",
-        "Closest in hindsight",
     ]
     assert app.metric[0].value == "20.00"
     assert app.metric[1].value == "20.00"
     assert app.metric[2].value == "0.00"
-    assert "Baseline 1 (B1)" in app.metric[3].value
-    assert "Hybrid model" in app.metric[3].value
 
-    context = next(item.value for item in app.caption if "Synthetic University 1" in item.value)
-    assert context == (
-        "Synthetic University 1 · Synthetic Program 1 · "
-        "A00 (Mathematics, Physics, Chemistry) · 2026"
-    )
+    note = next(item.value for item in app.markdown if item.value.startswith("Forecast for"))
+    assert note.startswith("Forecast for **A00 (Mathematics, Physics, Chemistry)**")
     conclusion = next(item.value.strip("*") for item in app.markdown if "PM forecast" in item.value)
     assert conclusion == "PM forecast 20.00 matches the actual cutoff 20.00."
 
@@ -81,7 +75,6 @@ def test_backtest_summary_uses_na_when_no_forecasts_are_available(
 
     assert app.metric[1].value == "N/A"
     assert app.metric[2].value == "N/A"
-    assert app.metric[3].value == "N/A"
 
 
 def test_detail_expanders_render_in_order_without_copy_summary(
@@ -90,11 +83,11 @@ def test_detail_expanders_render_in_order_without_copy_summary(
     app = _run_app(sample_data_app, monkeypatch)
 
     expander_labels = [item.label for item in app.expander]
-    assert "All five methods" in expander_labels
-    assert "How percentile mapping got this number" in expander_labels
-    assert expander_labels.index("All five methods") < expander_labels.index(
-        "How percentile mapping got this number"
-    )
+    subheaders = [item.value for item in app.subheader]
+    assert "How every method did" in subheaders
+    assert subheaders.index("How PM got this forecast") < subheaders.index("How every method did")
+    assert "Table of all five methods" in expander_labels
+    assert "How percentile mapping got this number" not in expander_labels
     assert not app.code
     assert "Copy summary" not in [item.value for item in app.subheader]
     assert "Availability reason" not in app.dataframe[0].value.columns
@@ -134,8 +127,8 @@ def test_missing_pm_forecast_shows_chart_empty_state(
     app.run(timeout=15)
 
     assert any(
-        "No PM forecast is available for this selection." in item.value
-        for item in app.info
+        "No percentile-mapping forecast is available for this selection." in item.value
+        for item in app.caption
     )
 
 
@@ -147,9 +140,10 @@ def test_alternate_combination_has_explanatory_help(
     university.select("Synthetic University 7")
     app.run(timeout=30)
 
-    combination = next(item for item in app.selectbox if item.label == "Combination")
+    note = next(item.value for item in app.markdown if item.value.startswith("Forecast for"))
 
-    assert combination.help.endswith("This is an alternate combination for this program.")
+    assert "This is an alternate combination" in note
+    assert "left out of the overall results" in note
 
 
 def test_reset_filters_returns_to_default_selection(
@@ -189,7 +183,7 @@ def test_missing_forecast_file_shows_error_without_app_exception(
 
     assert not app.exception
     assert any("forecasts.parquet" in item.value for item in app.error)
-    assert any(DISCLAIMER_TEXT in item.value for item in app.info)
+    assert any(DISCLAIMER_TEXT in item.value for item in app.caption)
 
 
 def test_missing_forecast_column_shows_file_and_column_error(
