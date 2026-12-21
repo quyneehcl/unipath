@@ -19,7 +19,8 @@ year.
 - **B1:** Reuse the previous year's cutoff.
 - **B2:** Average the previous two years' cutoffs.
 - **PM:** Map the previous cutoff's percentile to the current year's score distribution.
-- **Ridge:** Predict the cutoff with a regularized linear model.
+- **Ridge:** Predict the change from last year's cutoff (on the 30-point scale) with a
+  regularized linear model.
 - **Hybrid:** Apply a learned correction to the PM forecast.
 
 ### Scope and limitations
@@ -143,6 +144,10 @@ GLOSSARY = {
         "distribution."
     ),
     "CI": "Confidence interval; here, the reported interval comes from a cluster bootstrap.",
-    "p_upper": "Proportion of candidates scoring at least the given score (upper-tail percentile).",
+    "p_upper": (
+        "Upper-tail mid-rank percentile: the share of candidates scoring above the score plus "
+        "half the share scoring exactly that score; scores between two levels are linearly "
+        "interpolated."
+    ),
     "|ΔlogN|": "Absolute change in the log candidate count between consecutive years.",
 }

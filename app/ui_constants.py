@@ -27,15 +27,52 @@ METRIC_LABELS: dict[str, str] = {
 }
 
 COMBO_HELP: dict[str, str] = {
+    # Subjects read from the formulas in data/processed/cutoffs_clean.csv.
     "A00": "Mathematics, Physics, Chemistry",
     "A01": "Mathematics, Physics, English",
     "B00": "Mathematics, Chemistry, Biology",
+    "B03": "Mathematics, Biology, Literature",
     "B08": "Mathematics, Biology, English",
     "C00": "Literature, History, Geography",
     "C01": "Literature, Mathematics, Physics",
+    "C02": "Literature, Mathematics, Chemistry",
     "D01": "Mathematics, Literature, English",
+    "D02": "Mathematics, Literature, Russian",
+    "D03": "Mathematics, Literature, French",
+    "D04": "Mathematics, Literature, Chinese",
+    "D06": "Mathematics, Literature, Japanese",
     "D07": "Mathematics, Chemistry, English",
+    "D08": "Mathematics, Biology, English",
     "D14": "Literature, History, English",
+    "D15": "Literature, Geography, English",
+    "D23": "Mathematics, Chemistry, Japanese",
+    "D25": "Mathematics, Chemistry, Chinese",
+    "D28": "Mathematics, Physics, Japanese",
+    "D30": "Mathematics, Physics, Chinese",
+    "D33": "Mathematics, Biology, Japanese",
+    "D35": "Mathematics, Biology, Chinese",
+    "D43": "Literature, Geography, Japanese",
+    "D45": "Literature, Geography, Chinese",
+    "D63": "Literature, History, Japanese",
+    "D65": "Literature, History, Chinese",
+    "D78": "Literature, Social Sciences, English",
+    "D81": "Literature, Social Sciences, Japanese",
+    "D83": "Literature, Social Sciences, Chinese",
+    "D90": "Mathematics, Natural Sciences, English",
+    "D96": "Mathematics, Social Sciences, English",
+    "X02": "Mathematics, Literature, Computer Science",
+    "X06": "Mathematics, Physics, Computer Science",
+    "X26": "Mathematics, English, Computer Science",
+    "X79": "Literature, English, Computer Science",
+}
+
+FIELD_LABELS: dict[str, str] = {
+    "CNTT": "Information technology (CNTT)",
+    "Kinh doanh": "Business (Kinh doanh)",
+    "Kỹ thuật": "Engineering (Kỹ thuật)",
+    "Ngôn ngữ": "Languages (Ngôn ngữ)",
+    "Sư phạm": "Teacher education (Sư phạm)",
+    "Sức khỏe": "Health (Sức khỏe)",
 }
 
 
@@ -48,7 +85,23 @@ def method_label(method: str) -> str:
 
 
 def combo_label(combo: str) -> str:
-    return combo if combo in COMBO_HELP else f"Subject group {combo}"
+    """Short label (the code itself), for legends and compact captions."""
+    return str(combo)
+
+
+def combo_full_label(combo: str) -> str:
+    """Code plus subjects, e.g. 'A00 (Mathematics, Physics, Chemistry)'."""
+    subjects = COMBO_HELP.get(combo)
+    return f"{combo} ({subjects})" if subjects else str(combo)
+
+
+def combo_has_english(combo: str) -> bool:
+    """True when the combination includes English (used for flag_cert = 1 notes)."""
+    return "English" in COMBO_HELP.get(combo, "")
+
+
+def field_label(field: str) -> str:
+    return FIELD_LABELS.get(field, str(field))
 
 
 def format_number(value: float | int | None, *, digits: int = 2) -> str:
@@ -109,7 +162,9 @@ RQ1_RQ3_NO_COMPARE_NOTE: str = (
 )
 
 RQ2_2025_NOTE: str = (
-    "Only 2025 is interpreted; in other years x_range < 0.05, so the slope is unstable."
+    "Slope lines are drawn for 2025 only. In the other years the four combinations differ "
+    "by less than 0.05 in |ΔlogN| (x_range < 0.05), so their slopes are unstable and are "
+    "not drawn or interpreted."
 )
 
 RQ2_B00_NOTE: str = (

@@ -128,7 +128,7 @@ def test_golden_simultaneous_warning_row_matches_processed_source(
 
     assert len(warnings) >= 3
     assert any("alternate combination's cutoff" in item.text for item in warnings)
-    assert any("Certificate scores are converted" in item.text for item in warnings)
+    assert any("converts language certificates" in item.text for item in warnings)
     assert any("percentile is represented by the edge" in item.text for item in warnings)
 
 

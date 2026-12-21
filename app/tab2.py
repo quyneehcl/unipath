@@ -13,6 +13,7 @@ try:
         RQ1_RQ3_NO_COMPARE_NOTE,
         RQ2_2025_NOTE,
         RQ2_B00_NOTE,
+        field_label,
         format_number,
         method_label,
     )
@@ -28,6 +29,7 @@ except ModuleNotFoundError:  # streamlit run app/webapp.py adds app/ to sys.path
         RQ1_RQ3_NO_COMPARE_NOTE,
         RQ2_2025_NOTE,
         RQ2_B00_NOTE,
+        field_label,
         format_number,
         method_label,
     )
@@ -274,8 +276,8 @@ def _render_f6(results: pd.DataFrame | None, rq3_bundle: dict[str, data_loader.L
             )
             if rows is not None and not rows.empty:
                 rendered_fields += 1
-                st.markdown(f"**{field}**")
-                _render_metric_table(rows, methods, f"{field} subgroup")
+                st.markdown(f"**{field_label(field)}**")
+                _render_metric_table(rows, methods, f"{field_label(field)} subgroup")
         if rendered_fields == 0:
             st.info(f"No by-field results for {view}, period {period}.")
 
@@ -359,7 +361,7 @@ def _render_f7(results: pd.DataFrame | None, rq2_bundle: dict[str, data_loader.L
         if combo_df.empty:
             st.info("No combination-level RQ2 rows are available.")
         elif regression_df.empty:
-            st.info("No stored RQ2 regression rows are available.")
+            st.info("No RQ2 regression rows are available.")
         else:
             show_rows = st.checkbox(
                 "Overlay row-level points from rq2_rows.csv",

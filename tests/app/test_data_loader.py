@@ -87,7 +87,7 @@ def test_combos_labels_alternates_and_unknown_subject_groups() -> None:
     labels = data_loader.combos(forecasts, "p1").set_index("combo")["label"]
 
     assert labels.loc["A00"] == "A00"
-    assert labels.loc["X06"] == "Subject group X06 (alternate)"
+    assert labels.loc["X06"] == "X06 (alternate)"
 
 
 def test_duplicate_forecast_key_rejected(sample_data_app: Path, monkeypatch) -> None:

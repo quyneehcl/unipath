@@ -85,7 +85,10 @@ def test_filter_options_preserve_valid_choices_and_label_non_main_combos() -> No
     assert options["combo"] == "A01"
     assert options["year"] == 2025
     assert [item["program_id"] for item in options["programs"]] == ["p1", "p2"]
-    assert [item["label"] for item in options["combos"]] == ["A00", "A01 (alternate)"]
+    assert [item["label"] for item in options["combos"]] == [
+        "A00 (Mathematics, Physics, Chemistry)",
+        "A01 (Mathematics, Physics, English) (alternate)",
+    ]
     assert options["empty"] is False
 
 
@@ -108,7 +111,9 @@ def test_filter_options_labels_unknown_combinations_as_subject_groups() -> None:
     )
 
     assert [item["label"] for item in options["combos"]] == [
-        "A00", "A01 (alternate)", "Subject group X06 (alternate)",
+        "A00 (Mathematics, Physics, Chemistry)",
+        "A01 (Mathematics, Physics, English) (alternate)",
+        "X06 (Mathematics, Physics, Computer Science) (alternate)",
     ]
 
 
