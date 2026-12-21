@@ -22,9 +22,10 @@ def test_webapp_renders_shell_and_loaded_data(sample_data_app: Path, monkeypatch
     app = _run_app(sample_data_app, monkeypatch)
 
     assert not app.exception
-    assert any(DISCLAIMER_TEXT in item.value for item in app.info)
+    assert any(DISCLAIMER_TEXT in item.value for item in app.caption)
     assert [tab.label for tab in app.tabs] == [
-        "Program explorer", "Overall results", "About",
+        "Overview", "Explore a program", "Results", "RQ1: PM vs past cutoffs",
+        "RQ2: The 2025 reform", "RQ3: Machine learning", "Method & notes",
     ]
     assert any(
         "Snapshot commit:" in item.value
@@ -33,11 +34,9 @@ def test_webapp_renders_shell_and_loaded_data(sample_data_app: Path, monkeypatch
         for item in app.caption
     )
     selectbox_labels = [item.label for item in app.selectbox]
-    assert selectbox_labels[:4] == [
-        "University", "Program", "Combination", "Admission year",
-    ]
-    assert "Evaluation view" in selectbox_labels
-    assert "RQ1 test period" in selectbox_labels
+    assert selectbox_labels[:3] == ["University", "Program", "Admission year"]
+    assert "Test years" in [item.label for item in app.button_group]
+    assert app.toggle(key="view_technical").value is False
     assert len(app.get("plotly_chart")) >= 2
     assert not app.error
 
@@ -47,7 +46,7 @@ def test_webapp_coverage_caption_counts_distinct_programs_and_universities(
 ) -> None:
     app = _run_app(sample_data_app, monkeypatch)
 
-    assert any("Covers 7 programs at 7 universities" == item.value for item in app.caption)
+    assert any("Backtest on 7 programs at 7 universities" in item.value for item in app.markdown)
 
 
 def test_webapp_handles_missing_data_without_crashing(tmp_path: Path, monkeypatch) -> None:
@@ -55,16 +54,17 @@ def test_webapp_handles_missing_data_without_crashing(tmp_path: Path, monkeypatc
     app = _run_app(missing_dir, monkeypatch)
 
     assert not app.exception
-    assert any(DISCLAIMER_TEXT in item.value for item in app.info)
+    assert any(DISCLAIMER_TEXT in item.value for item in app.caption)
     errors = [item.value for item in app.error]
     assert any("Metadata unavailable" in item.value for item in app.caption)
     assert any("forecasts.parquet" in error for error in errors)
     assert any("cutoffs.parquet" in error for error in errors)
     assert any("results.csv" in error for error in errors)
     assert [tab.label for tab in app.tabs] == [
-        "Program explorer", "Overall results", "About",
+        "Overview", "Explore a program", "Results", "RQ1: PM vs past cutoffs",
+        "RQ2: The 2025 reform", "RQ3: Machine learning", "Method & notes",
     ]
-    assert not any("Covers" in item.value for item in app.caption)
+    assert not any("Backtest on" in item.value for item in app.markdown)
 
 
 def test_project_overview_does_not_hard_code_project_coverage_counts() -> None:

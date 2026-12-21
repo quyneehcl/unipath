@@ -10,7 +10,7 @@ Outputs (data/app/):
     forecasts.parquet          3 forecast files stacked, 2023-2026, + abs_err_30, within05, flag_composite
     cutoffs.parquet            cutoffs_clean.csv, columns the app needs
     percentile_tables.parquet  only the (year, dist_id) pairs PM rows 2023-2026 use (t and t-1)
-    results.csv, rq2_*.csv, rq3_*.csv   copied unchanged from reports/
+    results.csv, rq1_stability.csv, rq2_*.csv, rq3_*.csv   copied unchanged from reports/
     metadata.json              commit, exported_at, n_rows, pipeline_check
 """
 from __future__ import annotations
@@ -53,7 +53,8 @@ CUTOFF_COLS = ["year", "program_id", "university", "program_name", "field", "com
                "formula_change_any", "flag_cert", "combo_offset", "source_url", "note"]
 PCT_COLS = ["year", "dist_id", "score", "n_ge", "n_eq", "p_upper", "N"]
 REPORT_FILES = ["results.csv", "rq2_mae_by_year.csv", "rq2_by_combo.csv", "rq2_regression.csv",
-                "rq2_rows.csv", "rq2_combo_stats.csv", "rq3_summary.csv", "rq3_coef_importance.csv"]
+                "rq2_rows.csv", "rq2_combo_stats.csv", "rq3_summary.csv", "rq3_coef_importance.csv",
+                "rq1_stability.csv"]
 APP_FILES = {"forecasts.parquet", "cutoffs.parquet", "percentile_tables.parquet",
              "metadata.json", *REPORT_FILES}
 

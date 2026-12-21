@@ -26,6 +26,16 @@ METRIC_LABELS: dict[str, str] = {
     "diff_MAE": "Difference in MAE",
 }
 
+METRIC_HELP: dict[str, str] = {
+    "MAE": "Mean absolute error: the average miss, in points on the 30-point scale. Lower is better.",
+    "within05": "Share of forecasts within half a point of the published cutoff.",
+    "MAE_p": (
+        "Average miss in percentile terms. Leaves out cutoffs above the top exam score, "
+        "whose percentile cannot be placed."
+    ),
+    "bias": "Average signed error (forecast − actual). Positive means forecasts were too high.",
+}
+
 COMBO_HELP: dict[str, str] = {
     # Subjects read from the formulas in data/processed/cutoffs_clean.csv.
     "A00": "Mathematics, Physics, Chemistry",
@@ -128,17 +138,20 @@ SERIES_STYLES: dict[str, dict[str, str]] = {
     "Hybrid": {"dash": "longdash", "symbol": "pentagon", "glyph": "⬟"},
 }
 
-# Design tokens for injected CSS (Light academic theme)
+# Design tokens for injected CSS. PM blue is reserved for percentile-mapping elements.
 UI_TOKENS: dict[str, str] = {
-    "bg": "#F6FAFF",
+    "bg": "#F6F8FB",
     "surface": "#FFFFFF",
-    "tint": "#EEF5FF",
+    "tint": "#EEF3FA",
     "primary": "#2563EB",
     "primary_hover": "#1D4ED8",
-    "text": "#1E293B",
-    "muted": "#475569",
-    "border": "#DCE6F5",
+    "text": "#17233A",
+    "muted": "#5A6880",
+    "border": "#DCE3ED",
 }
+
+FONT_FAMILY = "Be Vietnam Pro"
+CHART_FONT = f"{FONT_FAMILY}, system-ui, sans-serif"
 
 # Required V5 verbatim notes & footnotes
 F2_FOOTNOTE: str = (
@@ -176,7 +189,7 @@ RQ2_B00_NOTE: str = (
 )
 GLOBAL_CSS: str = (
     """<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap');
 
 :root {
 """
@@ -187,89 +200,87 @@ GLOBAL_CSS: str = (
     + """
 }
 
-html, body, [class*="css"] {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+html, body, [class*="css"], .stMarkdown, .stApp, button, input, select, textarea {
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   color: var(--up-text);
   font-variant-numeric: tabular-nums;
 }
 
-.stApp {
-  background-color: var(--up-bg);
-}
+.stApp { background-color: var(--up-bg); }
 
 .block-container {
-  max-width: 1120px;
-  padding-top: 1.25rem;
-  padding-bottom: 2.5rem;
+  max-width: 1080px;
+  padding-top: 1.5rem;
+  padding-bottom: 3rem;
 }
 
-h1, h2, h3 {
-  font-family: 'Nunito', 'Inter', sans-serif !important;
+h1, h2, h3, h4 {
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif !important;
   color: var(--up-text);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
-[role="tablist"] {
-  gap: 0.6rem;
-  background: transparent;
-  margin-bottom: 0.75rem;
-}
+/* App bar: product name on the left, the backtest disclaimer under it. */
+.up-appbar { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap;
+  border-bottom: 1px solid var(--up-border); padding-bottom: 0.75rem; margin-bottom: 0.5rem; }
+.up-appbar .up-name { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+.up-appbar .up-scope { color: var(--up-muted); font-size: 0.92rem; }
 
-[role="tab"][data-testid="stTab"] {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0.55rem 1.25rem !important;
-  border-radius: 999px !important;
-  background-color: var(--up-surface) !important;
-  border: 1.5px solid var(--up-border) !important;
-  color: var(--up-muted) !important;
-  font-family: 'Nunito', sans-serif !important;
-  font-weight: 700 !important;
-  font-size: 0.98rem !important;
-  transition: all 0.15s ease;
-}
+/* Top-level tabs: plain text with an underline for the current tab. */
+[data-testid="stTabs"] [role="tablist"] { gap: 1.5rem; border-bottom: 1px solid var(--up-border); }
+[data-testid="stTabs"] [role="tab"] { padding: 0.6rem 0.1rem; min-height: 44px; min-width: 44px; }
+[data-testid="stTabs"] [role="tab"] p { font-size: 1rem; font-weight: 600; color: var(--up-muted); }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] p { color: var(--up-text); }
+[data-testid="stTabs"] [data-baseweb="tab-highlight"] { background-color: var(--up-text); }
 
-[role="tab"][data-testid="stTab"]:hover {
-  border-color: var(--up-primary-hover) !important;
-  color: var(--up-primary-hover) !important;
-}
+/* Overview hero: the research question is the headline. */
+.up-hero { margin: 1.75rem 0 1.25rem; }
+.up-hero h1 { font-size: clamp(2rem, 4.2vw, 3rem); line-height: 1.1; font-weight: 700;
+  max-width: 20ch; margin: 0 0 0.9rem; padding: 0; }
+.up-lede { font-size: 1.1rem; line-height: 1.6; color: var(--up-muted); max-width: 62ch; }
+.up-pm { color: var(--up-primary); font-weight: 600; }
 
-[role="tab"][data-testid="stTab"][aria-selected="true"] {
-  background-color: var(--up-primary) !important;
-  border-color: var(--up-primary) !important;
-  color: var(--up-surface) !important;
-  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
-}
+/* "How it works": a real sequence, so the steps are numbered. */
+.up-steps { margin: 0; padding-left: 1.3rem; line-height: 1.6; }
+.up-steps li { margin-bottom: 0.85rem; padding-left: 0.25rem; }
+.up-steps li::marker { color: var(--up-primary); font-weight: 700; }
+.up-steps b { font-weight: 600; }
 
-[role="listbox"] [role="option"] {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
+/* Findings: one row per research question, separated by rules, not cards. */
+.up-finding { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.6fr) minmax(0, 0.95fr);
+  gap: 1.5rem; border-top: 1px solid var(--up-border); padding: 1.35rem 0; }
+.up-finding:last-of-type { border-bottom: 1px solid var(--up-border); }
+.up-q { font-weight: 600; line-height: 1.4; }
+.up-q small { display: block; color: var(--up-muted); font-weight: 500; font-size: 0.85rem; margin-bottom: 0.2rem; }
+.up-a { line-height: 1.6; }
+.up-fig { font-size: 1.7rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+.up-fig-label { color: var(--up-muted); font-size: 0.85rem; line-height: 1.4; margin-top: 0.25rem; }
+.up-note { color: var(--up-muted); font-size: 0.9rem; line-height: 1.55; max-width: 75ch; }
+
+/* Results takeaway sentence above each table. */
+.up-takeaway { font-size: 1.12rem; line-height: 1.55; max-width: 68ch; margin: 0.25rem 0 1rem; }
+
+[data-testid="stMetricValue"] { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; }
+[data-testid="stMetricLabel"] p { color: var(--up-muted); }
+
+[data-testid="stExpander"] details { border-color: var(--up-border); background: var(--up-surface); }
+
+[role="listbox"] [role="option"] { white-space: normal; overflow-wrap: anywhere; }
 
 .st-key-row-heads-up [data-testid="stAlert"] {
-  border: 1px solid var(--up-muted);
-  background-color: var(--up-tint);
+  border: 1px solid var(--up-border);
+  background-color: var(--up-surface);
   color: var(--up-text);
 }
 
-.st-key-technical-notes p {
-  max-width: 70ch;
-}
+.st-key-technical-notes p { max-width: 70ch; }
 
-:focus-visible {
-  outline: 3px solid var(--up-primary);
-  outline-offset: 2px;
-}
+:focus-visible { outline: 3px solid var(--up-primary); outline-offset: 2px; }
 
-@media (max-width: 640px) {
-  .block-container {
-    padding-left: 0.75rem;
-    padding-right: 0.75rem;
-  }
-  [role="tab"][data-testid="stTab"] {
-    padding: 0.45rem 0.9rem !important;
-    font-size: 0.9rem !important;
-  }
+@media (max-width: 720px) {
+  .block-container { padding-left: 0.9rem; padding-right: 0.9rem; }
+  .up-finding { grid-template-columns: 1fr; gap: 0.6rem; }
+  [data-testid="stTabs"] [role="tablist"] { gap: 0.9rem; }
 }
 </style>
 """

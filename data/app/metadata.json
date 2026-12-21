@@ -18,6 +18,7 @@
     "rq2_rows.csv": 288,
     "rq2_combo_stats.csv": 201,
     "rq3_summary.csv": 70,
-    "rq3_coef_importance.csv": 11
+    "rq3_coef_importance.csv": 11,
+    "rq1_stability.csv": 15
   }
 }

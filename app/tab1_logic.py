@@ -75,8 +75,15 @@ def get_filter_options(
     selected_program = _keep_or_first(program_ids, program_id)
 
     by_program = by_university.loc[by_university["program_id"] == selected_program]
+    # Year comes before combination: most programs have one forecast combination, and the
+    # alternate ones exist only in a single year, so the combination list depends on the year.
+    year_values = sorted(
+        int(value) for value in pd.to_numeric(by_program["year"], errors="coerce").dropna().unique()
+    )
+    selected_year = _keep_or_first(year_values, year)
+    by_year = by_program.loc[pd.to_numeric(by_program["year"], errors="coerce") == selected_year]
     combos_df = (
-        by_program.groupby("combo", as_index=False)["is_main"]
+        by_year.groupby("combo", as_index=False)["is_main"]
         .max()
         .sort_values(["is_main", "combo"], ascending=[False, True], kind="stable")
     )
@@ -91,15 +98,7 @@ def get_filter_options(
     ]
     combo_values = [item["combo"] for item in combos]
     selected_combo = _keep_or_first(combo_values, combo)
-
-    by_combo = by_program.loc[by_program["combo"] == selected_combo]
-    year_values = sorted(
-        int(value) for value in pd.to_numeric(by_combo["year"], errors="coerce").dropna().unique()
-    )
-    selected_year = _keep_or_first(year_values, year)
-    matches = by_combo.loc[
-        pd.to_numeric(by_combo["year"], errors="coerce") == selected_year
-    ] if selected_year is not None else by_combo.iloc[0:0]
+    matches = by_year.loc[by_year["combo"] == selected_combo]
 
     return {
         "universities": universities,

@@ -1,6 +1,8 @@
 """Streamlit UI for the overall-results, RQ2, and About views."""
 from __future__ import annotations
 
+from html import escape
+
 import pandas as pd
 import streamlit as st
 
@@ -13,6 +15,8 @@ try:
         RQ1_RQ3_NO_COMPARE_NOTE,
         RQ2_2025_NOTE,
         RQ2_B00_NOTE,
+        METRIC_HELP,
+        combo_full_label,
         field_label,
         format_number,
         method_label,
@@ -29,6 +33,8 @@ except ModuleNotFoundError:  # streamlit run app/webapp.py adds app/ to sys.path
         RQ1_RQ3_NO_COMPARE_NOTE,
         RQ2_2025_NOTE,
         RQ2_B00_NOTE,
+        METRIC_HELP,
+        combo_full_label,
         field_label,
         format_number,
         method_label,
@@ -124,11 +130,11 @@ def _render_metric_table(rows: pd.DataFrame, methods: tuple[str, ...], label: st
         table.rename(columns={"method": "Method", **METRIC_LABELS}),
         width="stretch",
         hide_index=True,
+        column_config={
+            METRIC_LABELS[key]: st.column_config.TextColumn(help=text)
+            for key, text in METRIC_HELP.items()
+        },
     )
-
-
-def _render_rq_conclusion(rows: pd.DataFrame, test_set: str) -> None:
-    st.info(tab2_logic.build_rq_conclusion(rows, test_set=test_set))
 
 
 def _render_highest_mae(
@@ -158,48 +164,25 @@ def _render_highest_mae(
     st.caption(f"{label}: " + "; ".join(details))
 
 
-def _render_f6(results: pd.DataFrame | None, rq3_bundle: dict[str, data_loader.LoadResult]) -> None:
-    st.subheader("Evaluation summary")
-    st.info(RQ1_RQ3_NO_COMPARE_NOTE)
-    if results is None:
-        return
+def _technical() -> bool:
+    """Technical view adds full tables, confidence intervals and checks."""
+    return bool(st.session_state.get("view_technical", False))
 
-    view = st.selectbox("Evaluation view", ("RQ1", "RQ3"), key="tab2_evaluation_view")
-    if view == "RQ1":
-        period = st.selectbox(
-            "RQ1 test period", _RQ1_PERIODS, key="tab2_rq1_period"
-        )
-        methods = METHOD_ORDER[:3]
-        test_set = "RQ1"
-    else:
-        period = "2024-2026"
-        methods = METHOD_ORDER
-        test_set = "RQ3"
 
+_ROBUSTNESS = (
+    ("drop_flag_cert2", "Without rows where certificate bonus points are added to the cutoff"),
+    ("drop_composite2026", "Without the six 2026 composite-score cutoffs"),
+)
+_SUBGROUPS = (
+    ("flag_cert0", "Schools that do not use language certificates"),
+    ("flag_cert1", "Certificates converted into the English score"),
+    ("flag_cert2", "Certificate bonus points added to the cutoff"),
+    ("formula_change1", "Rows where the admission formula or scale changed"),
+)
+
+
+def _render_ci_chart(results: pd.DataFrame, test_set: str, period: str) -> None:
     main_rows = _filtered_results(
-        results, analysis="main", test_set=test_set, subset="all", period=period
-    )
-    if main_rows is None:
-        return
-    if main_rows.empty:
-        st.info(f"No evaluation results for {view}, period {period}.")
-        return
-
-    if view == "RQ3":
-        try:
-            blocker = tab2_logic.check_rq3_equal_n(main_rows)
-        except ValueError as error:
-            st.error(f"RQ3 rendering blocked: {error}")
-            return
-        if blocker:
-            st.error(blocker)
-            return
-        st.info(RIDGE_HYBRID_SENSITIVITY_NOTE)
-
-    _render_rq_conclusion(main_rows, test_set)
-    _render_metric_table(main_rows, methods, f"{view} {period}")
-
-    main_diff_rows = _filtered_results(
         results, analysis="main", test_set=test_set, subset="all", period=period
     )
     sensitivity_rows = _filtered_results(
@@ -209,60 +192,52 @@ def _render_f6(results: pd.DataFrame | None, rq3_bundle: dict[str, data_loader.L
         subset="cluster_university",
         period=period,
     )
-    if main_diff_rows is None or sensitivity_rows is None:
+    if main_rows is None or sensitivity_rows is None:
         return
-    main_ci = main_diff_rows.loc[
-        main_diff_rows["metric"].eq("diff_MAE") & main_diff_rows["ci_lo"].notna()
-    ]
+    main_ci = main_rows.loc[main_rows["metric"].eq("diff_MAE") & main_rows["ci_lo"].notna()]
     sensitivity_ci = sensitivity_rows.loc[
         sensitivity_rows["metric"].eq("diff_MAE") & sensitivity_rows["ci_lo"].notna()
     ]
     if main_ci.empty and sensitivity_ci.empty:
-        st.info(f"No confidence intervals available for {view}, period {period}.")
-    else:
-        try:
-            st.plotly_chart(
-                charts.build_forest_plot(main_ci, sensitivity_ci),
-                width="stretch",
-            )
-        except ValueError as error:
-            st.error(f"{view} confidence intervals: {error}")
+        st.caption(f"No confidence intervals are stored for {test_set}, {period}.")
+        return
+    try:
+        st.plotly_chart(
+            charts.build_forest_plot(main_ci, sensitivity_ci),
+            width="stretch",
+            key=f"tab2-forest-{test_set}-{period}",
+        )
+        st.caption(
+            "A negative difference means the first method has the smaller error. "
+            "An interval that crosses 0 means the difference is within the margin of error."
+        )
+    except ValueError as error:
+        st.error(f"{test_set} confidence intervals: {error}")
 
+
+def _render_detail_expanders(
+    results: pd.DataFrame, test_set: str, period: str, methods: tuple[str, ...]
+) -> None:
     with st.expander("Robustness checks"):
-        for subset, title in (
-            ("drop_flag_cert2", "Exclude certificate-bonus rows (flag_cert = 2)"),
-            ("drop_composite2026", "Exclude 2026 composite-score rows"),
-        ):
+        for subset, title in _ROBUSTNESS:
             st.markdown(f"**{title}**")
             rows = _filtered_results(
-                results,
-                analysis="robustness",
-                test_set=test_set,
-                subset=subset,
-                period=period,
+                results, analysis="robustness", test_set=test_set, subset=subset, period=period
             )
             if rows is not None:
                 _render_metric_table(rows, methods, title)
 
-    for subset, title in (
-        ("flag_cert0", "No certificate points (flag_cert = 0)"),
-        ("flag_cert1", "Certificate replaces English (flag_cert = 1)"),
-        ("flag_cert2", "Certificate bonus points (flag_cert = 2)"),
-        ("formula_change1", "Formula changes"),
-    ):
-        with st.expander(f"Descriptive subgroup: {title}"):
+    with st.expander("Subgroups (descriptive only)"):
+        st.caption("Small groups; read these as description, not as tests.")
+        for subset, title in _SUBGROUPS:
+            st.markdown(f"**{title}**")
             rows = _filtered_results(
-                results,
-                analysis="descriptive",
-                test_set=test_set,
-                subset=subset,
-                period=period,
+                results, analysis="descriptive", test_set=test_set, subset=subset, period=period
             )
             if rows is not None:
                 _render_metric_table(rows, methods, title)
 
-    with st.expander("By field — Descriptive only"):
-        st.caption("Descriptive only; these subgroup results are not confirmatory.")
+    with st.expander("By field (descriptive only)"):
         field_names = sorted(results["field"].dropna().astype(str).unique())
         rendered_fields = 0
         for field in field_names:
@@ -279,162 +254,338 @@ def _render_f6(results: pd.DataFrame | None, rq3_bundle: dict[str, data_loader.L
                 st.markdown(f"**{field_label(field)}**")
                 _render_metric_table(rows, methods, f"{field_label(field)} subgroup")
         if rendered_fields == 0:
-            st.info(f"No by-field results for {view}, period {period}.")
+            st.caption(f"No by-field results for {test_set}, period {period}.")
 
-    if view == "RQ3":
-        with st.expander("RQ3 summary and model coefficients"):
-            summary = _bundle_frame(
-                rq3_bundle, "summary", "RQ3 summary", _RQ3_COLUMNS["summary"]
+
+def _render_rq_section(
+    results: pd.DataFrame, test_set: str, period: str, methods: tuple[str, ...]
+) -> bool:
+    main_rows = _filtered_results(
+        results, analysis="main", test_set=test_set, subset="all", period=period
+    )
+    if main_rows is None:
+        return False
+    if main_rows.empty:
+        st.info(f"No evaluation results for {test_set}, period {period}.")
+        return False
+    if test_set == "RQ3":
+        try:
+            blocker = tab2_logic.check_rq3_equal_n(main_rows)
+        except ValueError as error:
+            st.error(f"RQ3 rendering blocked: {error}")
+            return False
+        if blocker:
+            st.error(blocker)
+            return False
+    st.markdown(
+        f"<p class='up-takeaway'>{escape(tab2_logic.build_rq_conclusion(main_rows, test_set=test_set))}</p>",
+        unsafe_allow_html=True,
+    )
+    if _technical():
+        _render_metric_table(main_rows, methods, f"{test_set} {period}")
+        _render_ci_chart(results, test_set, period)
+    else:
+        points = main_rows.loc[main_rows["ci_lo"].isna()]
+        try:
+            st.plotly_chart(
+                charts.build_mae_bars(points, methods),
+                width="stretch",
+                key=f"tab2-bars-{test_set}-{period}",
+                config={"displayModeBar": False},
             )
-            if summary is not None:
-                if summary.empty:
-                    st.info("No rows available in rq3_summary.csv.")
-                else:
-                    summary_display = summary.copy()
-                    if "method" in summary_display:
-                        summary_display["method"] = summary_display["method"].map(method_label)
-                    if "metric" in summary_display:
-                        summary_display["metric"] = summary_display["metric"].replace(
-                            METRIC_LABELS
-                        )
-                    st.dataframe(
-                        summary_display.rename(columns={"method": "Method", "metric": "Metric"}),
-                        width="stretch",
-                        hide_index=True,
-                    )
-            coefficients = _bundle_frame(
-                rq3_bundle,
-                "coef_importance",
-                "RQ3 coefficient importance",
-                _RQ3_COLUMNS["coef_importance"],
+        except ValueError as error:
+            st.caption(str(error))
+        st.caption("Switch on Technical details (top right) for intervals, checks and subgroups.")
+    return True
+
+
+def _render_rq1(results: pd.DataFrame,
+                stability_res: data_loader.LoadResult | None = None) -> None:
+    st.subheader("Is PM more accurate than reusing past cutoffs?")
+    st.caption(
+        "B1, B2 and PM on the main rows: 36 programs a year. "
+        + RQ1_RQ3_NO_COMPARE_NOTE
+    )
+    period = st.segmented_control(
+        "Test years",
+        _RQ1_PERIODS,
+        default=_RQ1_PERIODS[0],
+        format_func=lambda value: value.replace("-", "–"),
+        key="tab2_rq1_period",
+    ) or _RQ1_PERIODS[0]
+    if not _render_rq_section(results, "RQ1", period, METHOD_ORDER[:3]):
+        return
+    st.markdown("#### When does PM win?")
+    st.markdown(
+        "PM assumes a cutoff keeps its rank among candidates. Splitting the 2023–2026 rows "
+        "by how far the cutoff's percentile actually moved shows that the assumption decides "
+        "the result: PM is clearly best when the rank holds and worst when it moves."
+    )
+    stability = stability_res.data if stability_res is not None and not stability_res.error else None
+    if isinstance(stability, pd.DataFrame):
+        try:
+            st.plotly_chart(
+                charts.build_stability_chart(stability),
+                width="stretch",
+                key="tab2-rq1-stability",
+                config={"displayModeBar": False},
             )
-            if coefficients is not None:
-                if coefficients.empty:
-                    st.info("No rows available in rq3_coef_importance.csv.")
-                else:
-                    st.dataframe(
-                        coefficients.rename_axis("feature").reset_index(),
-                        width="stretch",
-                        hide_index=True,
-                    )
+            st.caption(
+                "The shift uses the published cutoff, so it explains errors after the fact; "
+                "it cannot tell in advance which method to use. 2023–2026, n = 142."
+            )
+        except ValueError as error:
+            st.caption(f"Stability chart unavailable: {error}")
+    else:
+        st.caption("Stability chart unavailable: data/app/rq1_stability.csv could not be loaded.")
+    if _technical():
+        _render_detail_expanders(results, "RQ1", period, METHOD_ORDER[:3])
 
 
-def _render_f7(results: pd.DataFrame | None, rq2_bundle: dict[str, data_loader.LoadResult]) -> None:
-    st.subheader("RQ2: Error by year and combination")
+def _render_rq3(results: pd.DataFrame, rq3_bundle: dict[str, data_loader.LoadResult]) -> None:
+    st.subheader("Does machine learning improve the forecast?")
+    st.caption(
+        "All five methods on 2024–2026 (n = 108). Ridge and Hybrid need earlier years to "
+        "train, so they start in 2024."
+    )
+    if not _render_rq_section(results, "RQ3", "2024-2026", METHOD_ORDER):
+        return
+    st.caption(RIDGE_HYBRID_SENSITIVITY_NOTE)
+    st.markdown("#### What the models learned")
+    st.markdown(
+        "Both models lean mostly on last year's cutoff and its percentile, the same "
+        "information PM already uses. The field and score-shift features add little, which "
+        "fits the small gain over PM."
+    )
+    coefficients = _bundle_frame(
+        rq3_bundle,
+        "coef_importance",
+        "RQ3 coefficient importance",
+        _RQ3_COLUMNS["coef_importance"],
+    )
+    if coefficients is not None and not coefficients.empty:
+        try:
+            st.plotly_chart(
+                charts.build_coef_chart(coefficients),
+                width="stretch",
+                key="tab2-rq3-coef",
+                config={"displayModeBar": False},
+            )
+            field_rows = coefficients.loc[
+                [i for i in coefficients.index if str(i).startswith("field_")]
+            ]
+            field_max = float(field_rows.max().max()) if not field_rows.empty else float("nan")
+            st.caption(
+                "Average absolute standardised coefficient over the three test years. The six "
+                f"field indicators are each at most {field_max:.2f}. Small training sets "
+                "(71–140 rows) and strong regularisation in 2024–2025 make these indicative only."
+            )
+        except ValueError as error:
+            st.caption(f"Coefficient chart unavailable: {error}")
+    if not _technical():
+        return
+    _render_detail_expanders(results, "RQ3", "2024-2026", METHOD_ORDER)
+    with st.expander("All RQ3 summary rows"):
+        summary = _bundle_frame(rq3_bundle, "summary", "RQ3 summary", _RQ3_COLUMNS["summary"])
+        if summary is not None and not summary.empty:
+            summary_display = summary.copy()
+            summary_display["method"] = summary_display["method"].map(method_label)
+            summary_display["metric"] = summary_display["metric"].replace(METRIC_LABELS)
+            st.dataframe(
+                summary_display.rename(columns={"method": "Method", "metric": "Metric"}),
+                width="stretch",
+                hide_index=True,
+            )
+
+
+def _render_rq2(
+    results: pd.DataFrame | None,
+    rq2_bundle: dict[str, data_loader.LoadResult],
+    percentile_res: data_loader.LoadResult | None = None,
+) -> None:
+    st.subheader("Did the 2025 exam reform make cutoffs harder to forecast?")
+    st.caption("Main rows only: 36 programs a year. Descriptive analysis, no significance tests.")
     mae_by_year = _bundle_frame(
         rq2_bundle, "mae_by_year", "RQ2 MAE by year", _RQ2_COLUMNS["mae_by_year"]
     )
-    if mae_by_year is not None:
-        if mae_by_year.empty:
-            st.info("No rows available for RQ2 MAE by year.")
-        else:
-            try:
-                lines = tab2_logic.rq2_mae_lines(
-                    mae_by_year, results, include_ml=results is not None
-                )
-                differences = tab2_logic.rq2_mae_diff(mae_by_year)
-                if lines.empty:
-                    st.info("No yearly RQ2 MAE estimates are available.")
-                else:
-                    _render_highest_mae(
-                        mae_by_year,
-                        group_columns=("year",),
-                        label="Highest yearly MAE",
-                    )
-                    st.plotly_chart(
-                        charts.build_rq2_mae_chart(lines, differences),
-                        width="stretch",
-                    )
-            except ValueError as error:
-                st.error(f"RQ2 MAE by year: {error}")
-
     combo_df = _bundle_frame(
         rq2_bundle, "by_combo", "RQ2 by combination", _RQ2_COLUMNS["by_combo"]
     )
     regression_df = _bundle_frame(
         rq2_bundle, "regression", "RQ2 regression", _RQ2_COLUMNS["regression"]
     )
-    rows_df = _bundle_frame(
-        rq2_bundle, "rows", "RQ2 row-level data", _RQ2_COLUMNS["rows"]
-    )
-    if combo_df is not None and regression_df is not None:
-        if combo_df.empty:
-            st.info("No combination-level RQ2 rows are available.")
-        elif regression_df.empty:
-            st.info("No RQ2 regression rows are available.")
-        else:
-            show_rows = st.checkbox(
-                "Overlay row-level points from rq2_rows.csv",
-                value=False,
-                disabled=rows_df is None,
-                key="tab2_rq2_show_rows",
+    rows_df = _bundle_frame(rq2_bundle, "rows", "RQ2 row-level data", _RQ2_COLUMNS["rows"])
+
+    st.markdown("#### Errors jumped in 2025")
+    if mae_by_year is not None and not mae_by_year.empty:
+        try:
+            lines = tab2_logic.rq2_mae_lines(mae_by_year, results, include_ml=results is not None)
+            st.plotly_chart(charts.build_year_lines(lines), width="stretch",
+                            key="tab2-rq2-years-simple", config={"displayModeBar": False})
+            st.caption(
+                "Average miss of PM and B1 on the 36 main programs each year. Year by year the "
+                "PM − B1 gap is within the margin of error."
             )
-            try:
-                slopes = tab2_logic.rq2_slopes(regression_df)
-                figure = charts.build_rq2_combo_scatter(
-                    combo_df, slopes, rows_df, show_rows=show_rows
+        except ValueError as error:
+            st.error(f"RQ2 MAE by year: {error}")
+
+    st.markdown("#### PM missed most where the candidate pool changed most")
+    if combo_df is not None and not combo_df.empty:
+        try:
+            st.plotly_chart(charts.build_combo_bars(combo_df), width="stretch",
+                            key="tab2-rq2-combos", config={"displayModeBar": False})
+            st.caption(
+                "2025 only. With four combinations this is a pattern, not a test; B00 alone "
+                "drives most of it, and all six B00 programs are in Health."
+            )
+        except ValueError as error:
+            st.error(f"RQ2 combination chart: {error}")
+
+    _render_rq2_distribution(rq2_bundle, percentile_res)
+
+    if not _technical():
+        return
+    st.markdown("#### Technical detail")
+    if mae_by_year is not None and not mae_by_year.empty:
+        try:
+            lines = tab2_logic.rq2_mae_lines(mae_by_year, results, include_ml=results is not None)
+            differences = tab2_logic.rq2_mae_diff(mae_by_year)
+            with st.expander("All methods by year, with the PM − B1 interval"):
+                st.plotly_chart(charts.build_rq2_mae_chart(lines, differences),
+                                width="stretch", key="tab2-rq2-years")
+                _render_highest_mae(mae_by_year, group_columns=("year",),
+                                    label="Highest yearly MAE")
+        except ValueError as error:
+            st.error(f"RQ2 MAE by year: {error}")
+    if combo_df is not None and regression_df is not None and not combo_df.empty \
+            and not regression_df.empty:
+        try:
+            slopes = tab2_logic.rq2_slopes(regression_df)
+            with st.expander("Error against candidate-pool change, with slopes"):
+                st.plotly_chart(charts.build_rq2_2025_chart(combo_df, slopes),
+                                width="stretch", key="tab2-rq2-2025")
+                _render_highest_mae(combo_df, group_columns=("year", "combo_group"),
+                                    label="Highest combination MAE")
+                st.caption(RQ2_B00_NOTE)
+            with st.expander("All years by combination"):
+                st.caption(RQ2_2025_NOTE)
+                show_rows = st.checkbox("Show individual programs", value=False,
+                                        disabled=rows_df is None, key="tab2_rq2_show_rows")
+                st.plotly_chart(
+                    charts.build_rq2_combo_scatter(combo_df, slopes, rows_df, show_rows=show_rows),
+                    width="stretch", key="tab2-rq2-scatter",
                 )
-                st.plotly_chart(figure, width="stretch", key="tab2-rq2-scatter")
-                _render_highest_mae(
-                    combo_df,
-                    group_columns=("year", "combo_group"),
-                    label="Highest combination MAE",
-                )
-            except ValueError as error:
-                st.error(f"RQ2 combination scatter: {error}")
-    st.info(RQ2_2025_NOTE)
-    st.info(RQ2_B00_NOTE)
+        except ValueError as error:
+            st.error(f"RQ2 combination chart: {error}")
 
     with st.expander("Candidate counts and mean scores by combination"):
         stats = _bundle_frame(
             rq2_bundle, "combo_stats", "RQ2 combination statistics",
             _RQ2_COLUMNS["combo_stats"],
         )
-        if stats is not None:
-            if stats.empty:
-                st.info("No rows available for RQ2 combination statistics.")
-            else:
-                try:
-                    st.plotly_chart(
-                        charts.build_rq2_combo_stats_chart(stats),
-                        width="stretch",
-                    )
-                except ValueError as error:
-                    st.error(f"RQ2 combination statistics: {error}")
+        if stats is not None and not stats.empty:
+            try:
+                st.plotly_chart(
+                    charts.build_rq2_combo_stats_chart(stats),
+                    width="stretch",
+                    key="tab2-rq2-stats",
+                )
+            except ValueError as error:
+                st.error(f"RQ2 combination statistics: {error}")
 
 
-def render_about(forecasts_res: data_loader.LoadResult) -> None:
+def _render_rq2_distribution(
+    rq2_bundle: dict[str, data_loader.LoadResult],
+    percentile_res: data_loader.LoadResult | None,
+) -> None:
+    st.markdown("#### Who sat each combination changed")
+    st.markdown(
+        "From 2025 candidates chose their own subjects, so far fewer took every subject of "
+        "the old combinations. Pick a combination to compare who sat it in 2024 and 2025."
+    )
+    stats = _bundle_frame(
+        rq2_bundle, "combo_stats", "RQ2 combination statistics", _RQ2_COLUMNS["combo_stats"]
+    )
+    percentiles = (percentile_res.data if percentile_res is not None
+                   and isinstance(percentile_res.data, pd.DataFrame) else None)
+    if stats is None or percentiles is None:
+        st.caption("Distribution chart unavailable: percentile or combination data missing.")
+        return
+    combo = st.segmented_control(
+        "Combination",
+        ("A00", "B00", "C00", "D01"),
+        default="B00",
+        key="tab2_rq2_combo",
+    ) or "B00"
+    st.caption(combo_full_label(combo))
+    try:
+        st.plotly_chart(
+            charts.build_distribution_overlay(percentiles, stats, combo),
+            width="stretch",
+            key="tab2-rq2-dist",
+            config={"displayModeBar": False},
+        )
+        st.caption(
+            "Share of candidates at each total score (1-point bins, base formula of the "
+            "combination). Old-curriculum candidates (ct2006) are excluded in 2025."
+        )
+    except ValueError as error:
+        st.caption(f"Distribution chart unavailable: {error}")
+
+
+def render_method_notes(forecasts_res: data_loader.LoadResult) -> None:
+    """Methods, full notebook conclusions, glossary and technical notes."""
     st.subheader("About UniPath Vietnam")
     forecasts = forecasts_res.data
     if not forecasts_res.error and isinstance(forecasts, pd.DataFrame):
         st.caption(
-            f"Export coverage: {forecasts['program_id'].nunique()} programs · "
-            f"{forecasts['university'].nunique()} universities · "
-            f"{forecasts['field'].nunique()} fields"
+            f"Export coverage: {forecasts['program_id'].nunique()} programs, "
+            f"{forecasts['university'].nunique()} universities, "
+            f"{forecasts['field'].nunique()} fields."
         )
     else:
         st.caption("Export coverage is unavailable because forecast data could not be loaded.")
     st.markdown(about_content.PROJECT_OVERVIEW)
-    st.markdown("### Notebook conclusions (7a–7c)")
+    st.markdown("### Full conclusions from the analysis notebooks")
     for title, text in about_content.CONCLUSIONS.items():
         with st.expander(title):
             st.markdown(text)
     st.markdown("### Glossary")
-    for term, meaning in about_content.GLOSSARY.items():
-        st.markdown(f"**{term}** — {meaning}")
+    st.dataframe(
+        pd.DataFrame(
+            list(about_content.GLOSSARY.items()), columns=["Term", "Meaning"]
+        ),
+        width="stretch",
+        hide_index=True,
+    )
     with st.container(key="technical-notes"):
-        st.subheader("Technical notes")
+        st.markdown("### Technical notes")
         st.markdown(about_content.TECHNICAL_NOTES)
 
 
 @st.fragment
-def render_tab2(
+def render_results(
     results_res: data_loader.LoadResult,
     rq2_bundle: dict[str, data_loader.LoadResult],
     rq3_bundle: dict[str, data_loader.LoadResult],
+    stability_res: data_loader.LoadResult | None = None,
+    percentile_res: data_loader.LoadResult | None = None,
 ) -> None:
-    """Render the evaluation summary, RQ2 charts, and static project information."""
-    with st.spinner("Loading overall results..."):
-        results = _result_frame(results_res, "Evaluation results", _RESULT_COLUMNS)
-        _render_f6(results, rq3_bundle)
-        _render_f7(results, rq2_bundle)
+    """Results by research question, one sub-tab each."""
+    results = _result_frame(results_res, "Evaluation results", _RESULT_COLUMNS)
+    rq1, rq2, rq3 = st.tabs(
+        ["RQ1: PM vs past cutoffs", "RQ2: The 2025 reform", "RQ3: Machine learning"]
+    )
+    with rq1:
+        if results is not None:
+            _render_rq1(results, stability_res)
+    with rq2:
+        _render_rq2(results, rq2_bundle, percentile_res)
+    with rq3:
+        if results is not None:
+            _render_rq3(results, rq3_bundle)
+
+
+# Older names kept for callers and tests.
+render_tab2 = render_results
+render_about = render_method_notes
