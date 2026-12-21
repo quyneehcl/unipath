@@ -31,16 +31,32 @@ SEED = 2010
 # 1. Files: explicit table, not parsed from names
 # ---------------------------------------------------------------------------
 FILES = [
-    # file,                                year, round,   programme
-    ("du_lieu_diem_thi_2021.txt",           2021, "main",   2006),
-    ("du_lieu_diem_thi_2021_dot_2.txt",     2021, "dot2",   2006),
-    ("du_lieu_diem_thi_2022.txt",           2022, "main",   2006),
-    ("du_lieu_diem_thi_2023.txt",           2023, "main",   2006),
-    ("du_lieu_diem_thi_2024.txt",           2024, "main",   2006),
-    ("du-lieu-diem-thi-2025-ct2018.txt",    2025, "main",   2018),
-    ("du-lieu-diem-thi-2025-ct2006.txt",    2025, "ct2006", 2006),
-    ("du_lieu_diem_thi_2026 (2).txt",       2026, "main",   2018),
+    # file as named in github.com/sdgedfegw/du-lieu-diem-thi, year, round, programme
+    ("du_lieu_diem_thi_2021.csv",           2021, "main",   2006),
+    ("du_lieu_diem_thi_2021_dot_2.csv",     2021, "dot2",   2006),
+    ("du_lieu_diem_thi_2022.csv",           2022, "main",   2006),
+    ("du_lieu_diem_thi_2023.csv",           2023, "main",   2006),
+    ("du_lieu_diem_thi_2024.csv",           2024, "main",   2006),
+    ("du-lieu-diem-thi-2025-ct2018.csv",    2025, "main",   2018),
+    ("du-lieu-diem-thi-2025-ct2006.csv",    2025, "ct2006", 2006),
+    ("du_lieu_diem_thi_2026.csv",           2026, "main",   2018),
 ]
+# Older local copies used .txt names (same content); they are still accepted.
+LEGACY_NAMES = {
+    "du_lieu_diem_thi_2026.csv": "du_lieu_diem_thi_2026 (2).txt",
+}
+
+
+def raw_path(raw_dir: Path, name: str) -> Path:
+    """The source repo's file name, or the .txt name of an older local download."""
+    candidates = [name, LEGACY_NAMES.get(name, name.replace(".csv", ".txt"))]
+    for candidate in candidates:
+        if (raw_dir / candidate).exists():
+            return raw_dir / candidate
+    raise FileNotFoundError(
+        f"{raw_dir / name} not found. Download it from "
+        "https://github.com/sdgedfegw/du-lieu-diem-thi (see README, 'Raw exam scores')."
+    )
 
 # ---------------------------------------------------------------------------
 # 2. Raw column -> formula symbol (same symbols as cutoffs_clean.csv)
@@ -358,7 +374,7 @@ def main(argv=None):
     args.report.parent.mkdir(parents=True, exist_ok=True)
 
     for year in sorted({f[1] for f in FILES}):
-        parts = [load_file(args.raw / f, y, r, p, rep) for f, y, r, p in FILES if y == year]
+        parts = [load_file(raw_path(args.raw, f), y, r, p, rep) for f, y, r, p in FILES if y == year]
         d = clean_year(pd.concat(parts, ignore_index=True), year, rep)
         fl_summary(d, year, rep)
         stats.append(subject_stats(d, year))

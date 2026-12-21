@@ -31,7 +31,7 @@ _Progress log for steps 1–7, last updated 17 Dec 2026. The Step 8 Streamlit ap
 ```bash
 pip install -r requirements.txt
 python src/clean_cutoffs.py            # ~1 s
-python src/clean_scores.py             # ~2–3 min, needs the raw score files (see below)
+python src/clean_scores.py             # ~15 s, needs the raw score files (see below)
 python src/build_percentiles.py        # ~2–3 min, step 3
 python src/pm.py                       # ~5 s, step 4
 python src/baselines.py --check        # ~5 s, step 5a (B1 + B2)
@@ -44,14 +44,16 @@ python src/rq3_7c.py                   # ~2 s, step 7c tables and coefficient fi
 jupyter nbconvert --to notebook --execute --inplace notebooks/7a_rq1.ipynb notebooks/7b_rq2.ipynb notebooks/7c_rq3.ipynb
 ```
 
-Raw score files are not in git. Download them from the `sdgedfegw/du-lieu-diem-thi`
-repo into `data/diemthi21-26raw/`. The script expects these exact file names:
+Raw score files are not in git. Download them from
+[github.com/sdgedfegw/du-lieu-diem-thi](https://github.com/sdgedfegw/du-lieu-diem-thi) (Git LFS)
+into `data/diemthi21-26raw/`, keeping the source names; the README has a download command.
+The script expects these exact file names (older `.txt` copies are also accepted):
 
 ```
-du_lieu_diem_thi_2021.txt          du_lieu_diem_thi_2024.txt
-du_lieu_diem_thi_2021_dot_2.txt    du-lieu-diem-thi-2025-ct2018.txt
-du_lieu_diem_thi_2022.txt          du-lieu-diem-thi-2025-ct2006.txt
-du_lieu_diem_thi_2023.txt          du_lieu_diem_thi_2026 (2).txt
+du_lieu_diem_thi_2021.csv          du_lieu_diem_thi_2024.csv
+du_lieu_diem_thi_2021_dot_2.csv    du-lieu-diem-thi-2025-ct2018.csv
+du_lieu_diem_thi_2022.csv          du-lieu-diem-thi-2025-ct2006.csv
+du_lieu_diem_thi_2023.csv          du_lieu_diem_thi_2026.csv
 ```
 
 Both scripts stop with an error message if a check fails (wrong row count,
