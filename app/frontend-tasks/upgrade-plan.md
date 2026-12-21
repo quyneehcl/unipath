@@ -17,7 +17,7 @@ Giao cho agent: `Đọc app/frontend-tasks/ui-v2.5-plan.md, làm step S<nn>, ch�
 - [ ] **S00** (GĐ0) Chuẩn bị branch và mốc test
 - [x] **S01** (GĐ0) Dọn `GLOBAL_CSS`
 - [x] **S02** (GĐ0) Bật CSS
-- [ ] **S03** (GĐ0) Footer chịu lỗi
+- [x] **S03** (GĐ0) Footer chịu lỗi
 - [ ] **S04** (GĐ1) Helper format số và nhãn
 - [ ] **S05** (GĐ1) Nhãn plain English
 - [ ] **S06** (GĐ1) Đếm động và tên dài
@@ -75,11 +75,11 @@ Giao cho agent: `Đọc app/frontend-tasks/ui-v2.5-plan.md, làm step S<nn>, ch�
 
 **Giai đoạn:** GĐ0 · **File:** `app/webapp.py`, `tests/app/test_webapp.py`
 
-- [ ] Giữ việc đọc `commit`, `exported_at` từ `metadata.json`
-- [ ] Format `exported_at` dễ đọc; parse lỗi thì hiện chuỗi gốc
-- [ ] Thêm test cho ngày sai định dạng
+- [x] Giữ việc đọc `commit`, `exported_at` từ `metadata.json`
+- [x] Format `exported_at` dễ đọc; parse lỗi thì hiện chuỗi gốc
+- [x] Thêm test cho ngày sai định dạng
 
-**Xong khi:** Metadata thiếu hoặc sai không làm app crash.
+**Xong khi:** Metadata thiếu hoặc sai không làm app crash; 84 test app xanh.
 
 **Commit:** `fix: tolerate bad export timestamp`
 

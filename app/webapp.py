@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 import streamlit as st
 
 try:
@@ -14,6 +16,17 @@ except ModuleNotFoundError:  # streamlit run app/webapp.py adds app/ to sys.path
     import tab1  # type: ignore[no-redef]
     import tab2  # type: ignore[no-redef]
     from ui_constants import DISCLAIMER_TEXT, GLOBAL_CSS  # type: ignore[no-redef]
+
+
+def _format_exported_at(value: str) -> str:
+    try:
+        timestamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return value
+
+    if timestamp.tzinfo is None:
+        return timestamp.strftime("%b %d, %Y %H:%M")
+    return timestamp.astimezone(timezone.utc).strftime("%b %d, %Y %H:%M UTC")
 
 
 def main() -> None:
@@ -53,7 +66,9 @@ def main() -> None:
             "Metadata unavailable (data/app/metadata.json missing or invalid).")
     else:
         commit = str(meta_res.data.get("commit", "unknown"))
-        exported_at = str(meta_res.data.get("exported_at", "unknown"))
+        exported_at = _format_exported_at(
+            str(meta_res.data.get("exported_at", "unknown"))
+        )
         st.caption(f"Snapshot commit: {commit} | Exported: {exported_at}")
 
 
