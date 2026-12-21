@@ -2,14 +2,24 @@
 
 Read-only app for the 2023–2026 admission cutoff **backtest** results (not a forecast for the
 next admission year). It includes a Program explorer, Overall results, and About tab, with
-data-load diagnostics and export provenance. The UI implementation is complete locally; GitHub
-CI and deployment remain pending because the changes have not been pushed. See the
+data-load diagnostics and export provenance. The app is merged into `main` and tested by GitHub
+CI (`.github/workflows/frontend-ci.yml`). See the
 [frontend upgrade plan](frontend-tasks/upgrade-plan.md) for step status.
 
 ## Run locally
 
-From the repository root, run the app with the project virtual environment's interpreter (this
-does not depend on which Python VS Code's **Run Code** button selects):
+Requires Python 3.11 or later (`pandas==3.0.6`); CI uses Python 3.12. Run every command from
+the repository root.
+
+**macOS / Linux**
+
+```bash
+python3 -m pip install -r app/requirements.txt
+python3 -m streamlit run app/webapp.py
+```
+
+**Windows (PowerShell)**, with the project virtual environment's interpreter (this does not
+depend on which Python VS Code's **Run Code** button selects):
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r .\app\requirements.txt
@@ -20,11 +30,21 @@ Open the URL printed by Streamlit (normally `http://localhost:8501`). The shell 
 `data/app/` files are missing; it displays the affected file diagnostics instead of terminating.
 To regenerate the exports, run `python src/export_app.py` from a clean working tree.
 
-Install the test-only dependency and run the frontend tests:
+Install the test-only dependency and run the frontend tests. `pytest.ini` at the repository root
+puts the root on the import path, so a plain `pytest` also works.
+
+**macOS / Linux**
+
+```bash
+python3 -m pip install pytest
+python3 -m pytest tests/app -v
+```
+
+**Windows (PowerShell)**
 
 ```powershell
 python -m pip install pytest
-python -m pytest tests/app/ -v
+python -m pytest tests/app -v
 ```
 
 ## Streamlit Community Cloud
@@ -32,6 +52,7 @@ python -m pytest tests/app/ -v
 - **Repository:** `quyneehcl/unipath`, branch `main`
 - **Main file path:** `app/webapp.py`
 - **Runtime dependencies:** `app/requirements.txt`
+- **Python version:** choose 3.12 under *Advanced settings* (`pandas==3.0.6` needs 3.11 or later)
 
 ## Current modules
 

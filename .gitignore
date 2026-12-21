@@ -229,3 +229,6 @@ data/diemthi21-26raw/
 # macOS
 .DS_Store
 
+
+# Claude working files (local only)
+Claude outputs/
