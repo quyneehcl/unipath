@@ -7,11 +7,14 @@ import streamlit as st
 try:
     from app import about_content, charts, data_loader, tab2_logic
     from app.ui_constants import (
+        METRIC_LABELS,
         METHOD_ORDER,
         RIDGE_HYBRID_SENSITIVITY_NOTE,
         RQ1_RQ3_NO_COMPARE_NOTE,
         RQ2_2025_NOTE,
         RQ2_B00_NOTE,
+        format_number,
+        method_label,
     )
 except ModuleNotFoundError:  # streamlit run app/webapp.py adds app/ to sys.path
     import about_content
@@ -19,11 +22,14 @@ except ModuleNotFoundError:  # streamlit run app/webapp.py adds app/ to sys.path
     import data_loader
     import tab2_logic
     from ui_constants import (
+        METRIC_LABELS,
         METHOD_ORDER,
         RIDGE_HYBRID_SENSITIVITY_NOTE,
         RQ1_RQ3_NO_COMPARE_NOTE,
         RQ2_2025_NOTE,
         RQ2_B00_NOTE,
+        format_number,
+        method_label,
     )
 
 
@@ -32,7 +38,7 @@ _RESULT_COLUMNS = {
     "value", "ci_lo", "ci_hi", "significant", "n",
 }
 _RQ2_COLUMNS = {
-    "mae_by_year": {"year", "method", "MAE", "ci_lo", "ci_hi"},
+    "mae_by_year": {"year", "method", "n", "MAE", "ci_lo", "ci_hi"},
     "by_combo": {"year", "combo_group", "method", "n", "abs_dlogN", "MAE"},
     "regression": {
         "sample", "method", "year", "n_groups", "x_range", "slope", "intercept",
@@ -111,11 +117,47 @@ def _render_metric_table(rows: pd.DataFrame, methods: tuple[str, ...], label: st
     except ValueError as error:
         st.error(f"{label}: {error}")
         return
-    st.dataframe(table, width="stretch", hide_index=True)
+    table["method"] = table["method"].map(method_label)
+    st.dataframe(
+        table.rename(columns={"method": "Method", **METRIC_LABELS}),
+        width="stretch",
+        hide_index=True,
+    )
+
+
+def _render_rq_conclusion(rows: pd.DataFrame, test_set: str) -> None:
+    st.info(tab2_logic.build_rq_conclusion(rows, test_set=test_set))
+
+
+def _render_highest_mae(
+    rows: pd.DataFrame,
+    *,
+    group_columns: tuple[str, ...],
+    label: str,
+) -> None:
+    highest = tab2_logic.rq2_highest_mae(rows, group_columns=group_columns)
+    if highest.empty:
+        return
+    details = []
+    for _, row in highest.iterrows():
+        group = ", ".join(str(row[column]) for column in group_columns)
+        sample_size = pd.to_numeric(pd.Series([row["n"]]), errors="coerce").iloc[0]
+        if pd.notna(sample_size):
+            sample_size = float(sample_size)
+        n_text = (
+            f"n={int(sample_size)}" if pd.notna(sample_size) and sample_size.is_integer()
+            else f"n={sample_size:g}" if pd.notna(sample_size)
+            else "n unavailable"
+        )
+        details.append(
+            f"{method_label(str(row['method']))}, {group}: "
+            f"{format_number(float(row['MAE']), digits=3)} ({n_text})"
+        )
+    st.caption(f"{label}: " + "; ".join(details))
 
 
 def _render_f6(results: pd.DataFrame | None, rq3_bundle: dict[str, data_loader.LoadResult]) -> None:
-    st.subheader("F6 — Evaluation summary")
+    st.subheader("Evaluation summary")
     st.info(RQ1_RQ3_NO_COMPARE_NOTE)
     if results is None:
         return
@@ -152,6 +194,7 @@ def _render_f6(results: pd.DataFrame | None, rq3_bundle: dict[str, data_loader.L
             return
         st.info(RIDGE_HYBRID_SENSITIVITY_NOTE)
 
+    _render_rq_conclusion(main_rows, test_set)
     _render_metric_table(main_rows, methods, f"{view} {period}")
 
     main_diff_rows = _filtered_results(
@@ -245,7 +288,18 @@ def _render_f6(results: pd.DataFrame | None, rq3_bundle: dict[str, data_loader.L
                 if summary.empty:
                     st.info("No rows available in rq3_summary.csv.")
                 else:
-                    st.dataframe(summary, width="stretch", hide_index=True)
+                    summary_display = summary.copy()
+                    if "method" in summary_display:
+                        summary_display["method"] = summary_display["method"].map(method_label)
+                    if "metric" in summary_display:
+                        summary_display["metric"] = summary_display["metric"].replace(
+                            METRIC_LABELS
+                        )
+                    st.dataframe(
+                        summary_display.rename(columns={"method": "Method", "metric": "Metric"}),
+                        width="stretch",
+                        hide_index=True,
+                    )
             coefficients = _bundle_frame(
                 rq3_bundle,
                 "coef_importance",
@@ -264,7 +318,7 @@ def _render_f6(results: pd.DataFrame | None, rq3_bundle: dict[str, data_loader.L
 
 
 def _render_f7(results: pd.DataFrame | None, rq2_bundle: dict[str, data_loader.LoadResult]) -> None:
-    st.subheader("F7 — RQ2: Error by year and combination")
+    st.subheader("RQ2: Error by year and combination")
     mae_by_year = _bundle_frame(
         rq2_bundle, "mae_by_year", "RQ2 MAE by year", _RQ2_COLUMNS["mae_by_year"]
     )
@@ -280,6 +334,11 @@ def _render_f7(results: pd.DataFrame | None, rq2_bundle: dict[str, data_loader.L
                 if lines.empty:
                     st.info("No yearly RQ2 MAE estimates are available.")
                 else:
+                    _render_highest_mae(
+                        mae_by_year,
+                        group_columns=("year",),
+                        label="Highest yearly MAE",
+                    )
                     st.plotly_chart(
                         charts.build_rq2_mae_chart(lines, differences),
                         width="stretch",
@@ -314,12 +373,17 @@ def _render_f7(results: pd.DataFrame | None, rq2_bundle: dict[str, data_loader.L
                     combo_df, slopes, rows_df, show_rows=show_rows
                 )
                 st.plotly_chart(figure, width="stretch", key="tab2-rq2-scatter")
+                _render_highest_mae(
+                    combo_df,
+                    group_columns=("year", "combo_group"),
+                    label="Highest combination MAE",
+                )
             except ValueError as error:
                 st.error(f"RQ2 combination scatter: {error}")
     st.info(RQ2_2025_NOTE)
     st.info(RQ2_B00_NOTE)
 
-    with st.expander("F7.3 — Candidate counts and mean scores by combination"):
+    with st.expander("Candidate counts and mean scores by combination"):
         stats = _bundle_frame(
             rq2_bundle, "combo_stats", "RQ2 combination statistics",
             _RQ2_COLUMNS["combo_stats"],
@@ -337,8 +401,17 @@ def _render_f7(results: pd.DataFrame | None, rq2_bundle: dict[str, data_loader.L
                     st.error(f"RQ2 combination statistics: {error}")
 
 
-def _render_f8() -> None:
-    st.subheader("F8 — About and glossary")
+def render_about(forecasts_res: data_loader.LoadResult) -> None:
+    st.subheader("About UniPath Vietnam")
+    forecasts = forecasts_res.data
+    if not forecasts_res.error and isinstance(forecasts, pd.DataFrame):
+        st.caption(
+            f"Export coverage: {forecasts['program_id'].nunique()} programs · "
+            f"{forecasts['university'].nunique()} universities · "
+            f"{forecasts['field'].nunique()} fields"
+        )
+    else:
+        st.caption("Export coverage is unavailable because forecast data could not be loaded.")
     st.markdown(about_content.PROJECT_OVERVIEW)
     st.markdown("### Notebook conclusions (7a–7c)")
     for title, text in about_content.CONCLUSIONS.items():
@@ -347,8 +420,12 @@ def _render_f8() -> None:
     st.markdown("### Glossary")
     for term, meaning in about_content.GLOSSARY.items():
         st.markdown(f"**{term}** — {meaning}")
+    with st.container(key="technical-notes"):
+        st.subheader("Technical notes")
+        st.markdown(about_content.TECHNICAL_NOTES)
 
 
+@st.fragment
 def render_tab2(
     results_res: data_loader.LoadResult,
     rq2_bundle: dict[str, data_loader.LoadResult],
@@ -359,4 +436,3 @@ def render_tab2(
         results = _result_frame(results_res, "Evaluation results", _RESULT_COLUMNS)
         _render_f6(results, rq3_bundle)
         _render_f7(results, rq2_bundle)
-        _render_f8()

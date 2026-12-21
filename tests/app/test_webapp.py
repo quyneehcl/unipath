@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
 from app import data_loader
+from app.about_content import PROJECT_OVERVIEW
 from app.ui_constants import DISCLAIMER_TEXT
 
 
@@ -21,19 +23,31 @@ def test_webapp_renders_shell_and_loaded_data(sample_data_app: Path, monkeypatch
 
     assert not app.exception
     assert any(DISCLAIMER_TEXT in item.value for item in app.info)
-    assert [tab.label for tab in app.tabs] == ["By program", "Overall results"]
+    assert [tab.label for tab in app.tabs] == [
+        "Program explorer", "Overall results", "About",
+    ]
     assert any(
-        "Snapshot commit:" in item.value and "synthetic" in item.value
+        "Snapshot commit:" in item.value
+        and "synthetic" in item.value
+        and "Exported: Jan 01, 2026 00:00 UTC" in item.value
         for item in app.caption
     )
     selectbox_labels = [item.label for item in app.selectbox]
     assert selectbox_labels[:4] == [
-        "University", "Program", "Combination", "Test year",
+        "University", "Program", "Combination", "Admission year",
     ]
     assert "Evaluation view" in selectbox_labels
     assert "RQ1 test period" in selectbox_labels
     assert len(app.get("plotly_chart")) >= 2
     assert not app.error
+
+
+def test_webapp_coverage_caption_counts_distinct_programs_and_universities(
+    sample_data_app: Path, monkeypatch
+) -> None:
+    app = _run_app(sample_data_app, monkeypatch)
+
+    assert any("Covers 7 programs at 7 universities" == item.value for item in app.caption)
 
 
 def test_webapp_handles_missing_data_without_crashing(tmp_path: Path, monkeypatch) -> None:
@@ -47,4 +61,26 @@ def test_webapp_handles_missing_data_without_crashing(tmp_path: Path, monkeypatc
     assert any("forecasts.parquet" in error for error in errors)
     assert any("cutoffs.parquet" in error for error in errors)
     assert any("results.csv" in error for error in errors)
-    assert [tab.label for tab in app.tabs] == ["By program", "Overall results"]
+    assert [tab.label for tab in app.tabs] == [
+        "Program explorer", "Overall results", "About",
+    ]
+    assert not any("Covers" in item.value for item in app.caption)
+
+
+def test_project_overview_does_not_hard_code_project_coverage_counts() -> None:
+    assert "36 programs" not in PROJECT_OVERVIEW
+    assert "12 universities" not in PROJECT_OVERVIEW
+
+
+def test_webapp_preserves_unparseable_exported_at(
+    sample_data_app: Path, monkeypatch
+) -> None:
+    metadata_path = sample_data_app / "metadata.json"
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    metadata["exported_at"] = "not-a-timestamp"
+    metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
+
+    app = _run_app(sample_data_app, monkeypatch)
+
+    assert not app.exception
+    assert any("Exported: not-a-timestamp" in item.value for item in app.caption)

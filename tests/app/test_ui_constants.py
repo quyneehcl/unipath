@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pandas as pd
 
+from app import ui_constants
 from app.ui_constants import (
     DISCLAIMER_TEXT,
     F2_FOOTNOTE,
+    GLOBAL_CSS,
     METHOD_ORDER,
     RQ1_RQ3_NO_COMPARE_NOTE,
     RQ2_2025_NOTE,
@@ -15,7 +18,72 @@ from app.ui_constants import (
     SCALE_FORMULA_NOTE,
     SERIES_COLORS,
     SERIES_STYLES,
+    UI_TOKENS,
 )
+
+
+def test_shared_labels_cover_methods_metrics_and_known_combinations() -> None:
+    assert set(ui_constants.METHOD_LABELS) == set(METHOD_ORDER)
+    assert ui_constants.METHOD_LABELS["B1"] == "Baseline 1 (B1)"
+    assert ui_constants.METHOD_LABELS["PM"] == "Percentile mapping (PM)"
+    assert set(ui_constants.METRIC_LABELS) == {
+        "MAE", "within05", "MAE_p", "bias", "diff_MAE",
+    }
+    assert ui_constants.COMBO_HELP["A00"] == "Mathematics, Physics, Chemistry"
+    assert ui_constants.COMBO_HELP["D14"] == "Literature, History, English"
+
+
+def test_presentation_labels_handle_method_contrasts_and_unknown_combinations() -> None:
+    assert ui_constants.method_label("PM-B1") == "PM − B1"
+    assert ui_constants.method_label("Ridge - Hybrid") == "Ridge − Hybrid"
+    assert ui_constants.combo_label("A00") == "A00"
+    assert ui_constants.combo_label("X79") == "Subject group X79"
+
+
+def test_format_number_uses_two_or_three_decimals_and_unicode_minus() -> None:
+    assert ui_constants.format_number(20.456) == "20.46"
+    assert ui_constants.format_number(-0.456) == "−0.46"
+    assert ui_constants.format_number(-0.1236, digits=3) == "−0.124"
+    assert ui_constants.format_number(None) == "N/A"
+    assert ui_constants.format_number(float("nan")) == "N/A"
+
+
+def test_global_css_uses_theme_tokens_and_accessible_tab_styles() -> None:
+    assert '[role="tab"][data-testid="stTab"]' in GLOBAL_CSS
+    assert "min-width: 44px" in GLOBAL_CSS
+    assert "min-height: 44px" in GLOBAL_CSS
+    assert ":focus-visible" in GLOBAL_CSS
+    assert "font-variant-numeric: tabular-nums" in GLOBAL_CSS
+    assert ".up-" not in GLOBAL_CSS
+    assert "linear-gradient" not in GLOBAL_CSS
+    assert not {
+        "accent",
+        "accent_soft",
+        "mint",
+        "mint_soft",
+        "amber_bg",
+        "amber_border",
+        "amber_text",
+        "coral",
+        "coral_soft",
+    }.intersection(UI_TOKENS)
+
+    def relative_luminance(color: str) -> float:
+        channels = [int(color[index : index + 2], 16) / 255 for index in (1, 3, 5)]
+        linear = [
+            channel / 12.92
+            if channel <= 0.04045
+            else ((channel + 0.055) / 1.055) ** 2.4
+            for channel in channels
+        ]
+        return sum(weight * channel for weight, channel in zip((0.2126, 0.7152, 0.0722), linear))
+
+    text_luminance = relative_luminance(UI_TOKENS["muted"])
+    tint_luminance = relative_luminance(UI_TOKENS["tint"])
+    contrast_ratio = (max(text_luminance, tint_luminance) + 0.05) / (
+        min(text_luminance, tint_luminance) + 0.05
+    )
+    assert contrast_ratio >= 4.5
 
 
 def test_ui_constants_match_v5_copy_and_series_contract() -> None:
@@ -54,6 +122,25 @@ def test_ui_constants_match_v5_copy_and_series_contract() -> None:
         "0.19 in |ΔlogN|, so neither slope is stable. Slopes are descriptive only; only 2025 "
         "slopes on all four combinations are shown as interpretable."
     )
+
+
+def test_ridge_chart_color_has_contrast_on_white() -> None:
+    color = SERIES_COLORS["Ridge"]
+
+    def relative_luminance(value: str) -> float:
+        channels = [int(value[index : index + 2], 16) / 255 for index in (1, 3, 5)]
+        linear = [
+            channel / 12.92
+            if channel <= 0.04045
+            else ((channel + 0.055) / 1.055) ** 2.4
+            for channel in channels
+        ]
+        return sum(weight * channel for weight, channel in zip((0.2126, 0.7152, 0.0722), linear))
+
+    contrast_ratio = 1.05 / (relative_luminance(color) + 0.05)
+
+    assert color == "#C2410C"
+    assert contrast_ratio >= 3
 
 
 def test_sample_data_app_has_synthetic_schema_matched_exports(sample_data_app) -> None:
@@ -143,3 +230,52 @@ def test_sample_data_app_has_synthetic_schema_matched_exports(sample_data_app) -
     assert not tables["rq2_regression.csv"].empty
     assert not tables["rq2_rows.csv"].empty
     assert not tables["rq3_coef_importance.csv"].empty
+
+
+def test_about_headline_numbers_match_app_exports() -> None:
+    from app import about_content
+
+    data_dir = Path(__file__).resolve().parents[2] / "data" / "app"
+    forecasts = pd.read_parquet(data_dir / "forecasts.parquet")
+    results = pd.read_csv(data_dir / "results.csv", encoding="utf-8-sig")
+    rq2 = pd.read_csv(data_dir / "rq2_mae_by_year.csv", encoding="utf-8-sig")
+
+    assert (
+        forecasts["program_id"].nunique(),
+        forecasts["university"].nunique(),
+        forecasts["field"].nunique(),
+    ) == (36, 12, 6)
+    rq1_mae = results.loc[
+        results["analysis"].eq("main")
+        & results["test_set"].eq("RQ1")
+        & results["subset"].eq("all")
+        & results["period"].eq("2023-2026")
+        & results["year"].astype(str).eq("all")
+        & results["field"].eq("all")
+        & results["metric"].eq("MAE")
+        & results["ci_lo"].isna()
+    ]
+    assert "n=144" in about_content.CONCLUSIONS["RQ1 — Notebook 7a"]
+    for _, row in rq1_mae.iterrows():
+        assert f"{row['value']:.3f}" in about_content.CONCLUSIONS["RQ1 — Notebook 7a"]
+    rq3_mae = results.loc[
+        results["analysis"].eq("main")
+        & results["test_set"].eq("RQ3")
+        & results["subset"].eq("all")
+        & results["period"].eq("2024-2026")
+        & results["year"].astype(str).eq("all")
+        & results["field"].eq("all")
+        & results["metric"].eq("MAE")
+        & results["ci_lo"].isna()
+    ]
+    for _, row in rq3_mae.iterrows():
+        assert f"{row['value']:.3f}" in about_content.CONCLUSIONS["RQ3 — Notebook 7c"]
+    assert "n=108" in about_content.CONCLUSIONS["RQ3 — Notebook 7c"]
+
+    for year in (2025, 2026):
+        pm = rq2.loc[
+            rq2["year"].eq(year) & rq2["method"].eq("PM") & rq2["ci_lo"].isna(),
+            "MAE",
+        ].iloc[0]
+        assert f"{pm:.3f}" in about_content.CONCLUSIONS["RQ2 — Notebook 7b"]
+    assert "not stored in `data/app/`" in about_content.TECHNICAL_NOTES

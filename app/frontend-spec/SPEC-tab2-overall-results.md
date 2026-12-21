@@ -1,4 +1,4 @@
-# Spec: `tab2-overall-results` — Overall Results, RQ2 & About (F6–F8) — V5
+# Spec: `tab2-overall-results` — Overall Results and RQ2 — V5
 
 ## Assumptions
 1. **`results.csv` schema:** Assumed to have columns `analysis`, `test_set`, `subset`, `period`, `year`, `field`, `method`, `metric` (or wide metric columns `MAE`, `within05`, `MAE_p`, `bias`, `diff_MAE`), `n`, `estimate`/`value`, `ci_lo`, `ci_hi`, `significant`. Exact column names will be locked once a sample `reports/results.csv` is inspected.
@@ -6,10 +6,10 @@
 3. **F8 content source:** Notebook conclusions (`7a`, `7b`, `7c`) are not present in `c:\streamlit` yet; F8 will be drafted with strict placeholders tied to the V4 requirements and populated verbatim from `7a/7b/7c` before final sign-off.
 
 ## Objective
-Present the aggregate empirical findings of the UniPath Vietnam study in Tab 2 (`Overall results`):
+Present the aggregate empirical findings of the UniPath Vietnam study in the `Overall results` tab:
 - **F6:** RQ1 and RQ3 evaluation tables (with exact per-metric `n` and `RQ3` equal-`n` blocker check), `diff_MAE` forest plots, `cluster_university` sensitivity comparison, and collapsible robustness/descriptive blocks.
 - **F7:** RQ2 longitudinal error breakdown (`F7.1`), combination-level error vs `|Δlog N|` scatter with stored regression lines (`F7.2`), and optional 2021–2026 candidate volume/mean shift (`F7.3`).
-- **F8:** Project overview, RQs, method summary, limitations, and notebook-aligned conclusions.
+- Project overview, notebook conclusions, and technical notes are in the separate `About` tab.
 
 ## Tech Stack & Dependencies
 - Consumes `app-shell-data` (`load_results`, `load_rq2_bundle`, `load_rq3_bundle`, `SERIES_COLORS`, `SERIES_STYLES`).
@@ -24,9 +24,9 @@ pytest tests/app/test_tab2_logic.py -v
 ## Project Structure
 ```text
 app/
-├── tab2.py              # Tab 2 layout: F6 Evaluation summary, F7 RQ2 section, F8 About section
+├── tab2.py              # Overall results and About tab layouts
 ├── charts.py            # Adds build_forest_plot (F6), build_rq2_mae_chart (F7.1), build_rq2_scatter (F7.2), build_rq2_combo_stats (F7.3)
-└── about_content.py     # Structured markdown/copy for F8 (synced to notebooks 7a/7b/7c)
+└── about_content.py     # Structured About copy (synced to notebooks 7a/7b/7c)
 tests/
 └── app/
     └── test_tab2_logic.py
@@ -92,13 +92,14 @@ def filter_results(
     2. `"Dropping B00 flips the sign of PM's slope (0.98 → −1.67); B1's slope stays positive but grows from 0.46 to 4.24. Without B00 the remaining three combinations span only 0.19 in |ΔlogN|, so neither slope is stable. Slopes are descriptive only; only 2025 slopes on all four combinations are shown as interpretable."`
 - **F7.3 — Combination Stats 2021–2026 (optional/collapsible):** Candidate volume `N` and mean score per combination from `rq2_combo_stats.csv` to illustrate the 2025 distribution break.
 
-### F8 — About the Project
-- Structured overview section inside Tab 2 (or dedicated sub-section at bottom of Tab 2 per layout spec: `Tab 2 (F6 → F7 → F8)`):
+### About tab
+- Structured overview in a separate third top-level tab:
   - Project goal & backtest scope (36 programs, 12 universities, 6 fields, 2023–2026).
   - Research Questions (RQ1, RQ2, RQ3).
   - 5-method summary (`B1`, `B2`, `PM`, `Ridge`, `Hybrid`).
   - Key limitations (no 2027 forecast, formula changes, certificate conversions/bonuses, 2026 composite scores, university clustering sensitivity).
   - Conclusions matching notebooks `7a/7b/7c` at the exported commit; repo link if permitted.
+  - Technical notes use a readable line width of 65–75ch and identify notebook-only values not stored in `data/app/`.
 
 ## Testing Strategy
 - Unit tests in `tests/app/test_tab2_logic.py`:
@@ -119,7 +120,7 @@ def filter_results(
 2. F6 forest plot shows `program_id` vs `cluster_university` sensitivity side-by-side with the Ridge − Hybrid note.
 3. RQ3 blocker prevents rendering if methods have unequal `n`.
 4. F7.1 and F7.2 render strictly from `rq2_*.csv` with the 2025 `x_range` caveat and optional `rq2_rows.csv` overlay.
-5. F8 contains no claims beyond notebooks `7a/7b/7c` and renders cleanly on desktop and mobile.
+5. About contains no claims beyond notebooks `7a/7b/7c`, verifies exported headline numbers against `data/app/`, and renders cleanly on desktop and mobile.
 
 ## Out of Scope (Deferred)
 - Interactive re-bootstrapping or custom subset selection beyond exported `results.csv` slices.

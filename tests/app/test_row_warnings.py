@@ -32,18 +32,22 @@ def test_empty_rows_produce_no_warnings() -> None:
 
 
 def test_non_main_warning_formats_nullable_string_offset(forecasts: pd.DataFrame) -> None:
-    warning = _warnings(_case(forecasts, "simultaneous"))["non_main"]
+    row_warning = next(
+        item for item in row_warnings.build_warnings(_case(forecasts, "simultaneous"))
+        if item.code == "non_main"
+    )
 
-    assert "Non-main combination" in warning
-    assert "offset: +0.50 so với A00" in warning
-    assert "Not counted in the results." in warning
+    assert row_warning.section == "Why this row is different"
+    assert "alternate combination's cutoff" in row_warning.text
+    assert "offset: +0.50 so với A00" in row_warning.text
+    assert "excluded from overall results" in row_warning.text
 
 
 def test_formula_change_warning_covers_the_selected_rows(forecasts: pd.DataFrame) -> None:
     warning = _warnings(_case(forecasts, "formula-change"))["formula_change"]
 
-    assert "formula or scale changed" in warning
-    assert "Ridge/Hybrid were not trained" in warning
+    assert "admission formula or score scale changed" in warning
+    assert "Ridge and Hybrid have no training row" in warning
 
 
 def test_certificate_warnings_distinguish_both_flags(forecasts: pd.DataFrame) -> None:
@@ -51,7 +55,7 @@ def test_certificate_warnings_distinguish_both_flags(forecasts: pd.DataFrame) ->
     cert2_rows = _case(forecasts, "certificate-2")
 
     assert "flag_cert1" in warnings
-    assert "PM may forecast too low" in warnings["flag_cert1"]
+    assert "PM may underpredict" in warnings["flag_cert1"]
     assert "flag_cert2" in _warnings(cert2_rows)
     assert "same basis" in _warnings(cert2_rows)["flag_cert2"]
     assert "too low" not in _warnings(cert2_rows)["flag_cert2"]
@@ -60,8 +64,8 @@ def test_certificate_warnings_distinguish_both_flags(forecasts: pd.DataFrame) ->
 def test_composite_warning_explains_robustness_exclusion(forecasts: pd.DataFrame) -> None:
     warning = _warnings(_case(forecasts, "composite"))["composite"]
 
-    assert "2026 composite admission score" in warning
-    assert "Dropped in the robustness check." in warning
+    assert "2026 cutoff is a composite admission score" in warning
+    assert "omitted from the robustness check" in warning
 
 
 def test_actual_clamped_warning_distinguishes_main_and_non_main_rows(
@@ -70,10 +74,14 @@ def test_actual_clamped_warning_distinguishes_main_and_non_main_rows(
     main_warning = _warnings(_case(forecasts, "actual-clamped"))["p_actual_clamped"]
     non_main_warning = _warnings(_case(forecasts, "simultaneous"))["p_actual_clamped"]
 
-    assert "Excluded from MAE_p" in main_warning
-    assert "kept in MAE" in main_warning
-    assert "only the edge of the table" in non_main_warning
+    assert "clamped at the table edge" in main_warning
+    assert "exclude this row from MAE_p" in main_warning
+    assert "edge of the table" in non_main_warning
     assert "kept in MAE" not in non_main_warning
+    assert next(
+        item for item in row_warnings.build_warnings(_case(forecasts, "actual-clamped"))
+        if item.code == "p_actual_clamped"
+    ).section == "Note"
 
 
 def test_clamped_warning_lists_each_affected_method_in_method_order(
@@ -87,8 +95,8 @@ def test_clamped_warning_lists_each_affected_method_in_method_order(
         "clamped_B1",
         "clamped_B2",
     ]
-    assert "B1's forecast is outside" in warnings["clamped_B1"]
-    assert "B2's forecast is outside" in warnings["clamped_B2"]
+    assert "B1's forecast was clamped" in warnings["clamped_B1"]
+    assert "B2's forecast was clamped" in warnings["clamped_B2"]
 
 
 @pytest.mark.parametrize(
@@ -106,7 +114,7 @@ def test_fallback_warning_lists_affected_methods(
 
     warning = _warnings(rows)["fallback"]
 
-    assert "uses last year's main combination" in warning
+    assert "use the prior year's main combination" in warning
     assert "B1, B2, PM, Ridge, Hybrid" in warning
 
 
@@ -124,6 +132,10 @@ def test_simultaneous_flags_return_every_applicable_warning(forecasts: pd.DataFr
         "clamped_PM",
         "fallback",
     ]
+    warnings = row_warnings.build_warnings(rows)
+    assert all(item.section in {"Why this row is different", "Note"} for item in warnings)
+    assert next(item for item in warnings if item.code == "clamped_PM").section == "Note"
+    assert not any("less reliable" in item.text.lower() for item in warnings)
 
 
 def test_row_warnings_import_does_not_shadow_stdlib_warnings() -> None:

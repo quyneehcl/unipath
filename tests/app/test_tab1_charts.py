@@ -5,6 +5,7 @@ import pytest
 
 from app import charts
 from app.tab1_logic import build_pm_explanation
+from app.ui_constants import METHOD_LABELS
 
 
 @pytest.fixture
@@ -49,17 +50,22 @@ def test_cutoff_history_preserves_gaps_styles_and_hover_fields(chart_data) -> No
     )
 
     traces = {trace.name: trace for trace in fig.data}
+    assert traces["Actual"].visible is True
+    assert traces[METHOD_LABELS["B1"]].visible is True
+    assert traces[METHOD_LABELS["PM"]].visible is True
+    for method in ("B2", "Ridge", "Hybrid"):
+        assert traces[METHOD_LABELS[method]].visible == "legendonly"
     for trace in traces.values():
         assert trace.connectgaps is False
     for method in ("Ridge", "Hybrid"):
-        trace = traces[method]
+        trace = traces[METHOD_LABELS[method]]
         year_index = list(trace.x).index(2023)
         assert pd.isna(trace.y[year_index])
         assert trace.line.dash
         assert trace.marker.symbol
     assert "Year" in traces["Actual"].hovertemplate
-    assert "scale" in traces["B1"].hovertemplate
-    assert "Error" in traces["B1"].hovertemplate
+    assert "scale" in traces[METHOD_LABELS["B1"]].hovertemplate
+    assert "Error" in traces[METHOD_LABELS["B1"]].hovertemplate
     assert needs_note is False
 
 
@@ -81,19 +87,26 @@ def test_cutoff_history_requests_scale_formula_note(chart_data, reason: str) -> 
     assert needs_note is True
 
 
-def test_pm_mapping_uses_native_scales_and_top_share_percent(chart_data) -> None:
+def test_pm_mapping_returns_two_native_scale_figures_and_keeps_top_share(chart_data) -> None:
     _, _, percentiles = chart_data
 
-    fig, error, off_curve = charts.build_pm_mapping_chart(_pm_row(), percentiles)
+    figures, error, off_curve = charts.build_pm_mapping_chart(_pm_row(), percentiles)
 
     assert error is None
     assert off_curve is False
-    assert fig.layout.xaxis.title.text == "Score (scale 30)"
-    assert fig.layout.xaxis2.title.text == "Score (scale 40)"
-    assert fig.layout.yaxis.title.text == "Top p%"
-    assert fig.layout.yaxis.tickformat == ".0%"
-    assert any(shape.y0 == 0.05 and shape.y1 == 0.05 for shape in fig.layout.shapes)
-    predicted = next(trace for trace in fig.data if trace.name == "PM forecast")
+    assert figures is not None
+    previous, current = figures
+    assert previous.layout.xaxis.title.text == "Score (scale 30)"
+    assert current.layout.xaxis.title.text == "Score (scale 40)"
+    for figure in figures:
+        assert figure.layout.yaxis.title.text == "Top p%"
+        assert figure.layout.yaxis.range == (0, 1)
+        assert figure.layout.yaxis.tickformat == ".0%"
+        assert figure.layout.legend.title.text == "Percentile mapping"
+        assert figure.layout.font.family == "Inter, sans-serif"
+        assert all(trace.hovertemplate for trace in figure.data)
+        assert any(shape.y0 == 0.05 and shape.y1 == 0.05 for shape in figure.layout.shapes)
+    predicted = next(trace for trace in current.data if trace.name == "PM forecast")
     assert list(predicted.y) == [0.05]
     assert 0.95 not in predicted.y
 
@@ -102,11 +115,14 @@ def test_clamped_actual_is_omitted_and_explained(chart_data) -> None:
     _, _, percentiles = chart_data
     row = _pm_row(p_actual_clamped=1)
 
-    fig, error, _ = charts.build_pm_mapping_chart(row, percentiles)
+    figures, error, _ = charts.build_pm_mapping_chart(row, percentiles)
     explanation = build_pm_explanation(row)
 
     assert error is None
-    assert "Actual cutoff" not in {trace.name for trace in fig.data}
+    assert figures is not None
+    assert "Actual cutoff" not in {
+        trace.name for figure in figures for trace in figure.data
+    }
     assert any("exceeds the distribution max" in note for note in explanation["special_cases"])
 
 
@@ -138,9 +154,9 @@ def test_pm_mapping_returns_diagnostic_for_missing_distribution(
 ) -> None:
     _, _, percentiles = chart_data
 
-    fig, error, off_curve = charts.build_pm_mapping_chart(_pm_row(**overrides), percentiles)
+    figures, error, off_curve = charts.build_pm_mapping_chart(_pm_row(**overrides), percentiles)
 
-    assert fig is None
+    assert figures is None
     assert error is not None
     assert missing_key in error
     assert off_curve is False

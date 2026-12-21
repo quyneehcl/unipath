@@ -36,7 +36,7 @@ rg -n "from src|import src" app/
 ## Project Structure
 ```text
 app/
-├── webapp.py            # Page config, header, required disclaimer, 2-tab shell, footer
+├── webapp.py            # Page config, header, required disclaimer, 3-tab shell, footer
 ├── data_loader.py       # LRU-cached loaders, schema/metadata validation, LoadResult
 ├── ui_constants.py      # Fixed method order, colors, line/marker styles, copy constants
 ├── requirements.txt     # Minimal pinned runtime deps (streamlit, pandas, pyarrow, plotly)
@@ -92,7 +92,7 @@ def validate_columns(df: pd.DataFrame, required: tuple[str, ...], filename: str)
   - Duplicate `(method, year, program_id, combo)` key in `forecasts.parquet` is flagged cleanly.
   - Static check verifying zero `src` imports in `app/`.
 - **Manual/UI checks:**
-  - `streamlit run app/webapp.py` renders Header + Disclaimer + 2 Tabs + Footer (`commit`, `exported_at`) cleanly on desktop and mobile widths.
+  - `streamlit run app/webapp.py` renders Header + Disclaimer + 3 Tabs + Footer (`commit`, `exported_at`) cleanly on desktop and mobile widths.
 
 ## Boundaries
 - **Always:**
@@ -110,7 +110,7 @@ def validate_columns(df: pd.DataFrame, required: tuple[str, ...], filename: str)
 
 ## Success Criteria
 1. Running `streamlit run app/webapp.py` shows title and exact disclaimer `"These are 2023–2026 backtest results, not a forecast for the next admission year."` above the tabs without scrolling.
-2. Two top-level tabs exist: `"By program"` and `"Overall results"`.
+2. Three top-level tabs exist: `"Program explorer"`, `"Overall results"`, and `"About"`.
 3. Footer displays `commit` and `exported_at` read from `data/app/metadata.json` (or explicit missing-metadata warning if absent).
 4. Removing or corrupting any single file in `data/app/` surfaces an error naming that file/column and leaves unaffected sections running.
 5. `app/requirements.txt` contains only pinned `streamlit`, `pandas`, `pyarrow`, `plotly`, and `rg "src"` inside `app/` returns zero `src` imports.

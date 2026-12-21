@@ -2,9 +2,9 @@
 
 PROJECT_OVERVIEW = """\
 UniPath Vietnam evaluates methods for forecasting university-program cutoffs from
-previous admission years. This read-only backtest covers 36 programs at 12 universities
-across six fields, using test years 2023–2026. It is retrospective evidence, not a forecast
-for the next admission year.
+previous admission years. This read-only backtest covers the programs in the exported data
+for test years 2023–2026. It is retrospective evidence, not a forecast for the next admission
+year.
 
 ### Research questions
 
@@ -33,10 +33,22 @@ measured using the realised cutoff, so it explains errors after the fact and can
 method in advance. No 2027 forecast is produced.
 """
 
+TECHNICAL_NOTES = """\
+The app reads precomputed, read-only exports from `data/app/`; it does not retrain models or
+recompute metrics, confidence intervals, percentiles, or regressions. RQ1 evaluates 2023–2026
+(n=144); RQ3 evaluates 2024–2026 (n=108). RQ2 year and combination summaries use their
+exported sample sizes.
+
+Notebook-only subgroup estimates, candidate-pool summaries, and sensitivity details in the
+conclusions are drawn from notebooks 7a–7c and are not stored in `data/app/`. They are
+presented as retrospective analysis, not as values recalculated by the app.
+"""
+
 CONCLUSIONS = {
     "RQ1 — Notebook 7a": """\
-On average, **PM is not shown to be more accurate than simply reusing last year's cutoff**:
-it has the lowest error, but the difference is small and not statistically significant. It
+For RQ1 (2023–2026, n=144), PM has the lowest MAE (0.814; B2 0.833; B1 0.875), but **is
+not shown to be more accurate than simply reusing last year's cutoff**: the difference is
+small and not statistically significant. It
 is not worse either: no comparison favours a baseline. PM looks better in two specific
 situations: (1) when a school **changes its scoring formula**, where PM handles the change
 automatically (exploratory: 5 rows, 2 universities), and (2) when the cutoff **keeps its
@@ -94,7 +106,9 @@ programs, which the data cannot separate.
 """,
     "RQ3 — Notebook 7c": """\
 **Overall.** Hybrid has the lowest MAE of the five methods (0.841 vs 0.852 for PM), but the
-difference is small and its CI includes zero. Hybrid − PM = −0.011 [−0.073, 0.050], so ML
+difference is small and its CI includes zero. For RQ3 (2024–2026, n=108), MAE is 0.841 for
+Hybrid, 0.852 for PM, 0.898 for B2, 0.925 for B1, and 0.965 for Ridge. Hybrid − PM =
+−0.011 [−0.073, 0.050], so ML
 correction is **not shown** to improve PM. Ridge alone has a higher MAE than PM (0.965) and
 underpredicts, but Ridge − PM = +0.113 [−0.032, 0.245] also includes zero. Ridge − Hybrid =
 +0.124 [0.001, 0.233] with programs as clusters: the CI lies just above zero, so by the

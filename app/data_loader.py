@@ -18,9 +18,9 @@ import numpy as np
 import pandas as pd
 
 try:
-    from app.ui_constants import METHOD_ORDER
+    from app.ui_constants import METHOD_ORDER, combo_label
 except ModuleNotFoundError:  # when app/ is on sys.path
-    from ui_constants import METHOD_ORDER
+    from ui_constants import METHOD_ORDER, combo_label
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "app"
 
@@ -269,7 +269,11 @@ def combos(fc: pd.DataFrame, program_id: str) -> pd.DataFrame:
     A combination counts as main if it is main in any test year."""
     c = (fc[fc["program_id"] == program_id].groupby("combo")["is_main"].max()
          .reset_index().sort_values(["is_main", "combo"], ascending=[False, True]))
-    c["label"] = np.where(c["is_main"] == 1, c["combo"], c["combo"] + " (non-main)")
+    c["label"] = c.apply(
+        lambda row: combo_label(row["combo"])
+        + (" (alternate)" if row["is_main"] != 1 else ""),
+        axis=1,
+    )
     return c.reset_index(drop=True)
 
 
@@ -325,11 +329,11 @@ def row_forecasts(
     ).reset_index(drop=True)
 
 
-def _na_reason(method: str, year: int, is_main: int | None) -> str:
+def na_reason(method: str, year: int, is_main: int | None) -> str:
     if method in ML_METHODS and year < ML_FIRST_YEAR:
         return f"No forecast: {method} starts in {ML_FIRST_YEAR} (only 1 training year for {year})"
     if is_main == 0:
-        return f"No forecast: {method} does not forecast this non-main combination in {year}"
+        return f"No forecast: {method} does not forecast this alternate combination in {year}"
     return f"No forecast from {method} for this row"
 
 
@@ -351,7 +355,7 @@ def forecast_table(fc: pd.DataFrame, year: int, program_id: str, combo: str) -> 
                         "err_30": r["err_30"], "abs_err_30": r["abs_err_30"],
                         "within05": bool(r["within05"])})
         else:
-            out.append({"method": m, "available": False, "na_reason": _na_reason(m, year, is_main),
+            out.append({"method": m, "available": False, "na_reason": na_reason(m, year, is_main),
                         "pred": np.nan, "cutoff": np.nan, "scale": pd.NA, "err_30": np.nan,
                         "abs_err_30": np.nan, "within05": pd.NA})
     t = pd.DataFrame(out)

@@ -4,9 +4,9 @@ from __future__ import annotations
 import pandas as pd
 
 try:
-    from app.ui_constants import METHOD_ORDER
+    from app.ui_constants import METHOD_ORDER, format_number, method_label
 except ModuleNotFoundError:  # when app/ is on sys.path
-    from ui_constants import METHOD_ORDER
+    from ui_constants import METHOD_ORDER, format_number, method_label
 
 
 _FILTER_COLUMNS = ("analysis", "test_set", "subset", "period", "year", "field")
@@ -94,7 +94,9 @@ def _format_cell(value: object, sample_size: object, *, metric: str) -> str:
     if pd.isna(value):
         return "N/A"
     number = float(value)
-    formatted = f"{number:.1%}" if metric == "within05" else f"{number:.3f}"
+    formatted = (
+        f"{number:.1%}" if metric == "within05" else format_number(number, digits=3)
+    )
     if pd.isna(sample_size):
         return f"{formatted} (n unavailable)"
     n = float(sample_size)
@@ -135,6 +137,88 @@ def build_eval_table(
                 row[metric] = "N/A"
         rows.append(row)
     return pd.DataFrame(rows, columns=["method", *_EVAL_METRICS])
+
+
+def build_rq_conclusion(rows: pd.DataFrame, *, test_set: str) -> str:
+    """Summarize the lowest stored MAE and available pairwise interval for one test set."""
+    required = {"test_set", "period", "method", "metric", "value", "ci_lo", "ci_hi", "n"}
+    missing = sorted(required - set(rows.columns))
+    if missing:
+        raise ValueError(f"rows is missing conclusion column(s): {', '.join(missing)}")
+
+    points = rows.loc[
+        rows["test_set"].eq(test_set)
+        & rows["metric"].eq("MAE")
+        & rows["ci_lo"].isna()
+    ].copy()
+    points["value"] = pd.to_numeric(points["value"], errors="coerce")
+    points = points.loc[points["value"].notna()]
+    if points.empty:
+        return f"{test_set}: no stored MAE estimates are available."
+
+    minimum = points["value"].min()
+    best = points.loc[(points["value"] - minimum).abs().le(1e-12)]
+    best_methods = [method_label(str(method)) for method in best["method"]]
+    sample_sizes = pd.to_numeric(best["n"], errors="coerce").dropna().unique()
+    if len(sample_sizes) == 1:
+        sample_size = float(sample_sizes[0])
+        n_text = f"n={int(sample_size)}" if sample_size.is_integer() else f"n={sample_size:g}"
+    else:
+        n_text = "n unavailable" if len(sample_sizes) == 0 else "n varies"
+    period = ", ".join(sorted(points["period"].dropna().astype(str).unique()))
+    conclusion = (
+        f"{test_set} ({period}; {n_text}): {', '.join(best_methods)} has the lowest "
+        f"stored MAE ({minimum:.3f})."
+    )
+
+    if test_set == "RQ1" and "PM" in set(best["method"]):
+        pair_names = {"PM-B1", "PM-B2"}
+        improvement = rows.loc[
+            rows["metric"].eq("diff_MAE")
+            & rows["method"].astype(str).str.replace(" ", "", regex=False).isin(pair_names)
+            & rows["ci_lo"].notna()
+        ]
+        if not improvement.empty and (
+            pd.to_numeric(improvement["ci_lo"], errors="coerce").le(0)
+            & pd.to_numeric(improvement["ci_hi"], errors="coerce").ge(0)
+        ).all():
+            conclusion += " The PM pairwise intervals include zero; it is not shown to be more accurate."
+    elif test_set == "RQ3" and "Hybrid" in set(best["method"]):
+        comparison = rows.loc[
+            rows["metric"].eq("diff_MAE")
+            & rows["method"].astype(str).str.replace(" ", "", regex=False).eq("Hybrid-PM")
+            & rows["ci_lo"].notna()
+        ]
+        if not comparison.empty and (
+            pd.to_numeric(comparison["ci_lo"], errors="coerce").iloc[0] <= 0
+            <= pd.to_numeric(comparison["ci_hi"], errors="coerce").iloc[0]
+        ):
+            conclusion += " The Hybrid − PM interval includes zero; improvement over PM is not shown."
+    return conclusion
+
+
+def rq2_highest_mae(
+    rows: pd.DataFrame,
+    *,
+    group_columns: tuple[str, ...],
+) -> pd.DataFrame:
+    """Return all highest stored B1/PM MAE rows with their original group and sample size."""
+    required = {"method", "MAE", "n", *group_columns}
+    missing = sorted(required - set(rows.columns))
+    if missing:
+        raise ValueError(f"rows is missing highest-MAE column(s): {', '.join(missing)}")
+
+    points = rows.loc[rows["method"].isin(("B1", "PM"))].copy()
+    if "ci_lo" in points:
+        points = points.loc[points["ci_lo"].isna()]
+    points["MAE"] = pd.to_numeric(points["MAE"], errors="coerce")
+    points = points.loc[points["MAE"].notna()]
+    if points.empty:
+        return points
+    maximum = points["MAE"].max()
+    return points.loc[points["MAE"].eq(maximum)].sort_values(
+        [*group_columns, "method"], kind="stable"
+    )
 
 
 def extract_diff_ci(df: pd.DataFrame) -> pd.DataFrame:
