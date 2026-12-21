@@ -78,6 +78,18 @@ def test_missing_column_returns_file_and_column_names(sample_data_app: Path, mon
     assert "abs_err_30" in res.error
 
 
+def test_combos_labels_alternates_and_unknown_subject_groups() -> None:
+    forecasts = pd.DataFrame([
+        {"program_id": "p1", "combo": "A00", "is_main": 1},
+        {"program_id": "p1", "combo": "X06", "is_main": 0},
+    ])
+
+    labels = data_loader.combos(forecasts, "p1").set_index("combo")["label"]
+
+    assert labels.loc["A00"] == "A00"
+    assert labels.loc["X06"] == "Subject group X06 (alternate)"
+
+
 def test_duplicate_forecast_key_rejected(sample_data_app: Path, monkeypatch) -> None:
     monkeypatch.setattr(data_loader, "get_data_dir", lambda: sample_data_app)
     path = sample_data_app / "forecasts.parquet"

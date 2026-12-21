@@ -8,10 +8,28 @@ from plotly.subplots import make_subplots
 
 try:
     from app import data_loader
-    from app.ui_constants import METHOD_ORDER, SERIES_COLORS, SERIES_STYLES, format_number
+    from app.ui_constants import (
+        METHOD_LABELS,
+        METHOD_ORDER,
+        METRIC_LABELS,
+        SERIES_COLORS,
+        SERIES_STYLES,
+        combo_label,
+        format_number,
+        method_label,
+    )
 except ModuleNotFoundError:  # when app/ is on sys.path
     import data_loader
-    from ui_constants import METHOD_ORDER, SERIES_COLORS, SERIES_STYLES, format_number
+    from ui_constants import (
+        METHOD_LABELS,
+        METHOD_ORDER,
+        METRIC_LABELS,
+        SERIES_COLORS,
+        SERIES_STYLES,
+        combo_label,
+        format_number,
+        method_label,
+    )
 
 
 def build_cutoff_history_chart(
@@ -45,7 +63,7 @@ def build_cutoff_history_chart(
         fig.add_trace(go.Scatter(
             x=rows["year"],
             y=rows["pred_30"],
-            name=method,
+            name=METHOD_LABELS[method],
             mode="lines+markers",
             connectgaps=False,
             line={"color": SERIES_COLORS[method], "dash": SERIES_STYLES[method]["dash"]},
@@ -246,7 +264,7 @@ def build_forest_plot(
             fig.add_trace(
                 go.Scatter(
                     x=values,
-                    y=selected["method"],
+                    y=selected["method"].map(method_label),
                     name=f"{label}: {status}",
                     mode="markers",
                     marker={"symbol": symbol, "color": color, "size": 10},
@@ -262,7 +280,7 @@ def build_forest_plot(
                         {"ci_lo": lower, "ci_hi": upper}
                     ).to_numpy(),
                     hovertemplate=(
-                        "%{y}<br>Difference in MAE: %{x:.3f}"
+                        f"%{{y}}<br>{METRIC_LABELS['diff_MAE']}: %{{x:.3f}}"
                         "<br>95% CI: [%{customdata[0]:.3f}, %{customdata[1]:.3f}]"
                         "<extra>%{fullData.name}</extra>"
                     ),
@@ -278,7 +296,7 @@ def build_forest_plot(
             row=1,
             col=col,
         )
-        fig.update_xaxes(title_text="Difference in MAE", row=1, col=col)
+        fig.update_xaxes(title_text=METRIC_LABELS["diff_MAE"], row=1, col=col)
         fig.update_yaxes(autorange="reversed", row=1, col=col)
 
     fig.update_layout(
@@ -309,7 +327,10 @@ def build_rq2_mae_chart(
         shared_xaxes=True,
         vertical_spacing=0.16,
         row_heights=[0.65, 0.35],
-        subplot_titles=("MAE by test year", "PM − B1 MAE difference"),
+        subplot_titles=(
+            f"{METRIC_LABELS['MAE']} by admission year",
+            f"PM − B1 {METRIC_LABELS['MAE']} difference",
+        ),
     )
     for method in METHOD_ORDER:
         rows = lines_df.loc[lines_df["method"] == method].sort_values("year", kind="stable")
@@ -319,7 +340,7 @@ def build_rq2_mae_chart(
             go.Scatter(
                 x=rows["year"],
                 y=rows["MAE"],
-                name=method,
+                name=METHOD_LABELS[method],
                 mode="lines+markers",
                 connectgaps=False,
                 line={
@@ -328,7 +349,8 @@ def build_rq2_mae_chart(
                 },
                 marker={"symbol": SERIES_STYLES[method]["symbol"]},
                 hovertemplate=(
-                    "Method: %{fullData.name}<br>Year: %{x}<br>MAE: %{y:.3f}<extra></extra>"
+                    f"Method: %{{fullData.name}}<br>Year: %{{x}}<br>"
+                    f"{METRIC_LABELS['MAE']}: %{{y:.3f}}<extra></extra>"
                 ),
             ),
             row=1,
@@ -350,7 +372,7 @@ def build_rq2_mae_chart(
             go.Scatter(
                 x=differences["year"],
                 y=estimate,
-                name="PM − B1",
+                name=method_label("PM-B1"),
                 mode="lines+markers",
                 line={"color": SERIES_COLORS["PM"], "dash": SERIES_STYLES["PM"]["dash"]},
                 marker={"symbol": SERIES_STYLES["PM"]["symbol"]},
@@ -377,9 +399,13 @@ def build_rq2_mae_chart(
             col=1,
         )
     fig.add_hline(y=0, line_dash="dash", line_color="#64748B", row=2, col=1)
-    fig.update_yaxes(title_text="MAE", row=1, col=1)
-    fig.update_yaxes(title_text="Difference", row=2, col=1)
-    fig.update_xaxes(title_text="Test year", tickmode="array", tickvals=[2023, 2024, 2025, 2026])
+    fig.update_yaxes(title_text=METRIC_LABELS["MAE"], row=1, col=1)
+    fig.update_yaxes(title_text=METRIC_LABELS["diff_MAE"], row=2, col=1)
+    fig.update_xaxes(
+        title_text="Admission year",
+        tickmode="array",
+        tickvals=[2023, 2024, 2025, 2026],
+    )
     fig.update_layout(
         height=600,
         hovermode="x unified",
@@ -445,7 +471,7 @@ def build_rq2_combo_scatter(
                 go.Scatter(
                     x=selected["abs_dlogN"],
                     y=selected["MAE"],
-                    name=method,
+                    name=METHOD_LABELS[method],
                     mode="markers",
                     marker={
                         "color": SERIES_COLORS[method],
@@ -453,10 +479,13 @@ def build_rq2_combo_scatter(
                         "size": sizes,
                         "opacity": 0.85,
                     },
-                    customdata=selected[["combo_group", "n"]].to_numpy(),
+                    customdata=pd.DataFrame({
+                        "combo": selected["combo_group"].map(combo_label),
+                        "n": selected["n"],
+                    }).to_numpy(),
                     hovertemplate=(
                         "Combination: %{customdata[0]}<br>Method: %{fullData.name}"
-                        "<br>|Δlog N|: %{x:.3f}<br>MAE: %{y:.3f}"
+                        f"<br>|Δlog N|: %{{x:.3f}}<br>{METRIC_LABELS['MAE']}: %{{y:.3f}}"
                         "<br>Programs: %{customdata[1]}<extra></extra>"
                     ),
                     showlegend=(year == years[0]),
@@ -486,7 +515,10 @@ def build_rq2_combo_scatter(
                 go.Scatter(
                     x=xs,
                     y=ys,
-                    name=f"{year} {slope_row.method} regression ({sample}, {status})",
+                    name=(
+                        f"{year} {method_label(str(slope_row.method))} "
+                        f"regression ({sample}, {status})"
+                    ),
                     mode="lines",
                     line={
                         "color": SERIES_COLORS[slope_row.method],
@@ -494,9 +526,10 @@ def build_rq2_combo_scatter(
                         "width": 2,
                     },
                     hovertemplate=(
-                        f"Year: {year}<br>Method: {slope_row.method}<br>Sample: {sample}"
-                        f"<br>x range: {float(slope_row.x_range):.3f}"
-                        "<br>Stored slope line<br>|Δlog N|: %{x:.3f}<br>MAE: %{y:.3f}"
+                        f"Year: {year}<br>Method: {method_label(str(slope_row.method))}"
+                        f"<br>Sample: {sample}<br>x range: {float(slope_row.x_range):.3f}"
+                        f"<br>Stored slope line<br>|Δlog N|: %{{x:.3f}}"
+                        f"<br>{METRIC_LABELS['MAE']}: %{{y:.3f}}"
                         "<extra></extra>"
                     ),
                     showlegend=True,
@@ -515,7 +548,7 @@ def build_rq2_combo_scatter(
                     go.Scatter(
                         x=selected_rows["abs_dlogN"],
                         y=selected_rows["abs_err"],
-                        name=f"Row-level {method}",
+                        name=f"Row-level {METHOD_LABELS[method]}",
                         mode="markers",
                         marker={
                             "color": SERIES_COLORS[method],
@@ -523,7 +556,7 @@ def build_rq2_combo_scatter(
                             "opacity": 0.25,
                         },
                         hovertemplate=(
-                            f"Year: {year}<br>Method: {method}<br>"
+                            f"Year: {year}<br>Method: {METHOD_LABELS[method]}<br>"
                             "|Δlog N|: %{x:.3f}<br>Absolute error: %{y:.3f}<extra></extra>"
                         ),
                         showlegend=(year == years[0]),
@@ -533,7 +566,7 @@ def build_rq2_combo_scatter(
                 )
 
         fig.update_xaxes(title_text="|Δlog N|", row=1, col=col)
-        fig.update_yaxes(title_text="MAE", row=1, col=col)
+        fig.update_yaxes(title_text=METRIC_LABELS["MAE"], row=1, col=col)
 
     fig.update_layout(
         height=380,
@@ -581,13 +614,13 @@ def build_rq2_combo_stats_chart(stats_df: pd.DataFrame) -> go.Figure:
             go.Scatter(
                 x=selected["year"],
                 y=selected["N"],
-                name=f"{combo} · candidate count",
+                name=f"{combo_label(combo)} · candidate count",
                 mode="markers",
                 marker={"color": color, "size": 7},
                 customdata=customdata,
                 hovertemplate=(
                     "Year: %{x}<br>Combination: "
-                    f"{combo}<br>Distribution: %{{customdata[0]}}"
+                    f"{combo_label(combo)}<br>Distribution: %{{customdata[0]}}"
                     "<br>Scale: %{customdata[1]}<br>Candidates: %{y:,}<extra></extra>"
                 ),
             ),
@@ -598,14 +631,14 @@ def build_rq2_combo_stats_chart(stats_df: pd.DataFrame) -> go.Figure:
             go.Scatter(
                 x=selected["year"],
                 y=selected["mean_30"],
-                name=f"{combo} · mean score",
+                name=f"{combo_label(combo)} · mean score",
                 mode="markers",
                 marker={"color": color, "size": 7},
                 customdata=customdata,
                 showlegend=False,
                 hovertemplate=(
                     "Year: %{x}<br>Combination: "
-                    f"{combo}<br>Distribution: %{{customdata[0]}}"
+                    f"{combo_label(combo)}<br>Distribution: %{{customdata[0]}}"
                     "<br>Scale: %{customdata[1]}<br>Mean score: %{y:.2f}<extra></extra>"
                 ),
             ),

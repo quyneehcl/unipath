@@ -32,6 +32,13 @@ def test_shared_labels_cover_methods_metrics_and_known_combinations() -> None:
     assert ui_constants.COMBO_HELP["D14"] == "Literature, History, English"
 
 
+def test_presentation_labels_handle_method_contrasts_and_unknown_combinations() -> None:
+    assert ui_constants.method_label("PM-B1") == "PM − B1"
+    assert ui_constants.method_label("Ridge - Hybrid") == "Ridge − Hybrid"
+    assert ui_constants.combo_label("A00") == "A00"
+    assert ui_constants.combo_label("X79") == "Subject group X79"
+
+
 def test_format_number_uses_two_or_three_decimals_and_unicode_minus() -> None:
     assert ui_constants.format_number(20.456) == "20.46"
     assert ui_constants.format_number(-0.456) == "−0.46"

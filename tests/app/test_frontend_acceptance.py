@@ -170,7 +170,7 @@ def test_golden_non_main_combination_matches_processed_source(
     assert not rows.empty
     assert rows["is_main"].eq(0).all()
     labels = data_loader.combos(real_forecasts, "HNUE_7140217").set_index("combo")["label"]
-    assert labels.loc["D01"] == "D01 (non-main)"
+    assert labels.loc["D01"] == "D01 (alternate)"
 
 
 def test_rq1_and_rq3_headlines_match_report_results() -> None:

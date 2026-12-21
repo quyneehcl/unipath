@@ -5,6 +5,7 @@ import pytest
 
 from app import charts
 from app.tab1_logic import build_pm_explanation
+from app.ui_constants import METHOD_LABELS
 
 
 @pytest.fixture
@@ -52,14 +53,14 @@ def test_cutoff_history_preserves_gaps_styles_and_hover_fields(chart_data) -> No
     for trace in traces.values():
         assert trace.connectgaps is False
     for method in ("Ridge", "Hybrid"):
-        trace = traces[method]
+        trace = traces[METHOD_LABELS[method]]
         year_index = list(trace.x).index(2023)
         assert pd.isna(trace.y[year_index])
         assert trace.line.dash
         assert trace.marker.symbol
     assert "Year" in traces["Actual"].hovertemplate
-    assert "scale" in traces["B1"].hovertemplate
-    assert "Error" in traces["B1"].hovertemplate
+    assert "scale" in traces[METHOD_LABELS["B1"]].hovertemplate
+    assert "Error" in traces[METHOD_LABELS["B1"]].hovertemplate
     assert needs_note is False
 
 

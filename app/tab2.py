@@ -7,11 +7,13 @@ import streamlit as st
 try:
     from app import about_content, charts, data_loader, tab2_logic
     from app.ui_constants import (
+        METRIC_LABELS,
         METHOD_ORDER,
         RIDGE_HYBRID_SENSITIVITY_NOTE,
         RQ1_RQ3_NO_COMPARE_NOTE,
         RQ2_2025_NOTE,
         RQ2_B00_NOTE,
+        method_label,
     )
 except ModuleNotFoundError:  # streamlit run app/webapp.py adds app/ to sys.path
     import about_content
@@ -19,11 +21,13 @@ except ModuleNotFoundError:  # streamlit run app/webapp.py adds app/ to sys.path
     import data_loader
     import tab2_logic
     from ui_constants import (
+        METRIC_LABELS,
         METHOD_ORDER,
         RIDGE_HYBRID_SENSITIVITY_NOTE,
         RQ1_RQ3_NO_COMPARE_NOTE,
         RQ2_2025_NOTE,
         RQ2_B00_NOTE,
+        method_label,
     )
 
 
@@ -111,7 +115,12 @@ def _render_metric_table(rows: pd.DataFrame, methods: tuple[str, ...], label: st
     except ValueError as error:
         st.error(f"{label}: {error}")
         return
-    st.dataframe(table, width="stretch", hide_index=True)
+    table["method"] = table["method"].map(method_label)
+    st.dataframe(
+        table.rename(columns={"method": "Method", **METRIC_LABELS}),
+        width="stretch",
+        hide_index=True,
+    )
 
 
 def _render_f6(results: pd.DataFrame | None, rq3_bundle: dict[str, data_loader.LoadResult]) -> None:
@@ -245,7 +254,18 @@ def _render_f6(results: pd.DataFrame | None, rq3_bundle: dict[str, data_loader.L
                 if summary.empty:
                     st.info("No rows available in rq3_summary.csv.")
                 else:
-                    st.dataframe(summary, width="stretch", hide_index=True)
+                    summary_display = summary.copy()
+                    if "method" in summary_display:
+                        summary_display["method"] = summary_display["method"].map(method_label)
+                    if "metric" in summary_display:
+                        summary_display["metric"] = summary_display["metric"].replace(
+                            METRIC_LABELS
+                        )
+                    st.dataframe(
+                        summary_display.rename(columns={"method": "Method", "metric": "Metric"}),
+                        width="stretch",
+                        hide_index=True,
+                    )
             coefficients = _bundle_frame(
                 rq3_bundle,
                 "coef_importance",

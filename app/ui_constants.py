@@ -39,6 +39,18 @@ COMBO_HELP: dict[str, str] = {
 }
 
 
+def method_label(method: str) -> str:
+    if method in METHOD_LABELS:
+        return METHOD_LABELS[method]
+    if method == "PM-B1":
+        return "PM − B1"
+    return method.replace(" - ", " − ")
+
+
+def combo_label(combo: str) -> str:
+    return combo if combo in COMBO_HELP else f"Subject group {combo}"
+
+
 def format_number(value: float | int | None, *, digits: int = 2) -> str:
     if value is None or math.isnan(value):
         return "N/A"

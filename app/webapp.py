@@ -53,7 +53,7 @@ def main() -> None:
         meta_res = data_loader.load_metadata()
 
     # 2. Pill-style Navigation Tabs
-    t_program, t_overall = st.tabs(["By program", "Overall results"])
+    t_program, t_overall = st.tabs(["Program explorer", "Overall results"])
 
     with t_program:
         tab1.render_tab1(forecasts_res, cutoffs_res, percentile_res)

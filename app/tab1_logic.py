@@ -5,9 +5,9 @@ import numpy as np
 import pandas as pd
 
 try:
-    from app.ui_constants import METHOD_ORDER, format_number
+    from app.ui_constants import METHOD_ORDER, combo_label, format_number
 except ModuleNotFoundError:  # when app/ is on sys.path
-    from ui_constants import METHOD_ORDER, format_number
+    from ui_constants import METHOD_ORDER, combo_label, format_number
 
 _METHOD_SET = set(METHOD_ORDER)
 _ML_METHODS = {"Ridge", "Hybrid"}
@@ -57,7 +57,8 @@ def get_filter_options(
         {
             "combo": row.combo,
             "is_main": int(row.is_main),
-            "label": row.combo if row.is_main == 1 else f"{row.combo} (non-main)",
+            "label": combo_label(row.combo)
+            + (" (alternate)" if row.is_main != 1 else ""),
         }
         for row in combos_df.itertuples(index=False)
     ]

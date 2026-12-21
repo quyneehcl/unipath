@@ -6,7 +6,7 @@ import pandas as pd
 from streamlit.testing.v1 import AppTest
 
 from app import data_loader
-from app.ui_constants import DISCLAIMER_TEXT
+from app.ui_constants import DISCLAIMER_TEXT, METHOD_LABELS, METRIC_LABELS
 
 
 APP_PATH = Path(__file__).resolve().parents[2] / "app" / "webapp.py"
@@ -30,6 +30,20 @@ def test_tab2_renders_full_synthetic_data(sample_data_app: Path, monkeypatch) ->
     assert any("F8 — About and glossary" in item.value for item in app.subheader)
     assert len(app.get("plotly_chart")) >= 5
     assert not app.error
+
+
+def test_evaluation_table_uses_plain_english_method_and_metric_labels(
+    sample_data_app: Path, monkeypatch
+) -> None:
+    app = _run_app(sample_data_app, monkeypatch)
+    tables = [element.value for element in app.get("dataframe")]
+
+    assert any(
+        "Method" in table.columns
+        and METRIC_LABELS["MAE"] in table.columns
+        and METHOD_LABELS["B1"] in table["Method"].values
+        for table in tables
+    )
 
 
 def test_missing_results_file_shows_named_error_without_traceback(

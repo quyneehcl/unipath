@@ -99,13 +99,13 @@ Giao cho agent: `Đọc app/frontend-tasks/ui-v2.5-plan.md, làm step S<nn>, ch�
 
 **Giai đoạn:** GĐ1 · **File:** `app/tab1.py`, `app/tab1_logic.py`, `app/data_loader.py`, `app/tab2.py`, `app/charts.py`, `app/webapp.py`, test
 
-- [ ] `By program` → `Program explorer`; `Test year` → `Admission year`
-- [ ] `(non-main)` → `(alternate)` kèm `help=`, sửa cả `get_filter_options()` và `data_loader.combos()`
-- [ ] Mã khối chưa đối chiếu hiện `Subject group <code>`
-- [ ] Áp `METHOD_LABELS`, `METRIC_LABELS` cho bảng và biểu đồ
-- [ ] Sửa assert trong `test_webapp.py`, `test_tab1_apptest.py`, `test_tab1_logic.py`, `test_frontend_acceptance.py`
+- [x] `By program` → `Program explorer`; `Test year` → `Admission year`
+- [x] `(non-main)` → `(alternate)` kèm `help=`, sửa cả `get_filter_options()` và `data_loader.combos()`
+- [x] Mã khối chưa đối chiếu hiện `Subject group <code>`
+- [x] Áp `METHOD_LABELS`, `METRIC_LABELS` cho bảng và biểu đồ
+- [x] Sửa assert trong `test_webapp.py`, `test_tab1_apptest.py`, `test_tab1_logic.py`, `test_frontend_acceptance.py`
 
-**Xong khi:** Giao diện không còn `(non-main)`, `Test year`.
+**Xong khi:** Giao diện dùng nhãn mới, không còn `(non-main)` hoặc `Test year`; 91 test app xanh; xác nhận không tràn ngang ở 375px.
 
 **Commit:** `feat: plain English labels`
 

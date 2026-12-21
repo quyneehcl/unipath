@@ -77,8 +77,31 @@ def test_filter_options_preserve_valid_choices_and_label_non_main_combos() -> No
     assert options["combo"] == "A01"
     assert options["year"] == 2025
     assert [item["program_id"] for item in options["programs"]] == ["p1", "p2"]
-    assert [item["label"] for item in options["combos"]] == ["A00", "A01 (non-main)"]
+    assert [item["label"] for item in options["combos"]] == ["A00", "A01 (alternate)"]
     assert options["empty"] is False
+
+
+def test_filter_options_labels_unknown_combinations_as_subject_groups() -> None:
+    forecasts = pd.concat(
+        [
+            _filter_frame(),
+            pd.DataFrame(
+                [("U1", "p1", "Alpha", "X06", 0, 2025)],
+                columns=[
+                    "university", "program_id", "program_name", "combo", "is_main", "year",
+                ],
+            ),
+        ],
+        ignore_index=True,
+    )
+
+    options = tab1_logic.get_filter_options(
+        forecasts, university="U1", program_id="p1", combo="X06", year=2025
+    )
+
+    assert [item["label"] for item in options["combos"]] == [
+        "A00", "A01 (alternate)", "Subject group X06 (alternate)",
+    ]
 
 
 def test_filter_options_reset_invalid_downstream_choices_to_first_valid_option() -> None:

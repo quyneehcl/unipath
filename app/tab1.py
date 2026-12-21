@@ -6,13 +6,13 @@ import streamlit as st
 
 try:
     from app import charts, data_loader, row_warnings, tab1_logic
-    from app.ui_constants import F2_FOOTNOTE, SCALE_FORMULA_NOTE
+    from app.ui_constants import COMBO_HELP, F2_FOOTNOTE, SCALE_FORMULA_NOTE, method_label
 except ModuleNotFoundError:  # when app/ is on sys.path
     import charts
     import data_loader
     import row_warnings
     import tab1_logic
-    from ui_constants import F2_FOOTNOTE, SCALE_FORMULA_NOTE
+    from ui_constants import COMBO_HELP, F2_FOOTNOTE, SCALE_FORMULA_NOTE, method_label
 
 
 def _dataframe(result: data_loader.LoadResult, label: str) -> pd.DataFrame | None:
@@ -81,15 +81,25 @@ def render_tab1(
             key="tab1_program_id",
         )
     combo_labels = {item["combo"]: item["label"] for item in options["combos"]}
+    selected_combo = str(options["combo"])
+    selected_combo_option = next(
+        item for item in options["combos"] if item["combo"] == selected_combo
+    )
+    combo_help = COMBO_HELP.get(
+        selected_combo, "Subject-group details are unavailable for this code."
+    )
+    if selected_combo_option["is_main"] != 1:
+        combo_help += " This is an alternate combination for this program."
     with selectors[2]:
         st.selectbox(
             "Combination",
             list(combo_labels),
             format_func=lambda combo: combo_labels[combo],
+            help=combo_help,
             key="tab1_combo",
         )
     with selectors[3]:
-        st.selectbox("Test year", options["years"], key="tab1_year")
+        st.selectbox("Admission year", options["years"], key="tab1_year")
 
     selected_year = int(st.session_state["tab1_year"])
     selected_program = str(st.session_state["tab1_program_id"])
@@ -107,7 +117,10 @@ def render_tab1(
     table, best_methods, scale = tab1_logic.format_forecast_table(row_df, year=selected_year)
     display = table.copy()
     display["method"] = display["method"].map(
-        lambda method: f"{method} ★ Best on row" if method in best_methods else method
+        lambda method: (
+            f"{method_label(method)} ★ Best on row"
+            if method in best_methods else method_label(method)
+        )
     )
     display = display.rename(columns={
         "method": "Method",

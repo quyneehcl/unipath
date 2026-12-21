@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from app import charts, tab2_logic
-from app.ui_constants import METHOD_ORDER
+from app.ui_constants import METHOD_LABELS, METRIC_LABELS, METHOD_ORDER
 
 
 def _result(**overrides) -> dict[str, object]:
@@ -163,6 +163,7 @@ def test_forest_plot_shows_confidence_intervals_and_significance_markers() -> No
     figure = charts.build_forest_plot(main, sensitivity)
 
     assert len(figure.data) == 4
+    assert list(figure.data[0].y) == ["Ridge − Hybrid"]
     significant = next(trace for trace in figure.data if trace.name == "Program cluster: significant")
     not_significant = next(
         trace for trace in figure.data if trace.name == "Program cluster: not significant"
@@ -324,12 +325,19 @@ def test_rq2_mae_chart_has_point_only_lines_and_ci_difference_panel() -> None:
 
     assert len(figure.data) == 4
     top_traces = [trace for trace in figure.data if trace.yaxis == "y"]
-    assert {trace.name for trace in top_traces} == {"B1", "PM", "Ridge"}
+    assert {trace.name for trace in top_traces} == {
+        METHOD_LABELS["B1"], METHOD_LABELS["PM"], METHOD_LABELS["Ridge"],
+    }
     assert all(trace.error_y.array is None for trace in top_traces)
     diff_trace = next(trace for trace in figure.data if trace.name == "PM − B1")
     assert list(diff_trace.error_y.array) == pytest.approx([0.1])
     assert list(diff_trace.error_y.arrayminus) == pytest.approx([0.1])
     assert diff_trace.customdata[0][2] == "−0.100"
+    assert figure.layout.yaxis.title.text == METRIC_LABELS["MAE"]
+    assert figure.layout.xaxis2.title.text == "Admission year"
+    assert figure.layout.annotations[0].text == (
+        f"{METRIC_LABELS['MAE']} by admission year"
+    )
     assert any(shape.y0 == 0 and shape.y1 == 0 for shape in figure.layout.shapes)
 
 
@@ -349,24 +357,29 @@ def test_rq2_combo_scatter_uses_exported_slopes_n_sizes_and_optional_rows() -> N
     )
 
     assert len(figure.layout.annotations) == 4
+    assert figure.layout.yaxis.title.text == METRIC_LABELS["MAE"]
     b1_points = next(
-        trace for trace in figure.data if trace.name == "B1" and trace.mode == "markers"
+        trace for trace in figure.data
+        if trace.name == METHOD_LABELS["B1"] and trace.mode == "markers"
     )
     assert len(b1_points.x) == 4
     assert list(b1_points.marker.size) == pytest.approx([2.5 * (10 + i * 10) ** 0.5 for i in range(4)])
     main_line = next(
         trace for trace in figure.data
-        if trace.name == "2025 B1 regression (all, interpretable)"
+        if trace.name == f"2025 {METHOD_LABELS['B1']} regression (all, interpretable)"
     )
     assert list(main_line.x) == pytest.approx([0.05, 0.9])
     assert list(main_line.y) == pytest.approx([1.1, 2.8])
     dropped_line = next(
         trace for trace in figure.data
-        if trace.name == "2025 B1 regression (2025_drop_B00, descriptive)"
+        if trace.name == f"2025 {METHOD_LABELS['B1']} regression (2025_drop_B00, descriptive)"
     )
     assert list(dropped_line.x) == pytest.approx([0.3, 0.9])
     assert not any(trace.name.startswith("Row-level") for trace in figure.data)
-    row_trace = next(trace for trace in visible_rows.data if trace.name == "Row-level B1")
+    row_trace = next(
+        trace for trace in visible_rows.data
+        if trace.name == f"Row-level {METHOD_LABELS['B1']}"
+    )
     assert list(row_trace.y) == [0.75]
     assert row_trace.marker.opacity < 1
 

@@ -24,10 +24,23 @@ def test_app_runs_and_renders_tab1_filters_and_charts(sample_data_app: Path, mon
     assert not app.exception
     assert any(DISCLAIMER_TEXT in item.value for item in app.info)
     assert [item.label for item in app.selectbox][:4] == [
-        "University", "Program", "Combination", "Test year",
+        "University", "Program", "Combination", "Admission year",
     ]
     assert len(app.get("plotly_chart")) >= 2
     assert not app.error
+
+
+def test_alternate_combination_has_explanatory_help(
+    sample_data_app: Path, monkeypatch
+) -> None:
+    app = _run_app(sample_data_app, monkeypatch)
+    university = next(item for item in app.selectbox if item.label == "University")
+    university.select("Synthetic University 7")
+    app.run(timeout=30)
+
+    combination = next(item for item in app.selectbox if item.label == "Combination")
+
+    assert combination.help.endswith("This is an alternate combination for this program.")
 
 
 def test_missing_forecast_file_shows_error_without_app_exception(

@@ -22,7 +22,7 @@ def test_webapp_renders_shell_and_loaded_data(sample_data_app: Path, monkeypatch
 
     assert not app.exception
     assert any(DISCLAIMER_TEXT in item.value for item in app.info)
-    assert [tab.label for tab in app.tabs] == ["By program", "Overall results"]
+    assert [tab.label for tab in app.tabs] == ["Program explorer", "Overall results"]
     assert any(
         "Snapshot commit:" in item.value
         and "synthetic" in item.value
@@ -31,7 +31,7 @@ def test_webapp_renders_shell_and_loaded_data(sample_data_app: Path, monkeypatch
     )
     selectbox_labels = [item.label for item in app.selectbox]
     assert selectbox_labels[:4] == [
-        "University", "Program", "Combination", "Test year",
+        "University", "Program", "Combination", "Admission year",
     ]
     assert "Evaluation view" in selectbox_labels
     assert "RQ1 test period" in selectbox_labels
@@ -50,7 +50,7 @@ def test_webapp_handles_missing_data_without_crashing(tmp_path: Path, monkeypatc
     assert any("forecasts.parquet" in error for error in errors)
     assert any("cutoffs.parquet" in error for error in errors)
     assert any("results.csv" in error for error in errors)
-    assert [tab.label for tab in app.tabs] == ["By program", "Overall results"]
+    assert [tab.label for tab in app.tabs] == ["Program explorer", "Overall results"]
 
 
 def test_webapp_preserves_unparseable_exported_at(
