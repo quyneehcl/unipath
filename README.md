@@ -73,8 +73,13 @@ See [`app/README.md`](app/README.md) for app-specific notes.
 
 ## Quick start: the pipeline
 
+Use **Python 3.12** (3.11 or later works; pandas 3 needs it). Package versions are pinned in
+`requirements.txt` (pipeline and notebooks) and `app/requirements.txt` (app); both install into
+one environment:
+
 ```bash
-pip install -r requirements.txt
+python3 -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -r requirements.txt -r app/requirements.txt
 
 python src/clean_cutoffs.py       # step 1: clean admission cutoffs
 python src/clean_scores.py        # step 2: clean exam scores (needs raw files, see below)
@@ -89,11 +94,36 @@ python src/rq3_7c.py              # step 7c: RQ3 tables and figure
 python src/export_app.py          # export the read-only bundle in data/app/
 ```
 
-Candidate-level raw score files are not committed to git. They must be placed
-in `data/diemthi21-26raw/` with the exact file names listed in
-[`docs/methodology.md`](docs/methodology.md#how-to-run). Cleaned per-year score
-files (`data/raw/scores_<year>.parquet`) are also local only and can be
-rebuilt with `src/clean_scores.py`.
+### Raw exam scores
+
+Candidate-level scores are not committed to this repository. They are public in
+[github.com/sdgedfegw/du-lieu-diem-thi](https://github.com/sdgedfegw/du-lieu-diem-thi)
+(stored with Git LFS, so use the download button on each file page, or `git lfs clone`).
+Put these eight files, with their names unchanged, in `data/diemthi21-26raw/`:
+
+| Year | File |
+|---|---|
+| 2021 | `du_lieu_diem_thi_2021.csv`, `du_lieu_diem_thi_2021_dot_2.csv` |
+| 2022 | `du_lieu_diem_thi_2022.csv` |
+| 2023 | `du_lieu_diem_thi_2023.csv` |
+| 2024 | `du_lieu_diem_thi_2024.csv` |
+| 2025 | `du-lieu-diem-thi-2025-ct2018.csv`, `du-lieu-diem-thi-2025-ct2006.csv` |
+| 2026 | `du_lieu_diem_thi_2026.csv` |
+
+For example, on macOS or Linux:
+
+```bash
+mkdir -p data/diemthi21-26raw && cd data/diemthi21-26raw
+for f in du_lieu_diem_thi_2021.csv du_lieu_diem_thi_2021_dot_2.csv du_lieu_diem_thi_2022.csv \
+         du_lieu_diem_thi_2023.csv du_lieu_diem_thi_2024.csv du-lieu-diem-thi-2025-ct2018.csv \
+         du-lieu-diem-thi-2025-ct2006.csv du_lieu_diem_thi_2026.csv; do
+  curl -L -O "https://media.githubusercontent.com/media/sdgedfegw/du-lieu-diem-thi/main/$f"
+done
+```
+
+`src/clean_scores.py` turns them into `data/raw/scores_<year>.parquet` (also not committed;
+about 15 seconds). Older local copies named `.txt` are still accepted. Checked on 21/12/2026:
+files downloaded from the link above give byte-identical cleaned score tables.
 
 ## Repository structure
 
