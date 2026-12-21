@@ -39,17 +39,25 @@ def _default_frame() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def _table_rows(methods: tuple[str, ...] = METHOD_ORDER, *, is_main: int = 1) -> pd.DataFrame:
+def _table_rows(
+    methods: tuple[str, ...] = METHOD_ORDER, *, is_main: int = 1, scale: int = 40,
+    year: int = 2025,
+) -> pd.DataFrame:
     return pd.DataFrame([
         {
             "method": method,
+            "university": "U1",
+            "program_id": "p1",
+            "program_name": "Alpha",
+            "combo": "A00",
+            "year": year,
             "is_main": is_main,
             "pred": 20.456,
             "cutoff": 20.1,
             "err_30": -0.456,
             "abs_err_30": 0.456,
             "within05": True,
-            "scale": 40,
+            "scale": scale,
         }
         for method in methods
     ])
@@ -142,6 +150,26 @@ def test_filter_options_returns_empty_state_when_no_rows_match() -> None:
     assert options["year"] is None
 
 
+def test_initial_filter_options_accepts_query_values_and_defaults_invalid_values() -> None:
+    forecasts = _default_frame()
+
+    linked = tab1_logic.initial_filter_options(
+        forecasts,
+        {"university": "U1", "program_id": "old", "combo": "A00", "year": "2023"},
+    )
+    invalid = tab1_logic.initial_filter_options(
+        forecasts,
+        {"university": "missing", "program_id": "missing", "combo": "missing", "year": "bad"},
+    )
+
+    assert (linked["university"], linked["program_id"], linked["year"]) == (
+        "U1", "old", 2023,
+    )
+    assert (invalid["university"], invalid["program_id"], invalid["year"]) == (
+        "U3", "selected", 2025,
+    )
+
+
 def test_find_best_methods_compares_unrounded_errors_and_keeps_exact_ties() -> None:
     rows = pd.DataFrame({
         "method": ["B1", "B2", "PM", "Ridge"],
@@ -151,10 +179,71 @@ def test_find_best_methods_compares_unrounded_errors_and_keeps_exact_ties() -> N
     assert tab1_logic.find_best_methods(rows) == {"B2", "PM"}
 
 
+def test_find_best_methods_keeps_errors_within_tie_tolerance() -> None:
+    rows = pd.DataFrame({
+        "method": ["B1", "B2", "PM"],
+        "abs_err_30": [0.2, 0.2 + 0.5e-9, 0.2 + 2e-9],
+    })
+
+    assert tab1_logic.find_best_methods(rows) == {"B1", "B2"}
+
+
 def test_find_best_methods_returns_empty_set_when_no_error_is_valid() -> None:
     rows = pd.DataFrame({"method": ["B1", "PM"], "abs_err_30": [None, float("nan")]})
 
     assert tab1_logic.find_best_methods(rows) == set()
+
+
+@pytest.mark.parametrize("scale", (30, 40))
+def test_build_row_summary_preserves_stored_scores_and_errors(scale: int) -> None:
+    summary = tab1_logic.build_row_summary(_table_rows(scale=scale))
+
+    assert summary["scale"] == scale
+    assert summary["cutoff"] == 20.1
+    assert summary["methods"][0] == {
+        "method": "B1",
+        "available": True,
+        "forecast": 20.456,
+        "err_30": -0.456,
+        "abs_err_30": 0.456,
+        "within05": True,
+        "na_reason": "",
+    }
+
+
+def test_build_row_summary_marks_missing_pm_unavailable() -> None:
+    summary = tab1_logic.build_row_summary(
+        _table_rows(methods=("B1", "B2", "Ridge", "Hybrid"))
+    )
+    pm = next(method for method in summary["methods"] if method["method"] == "PM")
+
+    assert pm["available"] is False
+    assert pm["forecast"] is None
+    assert pm["na_reason"] == "No forecast from PM for this row"
+    assert "PM" not in summary["closest_methods"]
+
+
+def test_build_row_summary_explains_2023_ml_unavailability() -> None:
+    summary = tab1_logic.build_row_summary(
+        _table_rows(methods=("B1", "B2", "PM"), year=2023)
+    )
+    ridge = next(method for method in summary["methods"] if method["method"] == "Ridge")
+
+    assert ridge["available"] is False
+    assert ridge["na_reason"] == (
+        "No forecast: Ridge starts in 2024 (only 1 training year for 2023)"
+    )
+
+
+def test_build_row_summary_explains_missing_alternate_method() -> None:
+    summary = tab1_logic.build_row_summary(
+        _table_rows(methods=("B1",), is_main=0)
+    )
+    pm = next(method for method in summary["methods"] if method["method"] == "PM")
+
+    assert pm["na_reason"] == (
+        "No forecast: PM does not forecast this alternate combination in 2025"
+    )
 
 
 def test_format_forecast_table_orders_methods_and_formats_scores_to_two_decimals() -> None:

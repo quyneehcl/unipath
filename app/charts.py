@@ -48,6 +48,7 @@ def build_cutoff_history_chart(
         y=actual["cutoff_30"],
         name="Actual",
         mode="lines+markers",
+        visible=True,
         connectgaps=False,
         line={"color": SERIES_COLORS["Actual"], "dash": SERIES_STYLES["Actual"]["dash"]},
         marker={"symbol": SERIES_STYLES["Actual"]["symbol"]},
@@ -65,6 +66,7 @@ def build_cutoff_history_chart(
             y=rows["pred_30"],
             name=METHOD_LABELS[method],
             mode="lines+markers",
+            visible=True if method in {"B1", "PM"} else "legendonly",
             connectgaps=False,
             line={"color": SERIES_COLORS[method], "dash": SERIES_STYLES[method]["dash"]},
             marker={"symbol": SERIES_STYLES[method]["symbol"]},
@@ -113,7 +115,7 @@ def build_pm_mapping_chart(
     percentile_df: pd.DataFrame,
     *,
     deviation_tol: float = 0.02,
-) -> tuple[go.Figure | None, str | None, bool]:
+) -> tuple[tuple[go.Figure, go.Figure] | None, str | None, bool]:
     required = {
         "prev_year", "prev_combo", "prev_cutoff", "prev_scale", "prev_dist_id", "p_prev",
         "year", "combo", "pred", "cutoff", "scale", "dist_id", "p_actual",
@@ -152,77 +154,81 @@ def build_pm_mapping_chart(
         return None, "Missing p_prev or PM forecast for the selected row.", False
 
     p_prev = float(pm_row["p_prev"])
-    fig = make_subplots(
-        rows=1,
-        cols=2,
-        shared_yaxes=True,
-        subplot_titles=(
-            f"Previous year ({int(previous_key[0])})",
-            f"Current year ({int(current_key[0])})",
-        ),
-        horizontal_spacing=0.1,
-    )
+    previous_figure = go.Figure()
+    current_figure = go.Figure()
     curve_style = {"color": SERIES_COLORS["B1"], "width": 2}
-    for col, curve, name in (
-        (1, previous, "Previous percentile curve"),
-        (2, current, "Current percentile curve"),
+    for figure, curve, name in (
+        (previous_figure, previous, "Previous percentile curve"),
+        (current_figure, current, "Current percentile curve"),
     ):
-        fig.add_trace(go.Scatter(
+        figure.add_trace(go.Scatter(
             x=curve["score"],
             y=curve["p_upper"],
             name=name,
             mode="lines",
             line=curve_style,
-            hovertemplate="Score: %{x:.2f}<br>Top %{y:.2%}<extra></extra>",
-        ), row=1, col=col)
+            hovertemplate=(
+                "Score: %{x:.2f}<br>Top %{y:.2%}<extra>%{fullData.name}</extra>"
+            ),
+        ))
 
-    fig.add_trace(go.Scatter(
+    previous_figure.add_trace(go.Scatter(
         x=[pm_row["prev_cutoff"]],
         y=[p_prev],
         name="Previous cutoff",
         mode="markers",
         marker={"color": SERIES_COLORS["Actual"], "symbol": "diamond", "size": 10},
-        hovertemplate="Previous cutoff: %{x:.2f}<br>Top %{y:.2%}<extra></extra>",
-    ), row=1, col=1)
-    fig.add_trace(go.Scatter(
+        hovertemplate=(
+            "Score: %{x:.2f}<br>Top %{y:.2%}<extra>%{fullData.name}</extra>"
+        ),
+    ))
+    current_figure.add_trace(go.Scatter(
         x=[pm_row["pred"]],
         y=[p_prev],
         name="PM forecast",
         mode="markers",
         marker={"color": SERIES_COLORS["PM"], "symbol": "triangle-up", "size": 11},
-        hovertemplate="PM forecast: %{x:.2f}<br>Top %{y:.2%}<extra></extra>",
-    ), row=1, col=2)
+        hovertemplate=(
+            "Score: %{x:.2f}<br>Top %{y:.2%}<extra>%{fullData.name}</extra>"
+        ),
+    ))
     if not bool(pm_row["p_actual_clamped"]) and pd.notna(pm_row["p_actual"]):
-        fig.add_trace(go.Scatter(
+        current_figure.add_trace(go.Scatter(
             x=[pm_row["cutoff"]],
             y=[pm_row["p_actual"]],
             name="Actual cutoff",
             mode="markers",
             marker={"color": SERIES_COLORS["Actual"], "symbol": "circle", "size": 10},
-            hovertemplate="Actual cutoff: %{x:.2f}<br>Top %{y:.2%}<extra></extra>",
-        ), row=1, col=2)
+            hovertemplate=(
+                "Score: %{x:.2f}<br>Top %{y:.2%}<extra>%{fullData.name}</extra>"
+            ),
+        ))
 
-    for col in (1, 2):
-        fig.add_hline(
+    for figure in (previous_figure, current_figure):
+        figure.add_hline(
             y=p_prev,
             line_dash="dash",
             line_color=SERIES_COLORS["PM"],
             opacity=0.7,
-            row=1,
-            col=col,
         )
-    fig.update_xaxes(title_text=f"Score (scale {pm_row['prev_scale']})", row=1, col=1)
-    fig.update_xaxes(title_text=f"Score (scale {pm_row['scale']})", row=1, col=2)
-    fig.update_yaxes(title_text="Top p%", tickformat=".0%", range=[0, 1], row=1, col=1)
-    fig.update_yaxes(tickformat=".0%", range=[0, 1], row=1, col=2)
-    fig.update_layout(hovermode="closest", legend_title_text="Percentile mapping")
+        figure.update_layout(
+            font={"family": "Inter, sans-serif", "size": 12},
+            hovermode="closest",
+            legend_title_text="Percentile mapping",
+            margin={"l": 48, "r": 16, "t": 48, "b": 48},
+        )
+        figure.update_yaxes(title_text="Top p%", tickformat=".0%", range=[0, 1])
+    previous_figure.update_layout(title_text=f"Previous year ({int(previous_key[0])})")
+    current_figure.update_layout(title_text=f"Current year ({int(current_key[0])})")
+    previous_figure.update_xaxes(title_text=f"Score (scale {pm_row['prev_scale']})")
+    current_figure.update_xaxes(title_text=f"Score (scale {pm_row['scale']})")
 
     expected_score = _interpolated_score(current, p_prev)
     off_curve = (
         expected_score is not None
         and abs(float(pm_row["pred"]) - expected_score) > deviation_tol
     )
-    return fig, None, off_curve
+    return (previous_figure, current_figure), None, off_curve
 
 
 def build_forest_plot(

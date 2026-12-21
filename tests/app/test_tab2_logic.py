@@ -120,6 +120,37 @@ def test_eval_table_formats_within05_and_keeps_each_metric_n() -> None:
     assert table.loc[0, "bias"] == "−0.125 (n=144)"
 
 
+def test_rq_conclusion_includes_test_set_sample_size_and_stored_ci() -> None:
+    rows = pd.DataFrame([
+        _result(method="B1", value=0.875),
+        _result(method="B2", value=0.833),
+        _result(method="PM", value=0.814),
+        _result(method="PM - B1", metric="diff_MAE", value=-0.06,
+                ci_lo=-0.166, ci_hi=0.046),
+        _result(method="PM - B2", metric="diff_MAE", value=-0.019,
+                ci_lo=-0.133, ci_hi=0.096),
+    ])
+
+    conclusion = tab2_logic.build_rq_conclusion(rows, test_set="RQ1")
+
+    assert "RQ1 (2023-2026; n=144)" in conclusion
+    assert "Percentile mapping (PM)" in conclusion
+    assert "0.814" in conclusion
+    assert "not shown to be more accurate" in conclusion
+
+
+def test_rq2_highest_mae_returns_stored_group_and_its_n() -> None:
+    rows = pd.DataFrame([
+        {"year": 2024, "method": "B1", "MAE": 0.9, "n": 40, "ci_lo": None},
+        {"year": 2025, "method": "PM", "MAE": 1.0, "n": 36, "ci_lo": None},
+        {"year": 2025, "method": "PM-B1", "MAE": 0.8, "n": 36, "ci_lo": 0.2},
+    ])
+
+    highest = tab2_logic.rq2_highest_mae(rows, group_columns=("year",))
+
+    assert highest[["year", "method", "n"]].values.tolist() == [[2025, "PM", 36]]
+
+
 def test_extract_diff_ci_keeps_only_main_and_university_sensitivity_intervals() -> None:
     rows = [
         _result(metric="diff_MAE", method="Ridge - Hybrid", ci_lo=0.001, ci_hi=0.233),

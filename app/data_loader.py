@@ -329,7 +329,7 @@ def row_forecasts(
     ).reset_index(drop=True)
 
 
-def _na_reason(method: str, year: int, is_main: int | None) -> str:
+def na_reason(method: str, year: int, is_main: int | None) -> str:
     if method in ML_METHODS and year < ML_FIRST_YEAR:
         return f"No forecast: {method} starts in {ML_FIRST_YEAR} (only 1 training year for {year})"
     if is_main == 0:
@@ -355,7 +355,7 @@ def forecast_table(fc: pd.DataFrame, year: int, program_id: str, combo: str) -> 
                         "err_30": r["err_30"], "abs_err_30": r["abs_err_30"],
                         "within05": bool(r["within05"])})
         else:
-            out.append({"method": m, "available": False, "na_reason": _na_reason(m, year, is_main),
+            out.append({"method": m, "available": False, "na_reason": na_reason(m, year, is_main),
                         "pred": np.nan, "cutoff": np.nan, "scale": pd.NA, "err_30": np.nan,
                         "abs_err_30": np.nan, "within05": pd.NA})
     t = pd.DataFrame(out)

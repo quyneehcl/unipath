@@ -1,16 +1,43 @@
 """Pure filter and forecast-table logic for the Tab 1 program explorer."""
 from __future__ import annotations
 
+from collections.abc import Mapping
+from typing import TypedDict
+
 import numpy as np
 import pandas as pd
 
 try:
+    from app.data_loader import TIE_TOL, na_reason
     from app.ui_constants import METHOD_ORDER, combo_label, format_number
 except ModuleNotFoundError:  # when app/ is on sys.path
+    from data_loader import TIE_TOL, na_reason
     from ui_constants import METHOD_ORDER, combo_label, format_number
 
 _METHOD_SET = set(METHOD_ORDER)
 _ML_METHODS = {"Ridge", "Hybrid"}
+
+
+class MethodSummary(TypedDict):
+    method: str
+    available: bool
+    forecast: float | None
+    err_30: float | None
+    abs_err_30: float | None
+    within05: bool | None
+    na_reason: str
+
+
+class RowSummary(TypedDict):
+    university: str
+    program_id: str
+    program_name: str
+    combo: str
+    year: int
+    scale: int | None
+    cutoff: float | None
+    methods: list[MethodSummary]
+    closest_methods: list[str]
 
 
 def _keep_or_first(options: list, previous):
@@ -125,6 +152,45 @@ def pick_default_selection(forecasts_df: pd.DataFrame) -> tuple[str, str, str, i
     )
 
 
+def initial_filter_options(
+    forecasts_df: pd.DataFrame,
+    query_params: Mapping[str, object],
+) -> dict[str, object]:
+    """Resolve a shareable filter selection, falling back to the app default if invalid."""
+    defaults = pick_default_selection(forecasts_df)
+    year_value = query_params.get("year", defaults[3])
+    try:
+        requested_year = int(year_value)
+    except (TypeError, ValueError):
+        requested_year = defaults[3]
+
+    requested = {
+        "university": query_params.get("university", defaults[0]),
+        "program_id": query_params.get("program_id", defaults[1]),
+        "combo": query_params.get("combo", defaults[2]),
+        "year": requested_year,
+    }
+    options = get_filter_options(forecasts_df, **requested)
+    for key in ("university", "program_id", "combo"):
+        if key in query_params and str(options[key]) != str(query_params[key]):
+            return get_filter_options(
+                forecasts_df,
+                university=defaults[0],
+                program_id=defaults[1],
+                combo=defaults[2],
+                year=defaults[3],
+            )
+    if "year" in query_params and options["year"] != requested_year:
+        return get_filter_options(
+            forecasts_df,
+            university=defaults[0],
+            program_id=defaults[1],
+            combo=defaults[2],
+            year=defaults[3],
+        )
+    return options
+
+
 def find_best_methods(row_df: pd.DataFrame) -> set[str]:
     """Return every displayed method tied for the smallest unrounded absolute error."""
     required = {"method", "abs_err_30"}
@@ -136,7 +202,7 @@ def find_best_methods(row_df: pd.DataFrame) -> set[str]:
     if not valid.any():
         return set()
     minimum = errors.loc[valid].min()
-    return set(row_df.loc[valid & errors.eq(minimum), "method"].astype(str))
+    return set(row_df.loc[valid & (errors - minimum).abs().le(TIE_TOL), "method"].astype(str))
 
 
 def _format_score(value: object) -> str:
@@ -149,6 +215,68 @@ def _format_within(value: object) -> str:
     if pd.isna(value):
         return "N/A"
     return "Yes" if bool(value) else "No"
+
+
+def _number_or_none(value: object) -> float | None:
+    return None if pd.isna(value) else float(value)
+
+
+def build_row_summary(row_df: pd.DataFrame) -> RowSummary:
+    """Build a UI-ready contract from one selected forecast row without deriving metrics."""
+    required = {
+        "university", "program_id", "program_name", "combo", "year", "is_main", "method",
+        "pred", "cutoff", "scale", "err_30", "abs_err_30", "within05",
+    }
+    missing = sorted(required - set(row_df.columns))
+    if missing:
+        raise ValueError(f"row_df is missing summary column(s): {', '.join(missing)}")
+    if row_df.empty:
+        raise ValueError("row_df must contain at least one forecast row")
+    if row_df["method"].duplicated().any():
+        raise ValueError("row_df contains duplicate forecast methods")
+
+    first = row_df.iloc[0]
+    year = int(first["year"])
+    main_values = row_df["is_main"].dropna()
+    is_main = int(main_values.iloc[0]) if not main_values.empty else None
+    non_main_early = year in (2023, 2024) and is_main == 0
+    by_method = row_df.set_index("method", drop=False)
+    methods: list[MethodSummary] = []
+    available_methods = []
+
+    for method in METHOD_ORDER:
+        row = by_method.loc[method] if method in by_method.index else None
+        available = (
+            not non_main_early
+            and row is not None
+            and pd.notna(row["pred"])
+        )
+        reason = "" if available else na_reason(method, year, is_main)
+        methods.append({
+            "method": method,
+            "available": bool(available),
+            "forecast": _number_or_none(row["pred"]) if available else None,
+            "err_30": _number_or_none(row["err_30"]) if available else None,
+            "abs_err_30": _number_or_none(row["abs_err_30"]) if available else None,
+            "within05": bool(row["within05"]) if available and pd.notna(row["within05"]) else None,
+            "na_reason": reason,
+        })
+        if available:
+            available_methods.append(method)
+
+    best = find_best_methods(row_df.loc[row_df["method"].isin(available_methods)])
+    scales = row_df["scale"].dropna()
+    return {
+        "university": str(first["university"]),
+        "program_id": str(first["program_id"]),
+        "program_name": str(first["program_name"]),
+        "combo": str(first["combo"]),
+        "year": year,
+        "scale": int(scales.iloc[0]) if not scales.empty else None,
+        "cutoff": _number_or_none(first["cutoff"]),
+        "methods": methods,
+        "closest_methods": [method for method in METHOD_ORDER if method in best],
+    }
 
 
 def format_forecast_table(

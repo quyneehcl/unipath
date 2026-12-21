@@ -62,7 +62,7 @@ SERIES_COLORS: dict[str, str] = {
     "B1": "#6B7280",
     "B2": "#2E8B7E",
     "PM": "#2563EB",
-    "Ridge": "#E8935E",
+    "Ridge": "#C2410C",
     "Hybrid": "#7C3AED",
 }
 
@@ -184,6 +184,21 @@ h1, h2, h3 {
   border-color: var(--up-primary) !important;
   color: var(--up-surface) !important;
   box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+}
+
+[role="listbox"] [role="option"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.st-key-row-heads-up [data-testid="stAlert"] {
+  border: 1px solid var(--up-muted);
+  background-color: var(--up-tint);
+  color: var(--up-text);
+}
+
+.st-key-technical-notes p {
+  max-width: 70ch;
 }
 
 :focus-visible {

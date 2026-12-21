@@ -127,9 +127,9 @@ def test_golden_simultaneous_warning_row_matches_processed_source(
     warnings = row_warnings.build_warnings(rows)
 
     assert len(warnings) >= 3
-    assert any("Non-main combination" in item.text for item in warnings)
-    assert any("Certificates converted" in item.text for item in warnings)
-    assert any("percentile is only the edge" in item.text for item in warnings)
+    assert any("alternate combination's cutoff" in item.text for item in warnings)
+    assert any("Certificate scores are converted" in item.text for item in warnings)
+    assert any("percentile is represented by the edge" in item.text for item in warnings)
 
 
 @pytest.mark.parametrize("program_id", ("HCMUE_7140217", "HNUE_7140217"))

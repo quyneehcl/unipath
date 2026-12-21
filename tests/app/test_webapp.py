@@ -6,6 +6,7 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 from app import data_loader
+from app.about_content import PROJECT_OVERVIEW
 from app.ui_constants import DISCLAIMER_TEXT
 
 
@@ -22,7 +23,9 @@ def test_webapp_renders_shell_and_loaded_data(sample_data_app: Path, monkeypatch
 
     assert not app.exception
     assert any(DISCLAIMER_TEXT in item.value for item in app.info)
-    assert [tab.label for tab in app.tabs] == ["Program explorer", "Overall results"]
+    assert [tab.label for tab in app.tabs] == [
+        "Program explorer", "Overall results", "About",
+    ]
     assert any(
         "Snapshot commit:" in item.value
         and "synthetic" in item.value
@@ -39,6 +42,14 @@ def test_webapp_renders_shell_and_loaded_data(sample_data_app: Path, monkeypatch
     assert not app.error
 
 
+def test_webapp_coverage_caption_counts_distinct_programs_and_universities(
+    sample_data_app: Path, monkeypatch
+) -> None:
+    app = _run_app(sample_data_app, monkeypatch)
+
+    assert any("Covers 7 programs at 7 universities" == item.value for item in app.caption)
+
+
 def test_webapp_handles_missing_data_without_crashing(tmp_path: Path, monkeypatch) -> None:
     missing_dir = tmp_path / "missing" / "data" / "app"
     app = _run_app(missing_dir, monkeypatch)
@@ -50,7 +61,15 @@ def test_webapp_handles_missing_data_without_crashing(tmp_path: Path, monkeypatc
     assert any("forecasts.parquet" in error for error in errors)
     assert any("cutoffs.parquet" in error for error in errors)
     assert any("results.csv" in error for error in errors)
-    assert [tab.label for tab in app.tabs] == ["Program explorer", "Overall results"]
+    assert [tab.label for tab in app.tabs] == [
+        "Program explorer", "Overall results", "About",
+    ]
+    assert not any("Covers" in item.value for item in app.caption)
+
+
+def test_project_overview_does_not_hard_code_project_coverage_counts() -> None:
+    assert "36 programs" not in PROJECT_OVERVIEW
+    assert "12 universities" not in PROJECT_OVERVIEW
 
 
 def test_webapp_preserves_unparseable_exported_at(

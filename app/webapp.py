@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
+import pandas as pd
 import streamlit as st
 
 try:
@@ -52,14 +53,26 @@ def main() -> None:
         rq3_bundle = data_loader.load_rq3_bundle()
         meta_res = data_loader.load_metadata()
 
+    if not forecasts_res.error and isinstance(forecasts_res.data, pd.DataFrame):
+        forecasts = forecasts_res.data
+        st.caption(
+            f"Covers {forecasts['program_id'].nunique()} programs at "
+            f"{forecasts['university'].nunique()} universities"
+        )
+
     # 2. Pill-style Navigation Tabs
-    t_program, t_overall = st.tabs(["Program explorer", "Overall results"])
+    t_program, t_overall, t_about = st.tabs(
+        ["Program explorer", "Overall results", "About"]
+    )
 
     with t_program:
         tab1.render_tab1(forecasts_res, cutoffs_res, percentile_res)
 
     with t_overall:
         tab2.render_tab2(results_res, rq2_bundle, rq3_bundle)
+
+    with t_about:
+        tab2.render_about(forecasts_res)
 
     if meta_res.error or not isinstance(meta_res.data, dict):
         st.caption(

@@ -1,9 +1,10 @@
 # UniPath Vietnam — Step 8 Streamlit app
 
-Read-only shell for the 2023–2026 admission cutoff **backtest** results (not a forecast for the
-next admission year). The current Task 2 milestone provides the app header, disclaimer, two tabs,
-data-load diagnostics, and export provenance. Program-level and aggregate visualizations are
-planned in Tasks 3–9 of [the frontend plan](frontend-tasks/plan.md).
+Read-only app for the 2023–2026 admission cutoff **backtest** results (not a forecast for the
+next admission year). It includes a Program explorer, Overall results, and About tab, with
+data-load diagnostics and export provenance. The UI implementation is complete locally; GitHub
+CI and deployment remain pending because the changes have not been pushed. See the
+[frontend upgrade plan](frontend-tasks/upgrade-plan.md) for step status.
 
 ## Run locally
 
@@ -36,10 +37,10 @@ python -m pytest tests/app/ -v
 
 | File | Role |
 |---|---|
-| `webapp.py` | Streamlit shell, two tabs, loading diagnostics, disclaimer, and provenance footer |
+| `webapp.py` | Streamlit shell, three tabs, loading diagnostics, disclaimer, and provenance footer |
 | `data_loader.py` | Read-only loaders and schema/key validation for `data/app/` |
-| `ui_constants.py` | Shared method order, chart styles, and required UI text |
-| `row_warnings.py` | Column-driven warning helper for the planned program explorer |
+| `ui_constants.py` | Shared labels, formatting, tokens, chart styles, and required UI text |
+| `row_warnings.py` | Column-driven heads-up messages for program rows |
 
 `row_warnings.py` is deliberately not named `warnings.py`, so adding `app/` to `sys.path` cannot
 shadow Python's standard-library `warnings` module.

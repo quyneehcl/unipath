@@ -2,6 +2,8 @@
 
 Source plan: [plan.md](./plan.md)
 
+> Historical foundation checklist: its unchecked tasks describe the original skeleton milestone and are not the current UI completion status. Track current work in the [frontend upgrade plan](./upgrade-plan.md); S00–S17 are complete locally, S19 visual acceptance is complete, and S18 awaits a GitHub run after push.
+
 ## Phase 1: `app-shell-data` (Preserved Foundation)
 - [x] **Task 1:** Create `app/requirements.txt`, `app/ui_constants.py`, and `tests/app/conftest.py` (synthetic `data/app/` fixtures + V5 constants tests)
 - [x] **Task 2:** Implement `app/data_loader.py` (`LoadResult`, `row_forecasts` & schema/key checks), `app/webapp.py` shell (Header, Disclaimer, 2 Tabs, Footer), and `app/README.md`

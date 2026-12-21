@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pandas as pd
 
@@ -123,6 +124,25 @@ def test_ui_constants_match_v5_copy_and_series_contract() -> None:
     )
 
 
+def test_ridge_chart_color_has_contrast_on_white() -> None:
+    color = SERIES_COLORS["Ridge"]
+
+    def relative_luminance(value: str) -> float:
+        channels = [int(value[index : index + 2], 16) / 255 for index in (1, 3, 5)]
+        linear = [
+            channel / 12.92
+            if channel <= 0.04045
+            else ((channel + 0.055) / 1.055) ** 2.4
+            for channel in channels
+        ]
+        return sum(weight * channel for weight, channel in zip((0.2126, 0.7152, 0.0722), linear))
+
+    contrast_ratio = 1.05 / (relative_luminance(color) + 0.05)
+
+    assert color == "#C2410C"
+    assert contrast_ratio >= 3
+
+
 def test_sample_data_app_has_synthetic_schema_matched_exports(sample_data_app) -> None:
     schemas = {
         "forecasts.parquet": {
@@ -210,3 +230,52 @@ def test_sample_data_app_has_synthetic_schema_matched_exports(sample_data_app) -
     assert not tables["rq2_regression.csv"].empty
     assert not tables["rq2_rows.csv"].empty
     assert not tables["rq3_coef_importance.csv"].empty
+
+
+def test_about_headline_numbers_match_app_exports() -> None:
+    from app import about_content
+
+    data_dir = Path(__file__).resolve().parents[2] / "data" / "app"
+    forecasts = pd.read_parquet(data_dir / "forecasts.parquet")
+    results = pd.read_csv(data_dir / "results.csv", encoding="utf-8-sig")
+    rq2 = pd.read_csv(data_dir / "rq2_mae_by_year.csv", encoding="utf-8-sig")
+
+    assert (
+        forecasts["program_id"].nunique(),
+        forecasts["university"].nunique(),
+        forecasts["field"].nunique(),
+    ) == (36, 12, 6)
+    rq1_mae = results.loc[
+        results["analysis"].eq("main")
+        & results["test_set"].eq("RQ1")
+        & results["subset"].eq("all")
+        & results["period"].eq("2023-2026")
+        & results["year"].astype(str).eq("all")
+        & results["field"].eq("all")
+        & results["metric"].eq("MAE")
+        & results["ci_lo"].isna()
+    ]
+    assert "n=144" in about_content.CONCLUSIONS["RQ1 — Notebook 7a"]
+    for _, row in rq1_mae.iterrows():
+        assert f"{row['value']:.3f}" in about_content.CONCLUSIONS["RQ1 — Notebook 7a"]
+    rq3_mae = results.loc[
+        results["analysis"].eq("main")
+        & results["test_set"].eq("RQ3")
+        & results["subset"].eq("all")
+        & results["period"].eq("2024-2026")
+        & results["year"].astype(str).eq("all")
+        & results["field"].eq("all")
+        & results["metric"].eq("MAE")
+        & results["ci_lo"].isna()
+    ]
+    for _, row in rq3_mae.iterrows():
+        assert f"{row['value']:.3f}" in about_content.CONCLUSIONS["RQ3 — Notebook 7c"]
+    assert "n=108" in about_content.CONCLUSIONS["RQ3 — Notebook 7c"]
+
+    for year in (2025, 2026):
+        pm = rq2.loc[
+            rq2["year"].eq(year) & rq2["method"].eq("PM") & rq2["ci_lo"].isna(),
+            "MAE",
+        ].iloc[0]
+        assert f"{pm:.3f}" in about_content.CONCLUSIONS["RQ2 — Notebook 7b"]
+    assert "not stored in `data/app/`" in about_content.TECHNICAL_NOTES
