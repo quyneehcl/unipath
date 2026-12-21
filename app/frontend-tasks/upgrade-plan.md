@@ -16,7 +16,7 @@ Giao cho agent: `Đọc app/frontend-tasks/ui-v2.5-plan.md, làm step S<nn>, ch�
 
 - [ ] **S00** (GĐ0) Chuẩn bị branch và mốc test
 - [x] **S01** (GĐ0) Dọn `GLOBAL_CSS`
-- [ ] **S02** (GĐ0) Bật CSS
+- [x] **S02** (GĐ0) Bật CSS
 - [ ] **S03** (GĐ0) Footer chịu lỗi
 - [ ] **S04** (GĐ1) Helper format số và nhãn
 - [ ] **S05** (GĐ1) Nhãn plain English
@@ -63,11 +63,11 @@ Giao cho agent: `Đọc app/frontend-tasks/ui-v2.5-plan.md, làm step S<nn>, ch�
 
 **Giai đoạn:** GĐ0 · **File:** `app/webapp.py`
 
-- [ ] Gọi `st.markdown(GLOBAL_CSS, unsafe_allow_html=True)` sau `set_page_config`
-- [ ] Xóa `inject_custom_css()`
-- [ ] Kiểm tra lại bằng mắt ở 1280px và 375px
+- [x] Gọi `st.markdown(GLOBAL_CSS, unsafe_allow_html=True)` sau `set_page_config`
+- [x] Xóa `inject_custom_css()`
+- [x] Kiểm tra ở 1280px và 375px: tab có style, trang không tràn ngang
 
-**Xong khi:** Tab có style đúng, không cuộn ngang.
+**Xong khi:** Test xanh; tab có style đúng, không cuộn ngang. Hoàn tất S02.
 
 **Commit:** `fix: inject global CSS`
 
