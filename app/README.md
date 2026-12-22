@@ -64,6 +64,13 @@ python -m pytest tests/app -v
 | File | Role |
 |---|---|
 | `webapp.py` | Streamlit shell, four tabs, loading diagnostics, disclaimer, and provenance footer |
+| `overview.py` | Overview tab: research question, how percentile mapping works, and the main answers |
+| `tab1.py` | Explore a program tab: page layout |
+| `tab1_logic.py` | Filters and forecast-table logic for that tab, without Streamlit code |
+| `tab2.py` | Results tab and Method & notes tab: page layout |
+| `tab2_logic.py` | Evaluation tables, confidence intervals and RQ2 helpers, without Streamlit code |
+| `about_content.py` | Fixed text: project overview, conclusions and glossary |
+| `charts.py` | All Plotly charts |
 | `data_loader.py` | Read-only loaders and schema/key validation for `data/app/` |
 | `ui_constants.py` | Shared labels, formatting, tokens, chart styles, and required UI text |
 | `row_warnings.py` | Column-driven heads-up messages for program rows |

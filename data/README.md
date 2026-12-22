@@ -28,6 +28,18 @@ be re-run, because their aggregate outputs are committed in `processed/`. In the
   (`reports/check_scores.csv`, `reports/check_percentiles.csv`).
 - **Reference statistics:** Ministry figures, mostly as reported in the press; the link is in each row.
 
+## Licensing and use
+
+- **Exam scores:** the source repository carries an
+  [MIT license](https://github.com/sdgedfegw/du-lieu-diem-thi/blob/main/LICENSE), set by its owner. It
+  is not a license or an endorsement from the Ministry. We use the scores for coursework only and do
+  not redistribute them: only aggregate tables are committed.
+- **Cutoffs and Ministry statistics:** figures published by universities, the Ministry and news sites.
+  We entered the numbers by hand and link each row to its source; rights to the original pages stay
+  with their publishers.
+- **This repository** has no license file, so no reuse rights are granted for its code or tables.
+  To reuse the source data, go to the original sources and check their terms.
+
 ## `cutoffs/`
 
 `cutoffs_raw.xlsx` is the main input: it keeps the real source links as hyperlinks. `cutoffs_raw.csv`
