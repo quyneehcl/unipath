@@ -66,13 +66,13 @@ We ask three questions:
 
 $$p_t(C) = P(X_t > C) + \tfrac{1}{2} P(X_t = C), \qquad \hat{C}_t = p_t^{-1}(p_{t-1}(C_{t-1}))$$
 
-Here $X_t$ is a candidate's score under that year's admission formula, without priority points. Scores are discrete, so we interpolate linearly between score levels in both directions; a cutoff outside the observed range is placed at its edge. For example, if last year's cutoff was exceeded by 8% of candidates, PM forecasts the score exceeded by 8% this year. Because each year uses its own formula, PM needs no adjustment when a school changes subject weights or scale.
+Here $X_t$ is a candidate's score under that year's admission formula, without priority points. Scores are discrete, so we interpolate linearly between score levels in both directions; a cutoff outside the observed range is placed at its edge. For example, if last year's cutoff had a percentile of 8%, PM forecasts the score with a percentile of 8% this year. Because each year uses its own formula, PM needs no adjustment when a school changes subject weights or scale.
 
-**Other methods.** **B1** is last year's cutoff and **B2** the mean of the last two, rescaled if the maximum score changed. **Ridge** regression predicts the change in cutoff from ten features: last year's cutoff and percentile, the changes in the distribution's median and top-10% threshold, and six field indicators. **Hybrid** adds the PM forecast as an eleventh feature and predicts PM's error, which then corrects the PM forecast. Both train on 2022 to *t* − 1 and skip rows whose formula changed. The penalty is chosen by leave-one-year-out cross-validation inside the training years. A fold may validate on an earlier year than it trains on, but the test year is never used.
+**Other methods.** **B1** is last year's cutoff and **B2** the mean of the last two, rescaled if the maximum score changed. **Ridge** regression predicts the change in cutoff from ten features: last year's cutoff and percentile, the changes in the distribution's median and top-10% threshold, and six field indicators. **Hybrid** adds the PM forecast as an eleventh feature and predicts the residual (actual cutoff minus PM forecast), which is then added to the PM forecast. Both train on main rows from 2022 to *t* − 1. Rows whose formula changed are left out of training but kept in the evaluation. The penalty is chosen by leave-one-year-out cross-validation inside the training years. A fold may validate on an earlier year than it trains on, but the test year is never used.
 
 **Evaluation.** We test on 2023–2026 for RQ1 and RQ2 (n = 144) and 2024–2026 for RQ3 (n = 108), because 2023 leaves only one training year. Each program counts once a year, through its main combination, since other cutoffs are offsets from it. Error is forecast minus actual on the 30-point scale. We report the mean absolute error (MAE, primary), the share of forecasts within ±0.5 points, bias (mean error), and MAE_p, the mean absolute error in percentile terms (0–1). MAE_p leaves out two 2026 rows whose cutoffs exceed the highest exam score.
 
-Rows of one program are not independent, so confidence intervals (CIs) come from a paired cluster bootstrap: we resample the 36 programs 2,000 times and use the same draw for every method. One method counts as more accurate only if the 95% CI of the MAE difference excludes zero. As a sensitivity check we resample the 12 universities instead, because programs at one school may share the same admission policy. Results by year, field or combination rest on few rows and are descriptive.
+Rows of one program are not independent, so confidence intervals (CIs) come from a paired cluster bootstrap: we resample the 36 programs and use the same draw for every method, with 2,000 resamples for RQ1 and RQ3 and 5,000 within each test year for RQ2. One method counts as more accurate only if the 95% CI of the MAE difference excludes zero. As a sensitivity check we resample the 12 universities instead, because programs at one school may share the same admission policy. Results by year, field or combination rest on few rows and are descriptive.
 
 ## 3. RQ1: Is Percentile Mapping More Accurate than Past Cutoffs?
 
@@ -82,7 +82,7 @@ Reusing last year's cutoff costs nothing, so PM is worth its extra work only if 
 
 ### 3.2 Approach
 
-We compare MAE with paired CIs, because the same programs are forecast by every method. Two planned checks drop rows with certificate bonus points and the six 2026 rows that use composite scores. A third, added after we saw the results, drops the five rows whose formula changed. For H2 we measure the percentile shift, $p_t(C_t) - p_{t-1}(C_{t-1})$, and compare methods across its terciles. PM's percentile error is the negative of this shift by construction, so H2 explains where PM's errors arise; it is not separate evidence that PM works. We use a line chart to show changes over time and grouped bars to compare methods within each tercile. Results by field are reported without tests, because each field has only 24 rows.
+We compare MAE with paired CIs, because the same programs are forecast by every method. Two planned checks drop rows with certificate bonus points and the six 2026 rows that use composite scores. A third, added after we saw the results, drops the five rows whose formula changed. For H2 we group the 142 rows that have a valid percentile into terciles of the absolute percentile shift, $|p_t(C_t) - p_{t-1}(C_{t-1})|$. Before rounding, PM's signed percentile error equals the negative of the signed shift. The link is therefore partly mechanical: H2 shows when PM's assumption holds and is not separate evidence that PM works. We use a line chart to show changes over time and grouped bars to compare methods within each tercile. Results by field are reported without tests, because each field has only 24 rows.
 
 ### 3.3 Analysis
 
@@ -153,7 +153,7 @@ The ranking also varies by field (Table 4). PM is best in Information Technology
 
 **Answer: not shown.** PM has the lowest error, but the lead is too small to separate from chance.
 
-For a typical program, last year's cutoff is about as good a forecast as PM. PM may help when a school changes its formula, but this rests on five rows from two universities and is exploratory. PM fails when competition for a program moves against the national pool. In 2025, for example, the National Economics University kept its three A00 cutoffs within 0.4 points of 2024, although 1.5 to 2.1 times as many candidates scored above them. Holding cutoffs in points is the opposite of what PM assumes and helps explain the result in Business.
+In our sample PM's MAE is slightly lower than that of last year's cutoff, but the evidence is not enough to establish a reliable advantage. PM may help when a school changes its formula, but this rests on five rows from two universities and is exploratory. PM fails when competition for a program moves against the national pool. In 2025, for example, the National Economics University kept its three A00 cutoffs within 0.4 points of 2024, although 1.5 to 2.1 times as many candidates scored above them. Holding cutoffs in points is the opposite of what PM assumes and helps explain the result in Business.
 
 This cannot be used to choose a method in advance, because the shift is known only after the cutoff is published. Last year's shift does not help: in the third of rows that were most stable the year before, PM's MAE is 0.596, against 0.566 for B1 and 0.569 for B2.
 
@@ -171,7 +171,7 @@ In 2025 two changes began together: a new exam with two compulsory and two elect
 
 ### 4.2 Approach
 
-We measure the change in a combination's pool by |Δlog N|, the absolute value of $\log(N_t / N_{t-1})$, which treats halving and doubling alike, and by the standard deviation (SD) of scores. We then compare MAE by year and, within 2025, by combination. The 36 programs fall into only four main combinations, so we treat each combination as one point, weight it by its number of programs, and report slopes as description, without p-values. An earlier row-level regression gave p = 0.0007 for PM in 2025, but it treated programs that share a combination as independent. We draw the pools on a log scale, so equal distances mean equal ratios. The conversion rules apply to every program, so differences *between combinations within 2025* point to the exam structure more than to those rules.
+We measure the change in a combination's pool by |Δlog N|, the absolute value of $\log(N_t / N_{t-1})$, which treats halving and doubling alike, and by the standard deviation (SD) of scores. We then compare MAE by year and, within 2025, by combination. The 36 programs fall into only four main combinations, and programs in one combination share the same |Δlog N|, so a program-level regression would overstate the independent information. We therefore fit the slope on four combination-level points, weighted by number of programs, and report it as description, without p-values. We draw the pools on a log scale, so equal distances mean equal ratios. Comparisons within 2025 describe how errors vary across combinations, but differences in admission policy and program characteristics may also contribute.
 
 ### 4.3 Analysis
 
@@ -304,7 +304,7 @@ This does not show that PM uses all the information in the distribution, only th
 - **RQ2.** Errors rose for both methods in 2025. PM failed most on B00, whose pool changed most, and partly recovered in 2026.
 - **RQ3.** Hybrid had the lowest MAE in 2024–2026 (0.841 against 0.852 for PM), but the gain is small and uncertain, and Ridge alone had the highest.
 
-Together the three answers tell one story. What matters most is whether a program keeps its position among all candidates. When it does, PM works well without any training. When it does not, because a pool changes or a school holds its cutoff in points, neither PM nor a small linear model can see it in advance.
+Across the three questions, percentile stability emerges as an important condition for PM's accuracy. When a cutoff keeps its relative position, PM performs well without any training. The features and linear models tested here give little evidence that departures from this can be anticipated reliably.
 
 In practice, PM is best used beside last year's cutoff, not instead of it, with extra caution when a combination's candidate pool changes sharply. It may help most when a school changes its formula, though our evidence for this is only five rows.
 
