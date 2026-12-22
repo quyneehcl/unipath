@@ -175,6 +175,7 @@ unipath/
   methodology: data cleaning decisions, percentile-table rules, forecast
   definitions, evaluation rules, robustness checks, and known limitations.
 - [`data/README.md`](data/README.md) — data dictionary: files, sources and columns.
+- [`reports/README.md`](reports/README.md) — index of result tables and figures, and the script that makes each one.
 - [`app/README.md`](app/README.md) — running and deploying the Streamlit app.
 - [`app/frontend-spec/`](app/frontend-spec/) — frontend specifications.
 
