@@ -8,3 +8,6 @@ scipy==1.18.1
 matplotlib==3.11.2
 openpyxl==3.1.5
 jupyter==1.1.1
+# Final report: reports/generate_report.py (pandoc and Typst as Python packages, no LaTeX needed)
+pypandoc_binary==1.17
+typst==0.15.2
