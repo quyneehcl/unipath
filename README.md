@@ -47,7 +47,7 @@ are 95% paired cluster-bootstrap confidence intervals, resampling by program.
 |---|---|---|
 | **RQ1** — Is PM more accurate than the baselines? | 2023–2026, n = 144 | PM has the lowest MAE (0.814 vs 0.833 for B2 and 0.875 for B1), but the differences are small and not statistically significant: PM − B1 = −0.060 [−0.166, 0.046]. PM is not shown to be more accurate — and it is not shown to be worse, either. |
 | **RQ2** — How do errors vary by year and subject combination? | 2023–2026 | PM's MAE peaks in 2025 (0.984), the year of the exam reform, and falls in 2026 (0.891), while B1 keeps rising (0.994 → 1.056). The 2025 breakdown is concentrated in combinations whose candidate pool changed most, especially B00. |
-| **RQ3** — Does machine learning help? | 2024–2026, n = 108 | Hybrid has the lowest MAE (0.841 vs 0.852 for PM), but Hybrid − PM = −0.011 [−0.073, 0.050], so the ML correction is not shown to improve PM. Ridge alone (0.965) is worse than both. |
+| **RQ3** — Does machine learning help? | 2024–2026, n = 108 | Hybrid has the lowest MAE (0.841 vs 0.852 for PM), but Hybrid − PM = −0.011 [−0.073, 0.050], so the ML correction is not shown to improve PM. Ridge had the highest observed MAE (0.965). Its difference from PM was not statistically significant (Ridge − PM = +0.113 [−0.032, 0.245]). The 95% interval for Ridge minus Hybrid excluded zero when clustering by program (+0.124 [0.001, 0.233]) but included zero when clustering by university ([−0.050, 0.263]). |
 
 ![MAE by year and method](reports/figures/mae_by_year.png)
 
@@ -59,8 +59,8 @@ notebooks are in [`notebooks/`](notebooks/):
 
 ## Quick start: the app
 
-The Streamlit app is a read-only explorer for the backtest results, with a
-**By program** tab and an **Overall results** tab. It reads only the exported
+The Streamlit app is a read-only explorer for the backtest results, with four
+tabs: **Overview**, **Explore a program**, **Results** and **Method & notes**. It reads only the exported
 files in `data/app/`; it does not recompute metrics or touch raw data.
 
 ```bash
@@ -85,6 +85,9 @@ python src/clean_cutoffs.py       # step 1: clean admission cutoffs
 python src/clean_scores.py        # step 2: clean exam scores (needs raw files, see below)
 python src/build_percentiles.py   # step 3: percentile tables per combination/formula
 python src/pm.py                  # step 4: percentile mapping forecasts
+python src/build_percentiles.py --keep-ct2006   # step 4b: sensitivity tables (keep 2025 ct2006)
+python src/pm.py --tables data/processed/percentile_tables_keep_ct2006.parquet \
+  --out data/processed/forecasts_pm_keep_ct2006.csv   # step 4b: sensitivity PM forecasts
 python src/baselines.py --check   # step 5a: B1 and B2 baselines
 python src/models.py              # step 5b: Ridge and Hybrid Ridge
 python src/evaluate.py            # step 6: evaluation tables and figures

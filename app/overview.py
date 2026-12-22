@@ -103,10 +103,11 @@ def _render_how_it_works(forecasts: pd.DataFrame | None,
     steps = (
         f"<li><b>Place last year's cutoff.</b> In {prev_year} the cutoff "
         f"{float(pm_row['prev_cutoff']):.2f} sat at the top {share} of "
-        f"{escape(str(pm_row['prev_combo']))} candidates.</li>"
-        f"<li><b>Keep the same share.</b> Assume the program again admits about the top "
-        f"<span class='up-pm'>{share}</span> of candidates.</li>"
-        f"<li><b>Read this year's score.</b> In {this_year} the top {share} starts at "
+        f"national {escape(str(pm_row['prev_combo']))} scores.</li>"
+        f"<li><b>Keep the same percentile.</b> Assume the cutoff again sits at the top "
+        f"<span class='up-pm'>{share}</span> of national scores. This is a position in the "
+        f"score distribution, not the share of applicants a program admits.</li>"
+        f"<li><b>Read this year's score.</b> In {this_year} the top {share} of national scores starts at "
         f"<span class='up-pm'>{float(pm_row['pred']):.2f}</span>, so that is the forecast. "
         f"The published cutoff was {float(pm_row['cutoff']):.2f}.</li>"
     )
@@ -132,6 +133,7 @@ def _render_findings(results: pd.DataFrame | None, mae_by_year: pd.DataFrame | N
     hyb_pm = _main_value(results, "RQ3", "2024-2026", "Hybrid - PM", "diff_MAE")
     ridge = _main_value(results, "RQ3", "2024-2026", "Ridge", "MAE")
     pm3 = _main_value(results, "RQ3", "2024-2026", "PM", "MAE")
+    ridge_pm = _main_value(results, "RQ3", "2024-2026", "Ridge - PM", "diff_MAE")
 
     yearly = {}
     if mae_by_year is not None:
@@ -150,18 +152,21 @@ def _render_findings(results: pd.DataFrame | None, mae_by_year: pd.DataFrame | N
             _num(pm1, digits=2), "PM's mean absolute error, points on a 30-point scale",
         ),
         _finding(
-            "RQ2", "Did the 2025 exam reform make cutoffs harder to forecast?",
-            f"<b>Yes, for every method.</b> PM's error rose from {before} in 2024 to {peak} in "
-            "2025, the first year of the new exam, and fell back in 2026. PM missed most on "
-            "B00 (Mathematics, Chemistry, Biology), the combination whose candidate pool "
-            "shrank most. With only four combinations this is a pattern, not proof.",
+            "RQ2", "Did forecast errors increase in 2025?",
+            f"<b>Yes, for all five methods.</b> PM's error rose from {before} in 2024 to {peak} "
+            "in 2025, the first year of the new exam, and fell back in 2026. PM's largest "
+            "errors occurred in B00 (Mathematics, Chemistry, Biology), which also saw the "
+            "steepest decline in candidate numbers. The backtest cannot isolate the effect "
+            "of the exam reform.",
             peak, f"PM's mean absolute error in 2025 (2024: {before})",
         ),
         _finding(
             "RQ3", "Does machine learning improve the forecast?",
             "<b>Not shown.</b> Correcting PM with a learned model (Hybrid) lowers the error "
             f"only slightly, within the margin of error ({_ci(hyb_pm)}). A model trained on its "
-            f"own (Ridge) does worse than PM ({_num(ridge)} against {_num(pm3)}).",
+            f"own (Ridge) had a higher observed error than PM ({_num(ridge)} against "
+            f"{_num(pm3)}), but the 95% confidence interval for the difference included zero "
+            f"({_ci(ridge_pm, digits=3)}).",
             _num(hyb_pm, digits=3), "Hybrid minus PM, mean absolute error (2024–2026)",
         ),
     ]
@@ -178,9 +183,10 @@ def render_overview(
     st.markdown(
         "<div class='up-hero'><h1>Can last year's rank predict this year's cutoff?</h1>"
         "<p class='up-lede'>A university cutoff marks the score of the last admitted student. "
-        "<span class='up-pm'>Percentile mapping (PM)</span> assumes a program admits about "
-        "the same top share of candidates every year, so it carries last year's rank into "
-        "this year's score distribution. We tested it against simpler rules and machine "
+        "<span class='up-pm'>Percentile mapping (PM)</span> assumes that a program's cutoff "
+        "stays at a similar percentile from year to year. We calculate that percentile using "
+        "national exam scores for the relevant subject combination and the program's scoring "
+        "formula for each year. We tested it against simpler rules and machine "
         "learning on past admission years.</p></div>",
         unsafe_allow_html=True,
     )

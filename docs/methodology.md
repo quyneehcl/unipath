@@ -29,7 +29,8 @@ _Progress log for steps 1–7, last updated 17 Dec 2026. The Step 8 Streamlit ap
 ## How to run
 
 ```bash
-pip install -r requirements.txt
+# Python 3.12 (3.11 or later); same install as README
+pip install -r requirements.txt -r app/requirements.txt
 python src/clean_cutoffs.py            # ~1 s
 python src/clean_scores.py             # ~15 s, needs the raw score files (see below)
 python src/build_percentiles.py        # ~2–3 min, step 3
@@ -544,7 +545,8 @@ developing; the default run uses 2,000 resamples. Both commands write `reports/r
 and the PNGs under `reports/figures/`.
 
 ```bash
-pip install -r requirements.txt
+# Python 3.12 (3.11 or later); same install as README
+pip install -r requirements.txt -r app/requirements.txt
 python src/evaluate.py --n-boot 200
 python src/evaluate.py
 python src/evaluate.py --check
