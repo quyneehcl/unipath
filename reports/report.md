@@ -153,7 +153,7 @@ The ranking also varies by field (Table 4). PM is best in Information Technology
 
 **Answer: not shown.** PM has the lowest error, but the lead is too small to separate from chance.
 
-In our sample PM's MAE is slightly lower than that of last year's cutoff, but the evidence is not enough to establish a reliable advantage. PM may help when a school changes its formula, but this rests on five rows from two universities and is exploratory. PM fails when competition for a program moves against the national pool. In 2025, for example, the National Economics University kept its three A00 cutoffs within 0.4 points of 2024, although 1.5 to 2.1 times as many candidates scored above them. Holding cutoffs in points is the opposite of what PM assumes and helps explain the result in Business.
+In our sample PM's MAE is slightly lower than that of last year's cutoff, but the evidence is not enough to establish a reliable advantage. PM may help when a school changes its formula, but this rests on five rows from two universities and is exploratory. PM fails when competition for a program moves against the national pool. In 2025, for example, the National Economics University kept its three A00 cutoffs within 0.4 points of 2024, although 1.5 to 2.0 times as many candidates scored above them. Holding cutoffs in points is the opposite of what PM assumes and helps explain the result in Business.
 
 This cannot be used to choose a method in advance, because the shift is known only after the cutoff is published. Last year's shift does not help: in the third of rows that were most stable the year before, PM's MAE is 0.596, against 0.566 for B1 and 0.569 for B2.
 

@@ -354,7 +354,10 @@ def claims(d: Data) -> list:
     rest = d.pm[(d.pm.year == 2026) & (d.pm.p_actual_clamped != 1)]
     add("2026 PM without C00", num(rest.err_30.abs().mean(), 2))
     n = d.pm[(d.pm.year == 2025) & d.pm.program_id.str.startswith("NEU")]
-    ratio = n.p_actual * d.pool(2025, "A00").N / (n.p_prev * d.pool(2024, "A00").N)
+    above = lambda y, dist, c: d.pt.loc[(d.pt.year == y) & (d.pt.dist_id == dist)
+                                        & (d.pt.score > c + 1e-9), "n_eq"].sum()
+    ratio = pd.Series([above(2025, r.dist_id, r.cutoff) / above(2024, r.prev_dist_id, r.prev_cutoff)
+                       for r in n.itertuples()])      # candidates strictly above each cutoff
     add("NEU candidates above cutoff", f"{num(ratio.min(), 1)} to {num(ratio.max(), 1)} times")
     for m in ["PM", "B2", "Hybrid"]:
         w = next(k for k in set(d.res.metric) if k.lower().startswith("within"))
