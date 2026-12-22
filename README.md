@@ -97,6 +97,9 @@ python src/rq3_7c.py              # step 7c: RQ3 tables and figure
 python src/export_app.py          # export the read-only bundle in data/app/
 ```
 
+The two scripts that need raw exam scores are `clean_scores.py` and `build_percentiles.py`. Without
+the raw files, skip them: their aggregate outputs are already in `data/processed/`.
+
 ### Raw exam scores
 
 Candidate-level scores are not committed to this repository. They are public in
@@ -136,6 +139,7 @@ unipath/
 │   ├── frontend-spec/    app specifications
 │   └── frontend-tasks/   implementation plan and checklist
 ├── data/
+│   ├── README.md   data dictionary: files, sources, columns
 │   ├── cutoffs/    raw cutoff inputs from the group sheet
 │   ├── processed/  cleaned cutoffs, percentile tables, forecasts
 │   ├── reference/  published Ministry statistics used for checks
@@ -154,6 +158,7 @@ unipath/
 - [`docs/methodology.md`](docs/methodology.md) — the full step-by-step
   methodology: data cleaning decisions, percentile-table rules, forecast
   definitions, evaluation rules, robustness checks, and known limitations.
+- [`data/README.md`](data/README.md) — data dictionary: files, sources and columns.
 - [`app/README.md`](app/README.md) — running and deploying the Streamlit app.
 - [`app/frontend-spec/`](app/frontend-spec/) — frontend specifications.
 
