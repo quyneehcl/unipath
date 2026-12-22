@@ -12,7 +12,7 @@ Inputs : data/processed/forecasts_pm.csv, forecasts_baseline.csv, forecasts_ml.c
 Output : reports/results.csv (long format, one row per analysis × subset × period × year × field
          × method × metric), reports/figures/
 
-Rules (README "Rules for the next steps", Methodology 5.5 / 6):
+Rules (docs/methodology.md "Rules for the next steps", Methodology 5.5 / 6):
   - Main rows only (is_main == 1). Test rows come from forecasts_pm.csv and every method is
     joined to them, so all methods are scored on exactly the same rows.
   - Test sets: RQ1 = 2023–2026 (B1, B2, PM; n = 144), RQ3 = 2024–2026 (all 5 methods; n = 108).
@@ -197,7 +197,7 @@ def bootstrap(scored: pd.DataFrame, test_set: str, n_boot: int = N_BOOT, seed: i
     return out
 
 
-N_COMPOSITE_2026 = 6  # HCMUS ×3 + SPKT ×3 main rows in 2026 (README rule 3)
+N_COMPOSITE_2026 = 6  # HCMUS ×3 + SPKT ×3 main rows in 2026 (docs/methodology.md rule 3)
 
 
 def _check_block(m: pd.DataFrame, label: str, methods: list, pairs: list, with_ci: bool,
@@ -369,7 +369,7 @@ def check(res: pd.DataFrame) -> None:
 # ---------------------------------------------------------------------------
 # Thảo Linh
 # ---------------------------------------------------------------------------
-# Robustness subsets (Methodology 6.6, README rule 3). Each entry: name -> function that takes a
+# Robustness subsets (Methodology 6.6, docs/methodology.md rule 3). Each entry: name -> function that takes a
 # scored frame and returns a boolean mask of rows to KEEP. Every subset is run through summarize()
 # and bootstrap() exactly like the main analysis (analysis = "robustness", subset = name).
 #   - "drop_flag_cert2":   flag_cert != 2

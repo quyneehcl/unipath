@@ -1,7 +1,7 @@
 # UniPath Vietnam — Step 8 Streamlit app
 
 Read-only app for the 2023–2026 admission cutoff **backtest** results (not a forecast for the
-next admission year). It includes a Program explorer, Overall results, and About tab, with
+next admission year). It has four tabs (Overview, Explore a program, Results, Method & notes), with
 data-load diagnostics and export provenance. The app is merged into `main` and tested by GitHub
 CI (`.github/workflows/frontend-ci.yml`). See the
 [frontend upgrade plan](frontend-tasks/upgrade-plan.md) for step status.
@@ -62,7 +62,7 @@ python -m pytest tests/app -v
 
 | File | Role |
 |---|---|
-| `webapp.py` | Streamlit shell, three tabs, loading diagnostics, disclaimer, and provenance footer |
+| `webapp.py` | Streamlit shell, four tabs, loading diagnostics, disclaimer, and provenance footer |
 | `data_loader.py` | Read-only loaders and schema/key validation for `data/app/` |
 | `ui_constants.py` | Shared labels, formatting, tokens, chart styles, and required UI text |
 | `row_warnings.py` | Column-driven heads-up messages for program rows |
