@@ -57,6 +57,17 @@ notebooks are in [`notebooks/`](notebooks/):
 [`7b_rq2.ipynb`](notebooks/7b_rq2.ipynb), and
 [`7c_rq3.ipynb`](notebooks/7c_rq3.ipynb).
 
+## Final report
+
+[`reports/report.md`](reports/report.md) is the source of the final report and
+[`reports/report.pdf`](reports/report.pdf) the exported version. One command rebuilds it, with every
+table and figure, from the committed data:
+
+```bash
+pip install -r requirements.txt
+python reports/generate_report.py
+```
+
 ## Quick start: the app
 
 The Streamlit app is a read-only explorer for the backtest results, with four
@@ -95,6 +106,7 @@ python src/rq1.py                 # step 7a: RQ1 tables
 python src/rq2_reform.py          # step 7b: RQ2 tables
 python src/rq3_7c.py              # step 7c: RQ3 tables and figure
 python src/export_app.py          # export the read-only bundle in data/app/
+python reports/generate_report.py # rebuild the final report (runs steps 6-7c, then writes the PDF)
 ```
 
 The two scripts that need raw exam scores are `clean_scores.py` and `build_percentiles.py`. Without
@@ -147,7 +159,7 @@ unipath/
 ├── docs/
 │   └── methodology.md    detailed pipeline, methods, and evaluation rules
 ├── notebooks/    RQ1, RQ2, and RQ3 analysis notebooks (steps 7a–7c)
-├── reports/      result tables (CSV) and figures (PNG)
+├── reports/      final report (report.md, report.pdf), result tables (CSV), figures (PNG)
 ├── src/          pipeline scripts, one per step
 └── tests/
     └── app/      frontend tests
