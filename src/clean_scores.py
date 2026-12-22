@@ -31,25 +31,26 @@ SEED = 2010
 # 1. Files: explicit table, not parsed from names
 # ---------------------------------------------------------------------------
 FILES = [
-    # file as named in github.com/sdgedfegw/du-lieu-diem-thi, year, round, programme
-    ("du_lieu_diem_thi_2021.csv",           2021, "main",   2006),
-    ("du_lieu_diem_thi_2021_dot_2.csv",     2021, "dot2",   2006),
-    ("du_lieu_diem_thi_2022.csv",           2022, "main",   2006),
-    ("du_lieu_diem_thi_2023.csv",           2023, "main",   2006),
-    ("du_lieu_diem_thi_2024.csv",           2024, "main",   2006),
-    ("du-lieu-diem-thi-2025-ct2018.csv",    2025, "main",   2018),
-    ("du-lieu-diem-thi-2025-ct2006.csv",    2025, "ct2006", 2006),
-    ("du_lieu_diem_thi_2026.csv",           2026, "main",   2018),
+    # file as named in github.com/sdgedfegw/du-lieu-diem-thi, year, round, programme,
+    # expected raw row count (checked on load; matches reports/check_scores.csv rows_raw)
+    ("du_lieu_diem_thi_2021.csv",           2021, "main",   2006,   987_704),
+    ("du_lieu_diem_thi_2021_dot_2.csv",     2021, "dot2",   2006,    12_086),
+    ("du_lieu_diem_thi_2022.csv",           2022, "main",   2006,   995_441),
+    ("du_lieu_diem_thi_2023.csv",           2023, "main",   2006, 1_022_060),
+    ("du_lieu_diem_thi_2024.csv",           2024, "main",   2006, 1_061_605),
+    ("du-lieu-diem-thi-2025-ct2018.csv",    2025, "main",   2018, 1_131_136),
+    ("du-lieu-diem-thi-2025-ct2006.csv",    2025, "ct2006", 2006,    22_090),
+    ("du_lieu_diem_thi_2026.csv",           2026, "main",   2018, 1_208_863),
 ]
 # Older local copies used .txt names (same content); they are still accepted.
 LEGACY_NAMES = {
-    "du_lieu_diem_thi_2026.csv": "du_lieu_diem_thi_2026 (2).txt",
+    "du_lieu_diem_thi_2026.csv": ("du_lieu_diem_thi_2026 (2).txt",),
 }
 
 
 def raw_path(raw_dir: Path, name: str) -> Path:
     """The source repo's file name, or the .txt name of an older local download."""
-    candidates = [name, LEGACY_NAMES.get(name, name.replace(".csv", ".txt"))]
+    candidates = [name, name.replace(".csv", ".txt"), *LEGACY_NAMES.get(name, ())]
     for candidate in candidates:
         if (raw_dir / candidate).exists():
             return raw_dir / candidate
@@ -127,10 +128,17 @@ def on_twelfths(x: pd.Series) -> pd.Series:
 # ---------------------------------------------------------------------------
 # 1 + 3. Load one file and run the raw-level checks
 # ---------------------------------------------------------------------------
-def load_file(path: Path, year: int, rnd: str, prog: int, rep: Report) -> pd.DataFrame:
+def load_file(path: Path, year: int, rnd: str, prog: int, rep: Report,
+              name: str, expected_rows: int) -> pd.DataFrame:
     d = pd.read_csv(path, encoding="utf-8-sig",
                     dtype={"SBD": str, "Nam": str, "MaMonNgoaiNgu": str})
-    rep.add(year, "rows_raw", len(d), round_=rnd, note=path.name)
+    # note = canonical source name, so the report does not depend on local file names
+    rep.add(year, "rows_raw", len(d), expected=expected_rows, round_=rnd, note=name)
+    if len(d) != expected_rows:
+        raise AssertionError(
+            f"{path.name}: {len(d):,} rows, expected {expected_rows:,}. The raw file differs "
+            "from the version used in this project (see README, 'Raw exam scores')."
+        )
     subj = [c for c in RAW_SUBJECTS if c in d.columns]
 
     # identity checks
@@ -374,7 +382,8 @@ def main(argv=None):
     args.report.parent.mkdir(parents=True, exist_ok=True)
 
     for year in sorted({f[1] for f in FILES}):
-        parts = [load_file(raw_path(args.raw, f), y, r, p, rep) for f, y, r, p in FILES if y == year]
+        parts = [load_file(raw_path(args.raw, f), y, r, p, rep, name=f, expected_rows=n)
+                 for f, y, r, p, n in FILES if y == year]
         d = clean_year(pd.concat(parts, ignore_index=True), year, rep)
         fl_summary(d, year, rep)
         stats.append(subject_stats(d, year))

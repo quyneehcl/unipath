@@ -1,12 +1,10 @@
 # Pipeline (src/) and notebooks. Tested with Python 3.12 on a clean install (21/12/2026).
-# Versions are pinned so that results can be reproduced; pandas/pyarrow/streamlit match
-# app/requirements.txt, so both files can be installed into one environment.
-pandas==3.0.6
+# Versions are pinned so that results can be reproduced. pandas, pyarrow and streamlit are
+# pinned once, in app/requirements.txt, which this file includes.
+-r app/requirements.txt
 numpy==2.5.5
 scikit-learn==1.10.0
 scipy==1.18.1
-pyarrow==26.0.1
 matplotlib==3.11.2
 openpyxl==3.1.5
-streamlit==1.68.0
 jupyter==1.1.1

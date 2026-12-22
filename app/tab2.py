@@ -403,7 +403,7 @@ def _render_rq2(
     rq2_bundle: dict[str, data_loader.LoadResult],
     percentile_res: data_loader.LoadResult | None = None,
 ) -> None:
-    st.subheader("Did the 2025 exam reform make cutoffs harder to forecast?")
+    st.subheader("Did forecast errors increase in 2025?")
     st.caption("Main rows only: 36 programs a year. Descriptive analysis, no significance tests.")
     mae_by_year = _bundle_frame(
         rq2_bundle, "mae_by_year", "RQ2 MAE by year", _RQ2_COLUMNS["mae_by_year"]

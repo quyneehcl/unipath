@@ -59,7 +59,9 @@ its largest loss (+0.35): in 2025 NEU and UFM kept their cutoffs in points while
 A00 distribution moved, which is the opposite of PM's assumption.
 
 **Percentile stability (Figure `rq1_stability.png`).** PM's error grows with |p_shift| (Spearman
-rho 0.76 [0.69, 0.82]). Where the percentile barely moved (bottom third, |p_shift| ≤ 0.37 percentile
+rho 0.76 [0.69, 0.82]). PM transfers the previous year's percentile, so the association between
+absolute percentile shifts and PM errors is partly mechanical. We use it to diagnose when the
+assumption holds. The current year's shift is only observable once the cutoff is announced. Where the percentile barely moved (bottom third, |p_shift| ≤ 0.37 percentile
 points), PM's MAE is 0.295 against 0.547 for B1 and 0.538 for B2, and PM is closer than either
 baseline in 79% of rows. Where it moved most (top third, |p_shift| ≥ 2.35), PM is the worst method
 (1.460 against 1.380 and 1.183) and wins only 38% of rows. PM's advantage over each baseline also

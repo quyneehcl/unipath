@@ -66,7 +66,7 @@ that PM is more accurate than B1.
 
 *Note on C00, 2026.* The two Sư phạm Ngữ văn C00 rows of HCMUE and HNUE have cutoffs above
 the top score in the distribution, so their actual percentiles are clamped at the edge of
-the table. PM misses them by −2.09 and −1.70 points. Per README rule 6, both rows stay in
+the table. PM misses them by −2.09 and −1.70 points. Per decision 6 in `docs/methodology.md`, both rows stay in
 the main MAE and are left out of MAE_p only. Dropping them for comparison (n = 34), the 2026
 MAE is 0.832 for PM and 1.090 for B1, so PM's MAE still falls from 2025 to 2026.
 

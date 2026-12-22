@@ -107,6 +107,11 @@ def check(fc: pd.DataFrame, pm: pd.DataFrame) -> None:
     if len(pm_main) != 108:
         raise AssertionError(f"PM có {len(pm_main)} dòng chính 2024–2026, kỳ vọng 108")
         
+    expected = {"Ridge", "Hybrid"}
+    actual = set(fc["method"].dropna())
+    if fc["method"].isna().any() or actual != expected:
+        raise AssertionError(f"Expected {expected} with no missing labels, got {actual}")
+
     for method, sub in fc.groupby("method"):
         main = sub[(sub["is_main"] == 1) & sub["year"].isin(TEST_YEARS)]
 
