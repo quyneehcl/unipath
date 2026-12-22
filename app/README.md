@@ -53,6 +53,7 @@ python -m pytest tests/app -v
 
 ## Streamlit Community Cloud
 
+- **Live app:** <https://group6-dsprog.streamlit.app/>
 - **Repository:** `quyneehcl/unipath`, branch `main`
 - **Main file path:** `app/webapp.py`
 - **Runtime dependencies:** `app/requirements.txt`
