@@ -1,5 +1,5 @@
 ﻿year,round,check,subject,value,expected,note
-2021,main,rows_raw,,987704,,du_lieu_diem_thi_2021.csv
+2021,main,rows_raw,,987704,987704,du_lieu_diem_thi_2021.csv
 2021,main,khoi_match_rate,KhoiA,1.0,1,343438 rows compared; 0 computable but blank in source
 2021,main,khoi_match_rate,KhoiA1,1.0,1,332474 rows compared; 0 computable but blank in source
 2021,main,khoi_match_rate,KhoiB,1.0,1,341241 rows compared; 0 computable but blank in source
@@ -11,7 +11,7 @@
 2021,main,combined_match_rate,KHXH,1.0,1,531979 rows compared; 0 in source but a part missing; 33 computable but blank in source
 2021,main,combined_match_rate,KHTN,1.0,1,338023 rows compared; 0 in source but a part missing; 27 computable but blank in source
 2021,main,tongdiem_match_rate,,1.0,1,858926 rows compared
-2021,dot2,rows_raw,,12086,,du_lieu_diem_thi_2021_dot_2.csv
+2021,dot2,rows_raw,,12086,12086,du_lieu_diem_thi_2021_dot_2.csv
 2021,dot2,khoi_match_rate,KhoiA,1.0,1,4233 rows compared; 0 computable but blank in source
 2021,dot2,khoi_match_rate,KhoiA1,1.0,1,4192 rows compared; 0 computable but blank in source
 2021,dot2,khoi_match_rate,KhoiB,1.0,1,4224 rows compared; 1 computable but blank in source
@@ -58,7 +58,7 @@
 2021,,other_language,N2,103,,Nga
 2021,,likely_fl_waived,,,,not identifiable for 2006-programme candidates: certificate waivers mixed with GDTX (no foreign language)
 2021,,subjects_per_candidate,,,,"{1: 392, 2: 504, 3: 28501, 4: 90074, 5: 10738, 6: 869581}"
-2022,main,rows_raw,,995441,,du_lieu_diem_thi_2022.csv
+2022,main,rows_raw,,995441,995441,du_lieu_diem_thi_2022.csv
 2022,main,khoi_match_rate,KhoiA,1.0,1,323673 rows compared; 0 computable but blank in source
 2022,main,khoi_match_rate,KhoiA1,1.0,1,312164 rows compared; 0 computable but blank in source
 2022,main,khoi_match_rate,KhoiB,1.0,1,322124 rows compared; 0 computable but blank in source
@@ -107,7 +107,7 @@
 2022,,other_language,N2,70,,Nga
 2022,,likely_fl_waived,,,,not identifiable for 2006-programme candidates: certificate waivers mixed with GDTX (no foreign language)
 2022,,subjects_per_candidate,,,,"{1: 414, 2: 636, 3: 28198, 4: 94695, 5: 12756, 6: 858736}"
-2023,main,rows_raw,,1022060,,du_lieu_diem_thi_2023.csv
+2023,main,rows_raw,,1022060,1022060,du_lieu_diem_thi_2023.csv
 2023,main,khoi_match_rate,KhoiA,1.0,1,325902 rows compared; 0 computable but blank in source
 2023,main,khoi_match_rate,KhoiA1,1.0,1,315146 rows compared; 0 computable but blank in source
 2023,main,khoi_match_rate,KhoiB,1.0,1,324554 rows compared; 0 computable but blank in source
@@ -156,7 +156,7 @@
 2023,,other_language,N5,86,,Đức
 2023,,likely_fl_waived,,,,not identifiable for 2006-programme candidates: certificate waivers mixed with GDTX (no foreign language)
 2023,,subjects_per_candidate,,,,"{1: 453, 2: 610, 3: 23898, 4: 105884, 5: 13763, 6: 872976}"
-2024,main,rows_raw,,1061605,,du_lieu_diem_thi_2024.csv
+2024,main,rows_raw,,1061605,1061605,du_lieu_diem_thi_2024.csv
 2024,main,khoi_match_rate,KhoiA,1.0,1,343800 rows compared; 0 computable but blank in source
 2024,main,khoi_match_rate,KhoiA1,1.0,1,329761 rows compared; 0 computable but blank in source
 2024,main,khoi_match_rate,KhoiB,1.0,1,342291 rows compared; 0 computable but blank in source
@@ -205,7 +205,7 @@
 2024,,other_language,N2,64,,Nga
 2024,,likely_fl_waived,,,,not identifiable for 2006-programme candidates: certificate waivers mixed with GDTX (no foreign language)
 2024,,subjects_per_candidate,,,,"{1: 729, 2: 862, 3: 27565, 4: 111729, 5: 18943, 6: 901776}"
-2025,main,rows_raw,,1131136,,du-lieu-diem-thi-2025-ct2018.csv
+2025,main,rows_raw,,1131136,1131136,du-lieu-diem-thi-2025-ct2018.csv
 2025,main,khoi_match_rate,KhoiA,1.0,1,162200 rows compared; 0 computable but blank in source
 2025,main,khoi_match_rate,KhoiA1,1.0,1,147636 rows compared; 3 computable but blank in source
 2025,main,khoi_match_rate,KhoiB,1.0,1,44964 rows compared; 0 computable but blank in source
@@ -217,7 +217,7 @@
 2025,main,tongdiem_match_rate,,1.0,1,1130984 rows compared
 2025,main,dropped_placeholder_total_0,,152,,"no subject score but TongDiem=0.0; provinces {48: 148, 41: 2, 28: 1, 29: 1}"
 2025,main,dropped_absent_all_sessions,,0,,"registered, no score in any subject"
-2025,ct2006,rows_raw,,22090,,du-lieu-diem-thi-2025-ct2006.csv
+2025,ct2006,rows_raw,,22090,22090,du-lieu-diem-thi-2025-ct2006.csv
 2025,ct2006,khoi_match_rate,KhoiA,1.0,1,3262 rows compared; 5 computable but blank in source
 2025,ct2006,khoi_match_rate,KhoiA1,1.0,1,1291 rows compared; 0 computable but blank in source
 2025,ct2006,khoi_match_rate,KhoiB,1.0,1,1633 rows compared; 10 computable but blank in source
@@ -280,7 +280,7 @@
 2025,,likely_fl_waived,,8660,,"0.77% of 2018-programme candidates (Toán + Văn + 1 elective, no foreign language)"
 2025,,likely_fl_waived,,,,not identifiable for 2006-programme candidates: certificate waivers mixed with GDTX (no foreign language)
 2025,,subjects_per_candidate,,,,"{1: 817, 2: 667, 3: 32391, 4: 1117126, 5: 946, 6: 1125}"
-2026,main,rows_raw,,1208863,,du_lieu_diem_thi_2026.csv
+2026,main,rows_raw,,1208863,1208863,du_lieu_diem_thi_2026.csv
 2026,main,khoi_match_rate,KhoiA,1.0,1,175241 rows compared; 0 computable but blank in source
 2026,main,khoi_match_rate,KhoiA1,1.0,1,144299 rows compared; 1 computable but blank in source
 2026,main,khoi_match_rate,KhoiB,1.0,1,47200 rows compared; 0 computable but blank in source

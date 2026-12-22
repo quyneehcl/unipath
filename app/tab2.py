@@ -353,9 +353,12 @@ def _render_rq3(results: pd.DataFrame, rq3_bundle: dict[str, data_loader.LoadRes
     st.caption(RIDGE_HYBRID_SENSITIVITY_NOTE)
     st.markdown("#### What the models learned")
     st.markdown(
-        "Both models lean mostly on last year's cutoff and its percentile, the same "
-        "information PM already uses. The field and score-shift features add little, which "
-        "fits the small gain over PM."
+        "Averaged over the three test years, the largest standardised coefficients are on "
+        "last year's cutoff and its percentile, plus the top-10% score change for Ridge and "
+        "the PM forecast for Hybrid. These averages mostly reflect 2026: in 2024 and 2025 "
+        "every coefficient was below 0.05, so both models were close to their base forecast "
+        "plus a constant. The features are correlated, so coefficient size should not be read "
+        "as feature importance."
     )
     coefficients = _bundle_frame(
         rq3_bundle,
