@@ -62,17 +62,17 @@ We ask three questions:
 
 **Timing.** A forecast for year *t* is made after that year's exam scores are released but before its cutoffs are announced. It may use the year-*t* score distribution and earlier cutoffs, but never a year-*t* cutoff.
 
-**Percentile Mapping** assumes that a cutoff keeps its position in the national score distribution of its combination, an idea close to equipercentile equating of tests [2]. The position of a cutoff $C$ is its upper-tail mid-rank percentile, and the forecast is the score at the same position this year:
+**Percentile Mapping** assumes that a cutoff keeps its position in the national score distribution of its combination. The position of a cutoff $C$ is its upper-tail mid-rank percentile, and the forecast is the score at the same position this year:
 
 $$p_t(C) = P(X_t > C) + \tfrac{1}{2} P(X_t = C), \qquad \hat{C}_t = p_t^{-1}(p_{t-1}(C_{t-1}))$$
 
 Here $X_t$ is a candidate's score under that year's admission formula, without priority points. Scores are discrete, so we interpolate linearly between score levels in both directions; a cutoff outside the observed range is placed at its edge. For example, if last year's cutoff was exceeded by 8% of candidates, PM forecasts the score exceeded by 8% this year. Because each year uses its own formula, PM needs no adjustment when a school changes subject weights or scale.
 
-**Other methods.** **B1** is last year's cutoff and **B2** the mean of the last two, rescaled if the maximum score changed. **Ridge** regression [3] predicts the change in cutoff from ten features: last year's cutoff and percentile, the changes in the distribution's median and top-10% threshold, and six field indicators. **Hybrid** adds the PM forecast as an eleventh feature and predicts PM's error, which then corrects the PM forecast. Both train on 2022 to *t* − 1 and skip rows whose formula changed. The penalty is chosen by leave-one-year-out cross-validation inside the training years. A fold may validate on an earlier year than it trains on, but the test year is never used.
+**Other methods.** **B1** is last year's cutoff and **B2** the mean of the last two, rescaled if the maximum score changed. **Ridge** regression predicts the change in cutoff from ten features: last year's cutoff and percentile, the changes in the distribution's median and top-10% threshold, and six field indicators. **Hybrid** adds the PM forecast as an eleventh feature and predicts PM's error, which then corrects the PM forecast. Both train on 2022 to *t* − 1 and skip rows whose formula changed. The penalty is chosen by leave-one-year-out cross-validation inside the training years. A fold may validate on an earlier year than it trains on, but the test year is never used.
 
 **Evaluation.** We test on 2023–2026 for RQ1 and RQ2 (n = 144) and 2024–2026 for RQ3 (n = 108), because 2023 leaves only one training year. Each program counts once a year, through its main combination, since other cutoffs are offsets from it. Error is forecast minus actual on the 30-point scale. We report the mean absolute error (MAE, primary), the share of forecasts within ±0.5 points, bias (mean error), and MAE_p, the mean absolute error in percentile terms (0–1). MAE_p leaves out two 2026 rows whose cutoffs exceed the highest exam score.
 
-Rows of one program are not independent, so confidence intervals (CIs) come from a paired cluster bootstrap [4]: we resample the 36 programs 2,000 times and use the same draw for every method. One method counts as more accurate only if the 95% CI of the MAE difference excludes zero. As a sensitivity check we resample the 12 universities instead, because programs at one school may share the same admission policy. Results by year, field or combination rest on few rows and are descriptive.
+Rows of one program are not independent, so confidence intervals (CIs) come from a paired cluster bootstrap: we resample the 36 programs 2,000 times and use the same draw for every method. One method counts as more accurate only if the 95% CI of the MAE difference excludes zero. As a sensitivity check we resample the 12 universities instead, because programs at one school may share the same admission policy. Results by year, field or combination rest on few rows and are descriptive.
 
 ## 3. RQ1: Is Percentile Mapping More Accurate than Past Cutoffs?
 
@@ -167,7 +167,7 @@ Three limitations matter most:
 
 ### 4.1 Introduction
 
-In 2025 two changes began together: a new exam with two compulsory and two elective subjects [5], which changes who has a full score in each combination, and new rules on converting cutoffs between admission methods and combinations [6]. "The reform" here means the whole package. It is a stress test for PM, which relies on comparable distributions, while B1 ignores them. We use the B1 and PM forecasts for 2023–2026 and the number and spread of candidates in each combination.
+In 2025 two changes began together: a new exam with two compulsory and two elective subjects [2], which changes who has a full score in each combination, and new rules on converting cutoffs between admission methods and combinations [3]. "The reform" here means the whole package. It is a stress test for PM, which relies on comparable distributions, while B1 ignores them. We use the B1 and PM forecasts for 2023–2026 and the number and spread of candidates in each combination.
 
 ### 4.2 Approach
 
@@ -411,17 +411,9 @@ Besides learning to work on an end-to-end project through GitHub and Google Docs
 
 [1] sdgedfegw. *du-lieu-diem-thi* [National high-school exam scores, 2021–2026; dataset]. GitHub. <https://github.com/sdgedfegw/du-lieu-diem-thi>
 
-[2] Kolen, M. J., & Brennan, R. L. (2014). *Test Equating, Scaling, and Linking: Methods and Practices* (3rd ed.). Springer.
+[2] Ministry of Education and Training of Vietnam. (2023). *Decision 4068/QĐ-BGDĐT* approving the plan for the high-school graduation exam from 2025. 28 November 2023.
 
-[3] Hoerl, A. E., & Kennard, R. W. (1970). Ridge regression: Biased estimation for nonorthogonal problems. *Technometrics*, 12(1), 55–67. <https://doi.org/10.1080/00401706.1970.10488634>
-
-[4] Cameron, A. C., Gelbach, J. B., & Miller, D. L. (2008). Bootstrap-based improvements for inference with clustered errors. *The Review of Economics and Statistics*, 90(3), 414–427. <https://doi.org/10.1162/rest.90.3.414>
-
-[5] Ministry of Education and Training of Vietnam. (2023). *Decision 4068/QĐ-BGDĐT* approving the plan for the high-school graduation exam from 2025. 28 November 2023.
-
-[6] Ministry of Education and Training of Vietnam. (2025). *Circular 06/2025/TT-BGDĐT* amending the regulations on university admission. 19 March 2025.
-
-[7] Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. *Journal of Machine Learning Research*, 12, 2825–2830.
+[3] Ministry of Education and Training of Vietnam. (2025). *Circular 06/2025/TT-BGDĐT* amending the regulations on university admission. 19 March 2025.
 
 The source of every admission cutoff is linked in `data/cutoffs/cutoffs_raw.xlsx`, and the sources of the Ministry statistics used for checking are in `data/reference/`.
 
