@@ -223,6 +223,18 @@ def robustness(r1: pd.DataFrame) -> pd.DataFrame:
 
 
 # ---------- 5. Percentile stability ----------
+def terciles(s: pd.Series) -> pd.Categorical:
+    """Split into three equal-sized groups, the same on every machine.
+
+    With 142 rows both cut points fall exactly on an observation, so pd.qcut assigns that row by
+    floating-point noise (it differed between computers). Values and cut points are rounded first;
+    a value equal to a cut point goes to the upper group.
+    """
+    v = s.round(6)
+    lo, hi = s.quantile([1 / 3, 2 / 3]).round(6)
+    return pd.cut(v, [-np.inf, lo, hi, np.inf], labels=TERCILES, right=False)
+
+
 def stability_rows(pm: pd.DataFrame, rows: pd.DataFrame) -> pd.DataFrame:
     st = (rows.pivot_table(index=KEYS, columns="method", values="abs_err")[METHODS].reset_index()
               .merge(pm[KEYS + ["university", "field", "p_prev", "p_shift", "p_err", "p_actual_clamped"]],
@@ -241,7 +253,7 @@ def stability_rows(pm: pd.DataFrame, rows: pd.DataFrame) -> pd.DataFrame:
     # Position of the cutoff (last year's percentile) and stability terciles
     st["band"] = pd.cut(100 * st.p_prev, [0, 0.5, 4, 100], labels=BAND_LABELS)
     assert st.band.notna().all()
-    st["tercile"] = pd.qcut(st.abs_shift, 3, labels=TERCILES)
+    st["tercile"] = terciles(st.abs_shift)
     st["half_in_band"] = st.groupby("band", observed=True).abs_shift.transform(
         lambda s: np.where(s <= s.median(), "more stable half", "less stable half"))
 
@@ -253,7 +265,7 @@ def stability_rows(pm: pd.DataFrame, rows: pd.DataFrame) -> pd.DataFrame:
     n_before = len(st)
     st = st.merge(lag, on=KEYS, how="left", validate="one_to_one")
     assert len(st) == n_before and st.abs_shift_lag.notna().all(), "a test row has no t-1 shift"
-    st["lag_tercile"] = pd.qcut(st.abs_shift_lag, 3, labels=TERCILES)
+    st["lag_tercile"] = terciles(st.abs_shift_lag)
     return st
 
 
