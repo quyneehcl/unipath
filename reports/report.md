@@ -13,7 +13,8 @@ Le Hai Ngoc\
 Pham Thao Linh\
 Nguyen Hoang Minh Tri
 
-Code, data and app: <https://github.com/quyneehcl/unipath>
+Code and data: <https://github.com/quyneehcl/unipath>\
+Live app: <https://group6-dsprog.streamlit.app/>
 
 <!-- title-end -->
 
@@ -331,7 +332,7 @@ The findings are limited by 36 competitive programs, by using all exam takers as
 
 ## Team Contribution Statement
 
-Group 6 has five members and no team leader. Tasks were assigned by a group vote and divided by pipeline step, mostly on separate branches merged into `main` through pull requests.
+Group 6 has five members. Tasks were assigned by a group vote and divided by pipeline step, mostly on separate branches merged into `main` through pull requests.
 
 | Member (GitHub author name) | Role | Main responsibilities |
 |:----------------------------|:--------------------|:----------------------------------------------------|

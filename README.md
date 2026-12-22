@@ -6,6 +6,8 @@ ways of reusing past cutoffs.
 
 **DATA2010 · Group 6 · VinUniversity**
 
+**Live app:** <https://group6-dsprog.streamlit.app/>
+
 > This is a retrospective backtest on 2023–2026 admission years. It does not
 > produce a forecast for the next admission year.
 
@@ -69,6 +71,8 @@ python reports/generate_report.py
 ```
 
 ## Quick start: the app
+
+Open the deployed app at <https://group6-dsprog.streamlit.app/>, or run it locally as below.
 
 The Streamlit app is a read-only explorer for the backtest results, with four
 tabs: **Overview**, **Explore a program**, **Results** and **Method & notes**. It reads only the exported
