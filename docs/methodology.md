@@ -642,7 +642,8 @@ MAE, n = 144, and MAE_p, n = 142; the MAE part reproduces `results.csv`), `rq1_h
 differences are not significant either: PM − B1 = −0.003 [−0.011, 0.004], PM − B2 = +0.002
 [−0.006, 0.009].
 `src/rq3_7c.py` writes `reports/rq3_summary.csv`, `rq3_coefs_by_year.csv`,
-`rq3_coef_importance.csv` and `reports/figures/rq3_coef_importance.png`; the 7c notebook checks
+`rq3_coef_importance.csv` and the figures `rq3_coef_importance.png` and `rq3_forest.png` in
+`reports/figures/` (the 7c notebook displays the forest plot); the 7c notebook checks
 its coefficient table against `rq3_coef_importance.csv` and writes `rq3_summary_table.csv` and
 `reports/figures/rq3_mae_by_year_all_methods.png`. In `results.csv`, the formula-change and
 robustness blocks appear for more than one `period` and with both point and bootstrap rows, so
