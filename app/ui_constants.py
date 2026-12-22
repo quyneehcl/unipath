@@ -210,7 +210,7 @@ html, body, [class*="css"], .stMarkdown, .stApp, button, input, select, textarea
 
 .block-container {
   max-width: 1080px;
-  padding-top: 1.5rem;
+  padding-top: 4.75rem;  /* clears the fixed 3.75rem Streamlit header */
   padding-bottom: 3rem;
 }
 
