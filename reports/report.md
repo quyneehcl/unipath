@@ -336,7 +336,7 @@ Group 6 has five members. Tasks were assigned by a group vote and divided by pip
 
 | Member (GitHub author name) | Role | Main responsibilities |
 |:----------------------------|:--------------------|:----------------------------------------------------|
-| Nguyen Minh Quyen (`quyneehcl`) | Repository, modeling | Repository setup, decision log and deadline tracker; score distributions and PM; Ridge; RQ2; final review of the pipeline and university-level bootstrap |
+| Nguyen Minh Quyen (`quyneehcl`) | Repository, modeling | Repository setup, decision log and deadline tracker; score distributions and PM; Ridge; RQ2; university-level bootstrap |
 | Huynh Le Hoang Ngoc (`hlhngoc`) | PM, evaluation, app backend | Score distributions and PM; evaluation script; app data export; Methods Overview and lifecycle reflection |
 | Le Hai Ngoc (`caravat`) | Machine learning | Baselines; distribution features and Hybrid; RQ1 and RQ3 analysis |
 | Pham Thao Linh (`Pham Thao Linh`) | Evaluation, app frontend | Baselines; backtesting and robustness checks; RQ2 analysis; Streamlit frontend and its tests |
