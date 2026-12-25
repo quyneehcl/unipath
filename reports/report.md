@@ -1,17 +1,31 @@
-# UniPath Vietnam: Forecasting University Admission Cutoffs with Percentile Mapping
-
 <!-- title-start -->
+
+# UniPath Vietnam: Forecasting University Admission Cutoffs with Percentile Mapping
 
 **Final Report**
 
-DATA2010 Data Science Programming\
-Group 6 · VinUniversity
+*Submitted in partial fulfillment of the*\
+*requirements for the course*
 
-Nguyen Minh Quyen\
-Huynh Le Hoang Ngoc\
-Le Hai Ngoc\
-Pham Thao Linh\
-Nguyen Hoang Minh Tri
+**DATA2010 Data Science Programming**
+
+*by*
+
+| Group 6 | Student ID |
+|:---|:---|
+| Nguyen Minh Quyen | V202502105 |
+| Huynh Le Hoang Ngoc | V202502957 |
+| Le Hai Ngoc | V202502204 |
+| Pham Thao Linh | V202502127 |
+| Nguyen Hoang Minh Tri | V202502318 |
+
+![VinUniversity logo](figures/vinuni_logo.png)
+
+**COLLEGE OF ENGINEERING AND COMPUTER SCIENCE**
+
+**VINUNIVERSITY**
+
+**December, 2026**
 
 Code and data: <https://github.com/quyneehcl/unipath>\
 Live app: <https://group6-dsprog.streamlit.app/>
@@ -199,7 +213,7 @@ slope, _ = np.polyfit(g["abs_dlogN"], g["MAE"], 1, w=np.sqrt(g["n"]))
 
 <!-- /table -->
 
-Both methods got worse in 2025 (Table 5). PM's MAE rose by 45% and B1's by 37%. In 2026 PM partly recovered, while B1 worsened again. PM's MAE is lower than B1's in every year, but all four CIs include zero.
+Both methods got worse in 2025 (Table 5). MAE rose by 45% for PM and by 37% for B1. In 2026 PM partly recovered, while B1 worsened again. PM has a lower MAE than B1 in every year, but all four CIs include zero.
 
 **Table 6.** The 2025 break: candidate pools, and MAE (bias) in 2025, by main combination.
 
@@ -332,7 +346,7 @@ The findings are limited by 36 competitive programs, by using all exam takers as
 
 ## Team Contribution Statement
 
-Group 6 has five members. Tasks were assigned by a group vote and divided by pipeline step, mostly on separate branches merged into `main` through pull requests.
+Group 6 has five members and no single team leader. Tasks were assigned by a group vote and divided by pipeline step, mostly on separate branches merged into `main` through pull requests.
 
 | Member (GitHub author name) | Role | Main responsibilities |
 |:----------------------------|:--------------------|:----------------------------------------------------|
@@ -461,5 +475,31 @@ The source of every admission cutoff is linked in `data/cutoffs/cutoffs_raw.xlsx
 <!-- /table -->
 
 With 36 forecasts per year, one forecast is worth about 2.8 percentage points.
+
+<!-- pagebreak -->
+
+## Bonus: Interactive Deployment
+
+We turned the project into an interactive web app and deployed it on Streamlit Community Cloud. It is public, runs in a browser and needs no installation or login: <https://group6-dsprog.streamlit.app/>.
+
+**What users can do.** The app has four tabs.
+
+- **Overview** explains how PM works and gives the main answer to each question.
+- **Explore a program** lets users choose a university, program, year and, where cutoffs differ, a subject combination. It then compares each method's forecast with the actual cutoff and warns about rows that need care, such as formula changes.
+- **Results** shows interactive charts for RQ1, RQ2 and RQ3. A "Technical details" switch adds full metric tables, confidence intervals and robustness checks.
+- **Method & notes** describes the methods, terms and limitations.
+
+![The Explore a program tab of the UniPath Vietnam app](figures/app_program_tab.png)
+
+**Figure B1.** The "Explore a program" tab of the app.
+
+**How it was built.** `src/export_app.py` exports the final results to `data/app/`, and the app only reads these files. It never retrains a model or recomputes a metric, so its numbers match this report, and no candidate-level data are published. The app checks each file when loading it and shows a message if one is missing or invalid.
+
+**Testing and deployment.** The repository has 122 automated tests for the app, which GitHub Actions runs on every push and pull request. The app is deployed from the `main` branch with pinned package versions. To run it locally:
+
+```bash
+pip install -r app/requirements.txt
+streamlit run app/webapp.py
+```
 
 <!-- end-report -->

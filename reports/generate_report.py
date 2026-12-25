@@ -397,9 +397,8 @@ TEMPLATE = r"""
 #set list(spacing: 0.55em, indent: 0.4em)
 #set enum(spacing: 0.55em, indent: 0.4em)
 #show heading: set block(sticky: true)
-#show heading.where(level: 1): it => align(center, { v(3cm)
-  set par(justify: false)
-  block(below: 0.8em, text(21pt, fill: rgb("#1F4E79"), hyphenate: false, it.body)) })
+#show heading.where(level: 1): it => block(width: 100%, below: 0.75cm, inset: (x: 0.8cm),
+  align(center, { set par(justify: false, leading: 0.5em); text(20pt, hyphenate: false, it.body) }))
 #show heading.where(level: 2): it => block(above: 1.3em, below: 0.75em,
   width: 100%, stroke: (bottom: 0.7pt + rgb("#1F4E79")), inset: (bottom: 4pt),
   text(14pt, fill: rgb("#1F4E79"), it.body))
@@ -424,17 +423,30 @@ local function typ(s) return pandoc.RawBlock('typst', s) end
 function RawBlock(b)
   if b.format:match('html') then
     if b.text:match('pagebreak') then return typ('#pagebreak(weak: true)') end
-    if b.text:match('title%-start') then return typ('#v(1.2cm)\n#align(center)[') end
-    if b.text:match('title%-end') then return typ(']\n#v(1cm)') end
-    if b.text:match('box%-start') then return typ('#block(width: 100%, inset: 12pt, radius: 3pt, fill: rgb("#F1F5F9"), stroke: (left: 3pt + rgb("#1F4E79")))[') end
+    if b.text:match('title%-start') then return typ('#align(center)[\n#set par(spacing: 1.35em, leading: 0.6em)') end
+    if b.text:match('title%-end') then return typ(']\n#v(1fr)') end
+    if b.text:match('box%-start') then return typ('#block(width: 100%, inset: (top: 9pt), stroke: (top: 0.6pt + rgb("#1F4E79")))[') end
     if b.text:match('box%-end') then return typ(']') end
     if b.text:match('end%-main') then return typ('#context [#metadata(here().page()) <endmain>]') end
     if b.text:match('end%-report') then return typ('#context [#metadata(here().page()) <endreport>]') end
     return {}
   end
 end
+function Table(t)
+  -- cover: the member list (header "Group 6") is set as two bold columns without rules
+  local tab = pandoc.utils.to_simple_table(t)
+  if pandoc.utils.stringify(tab.headers[1] or '') ~= 'Group 6' then return end
+  local out = {'#strong[Group 6]\n\n#grid(columns: 2, column-gutter: 1.6cm, row-gutter: 0.65em, align: left'}
+  for _, row in ipairs(tab.rows) do
+    out[#out + 1] = ', [*' .. pandoc.utils.stringify(row[1]) .. '*], [*Student ID: ' .. pandoc.utils.stringify(row[2]) .. '*]'
+  end
+  return typ(table.concat(out) .. ')')
+end
 function Para(p)
   local first = p.content[1]
+  if #p.content == 1 and first.t == 'Image' and first.src:match('logo') then
+    return typ('#block(above: 0.6cm, below: 0.6cm, image("' .. first.src .. '", width: 3.6cm, alt: "VinUniversity logo"))')
+  end
   if #p.content == 1 and first.t == 'Image' then
     return typ('#block(sticky: true, above: 0.8em, below: 0.3em, image("' .. first.src ..
                '", width: 100%, alt: "' .. pandoc.utils.stringify(first.caption):gsub('"', "'") .. '"))')
